@@ -101,6 +101,50 @@ export function setRole(uid: string, role: "teacher" | "learner" | "admin"): Pro
   return callFn("setCustomRole", { uid, role }, { success: false });
 }
 
+// ── Teacher removal (admin-only, mandatory reason) ─────────────────────────
+
+export interface TeacherRemovalPayload {
+  uid: string;
+  category: string;
+  detail: string;
+  confirmation: string;
+}
+
+export interface TeacherRemovalResult {
+  success: boolean;
+  uid: string;
+  auditId: string;
+  signInDisabled: boolean;
+  detailLength: number;
+}
+
+/**
+ * Unlike the other wrappers, this one must NOT fall back silently: a failed
+ * removal has to reach the admin, and a fake `success: false` would be read as
+ * "removed" by a careless caller. Throwing keeps the action honest.
+ */
+export async function removeTeacher(payload: TeacherRemovalPayload): Promise<TeacherRemovalResult> {
+  const fn = await callable<TeacherRemovalPayload, TeacherRemovalResult>("removeTeacher");
+  try {
+    const res = await fn(payload);
+    if (!res.data?.success) throw new Error("The teacher could not be removed. Please retry.");
+    return res.data;
+  } catch (e) {
+    const raw = e instanceof Error ? e.message : "";
+    // firebase/functions prefixes the server message with the gRPC error code,
+    // e.g. "invalid-argument: A reason category ...". Show only the server text.
+    const cleaned = raw
+      .replace(/^FirebaseError:\s*/i, "")
+      .replace(
+        /^(cancelled|unknown|invalid-argument|deadline-exceeded|not-found|already-exists|permission-denied|resource-exhausted|failed-precondition|aborted|out-of-range|unimplemented|internal|unavailable|data-loss|unauthenticated)\/?:\s*/i,
+        "",
+      )
+      .trim();
+    throw new Error(cleaned || "The teacher could not be removed. Please retry.");
+  }
+}
+
+
 export function sendNudge(payload: {
   recipientId: string;
   title: string;

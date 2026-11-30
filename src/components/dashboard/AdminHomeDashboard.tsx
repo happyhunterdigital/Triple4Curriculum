@@ -51,6 +51,7 @@ const MOCK_LEARNERS: LearnerProfile[] = [
 ];
 
 const QUICK_LINKS = [
+  { label: 'Registrations', route: 'admin/registrations' },
   { label: 'Users', route: 'admin/users' },
   { label: 'Learners', route: 'admin/learners' },
   { label: 'Approvals', route: 'admin/approvals' },

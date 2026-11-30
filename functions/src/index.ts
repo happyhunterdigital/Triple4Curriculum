@@ -89,6 +89,173 @@ export const setCustomRole = onCall(async (request) => {
   return { success: true, uid, role: claimsRole };
 });
 
+// ── removeTeacher (admin-only, mandatory reason, audited) ───────────────────
+//
+// Removing a teacher is destructive, so it is never a bare delete:
+//   1. the caller must be an admin and must not be the target;
+//   2. a reason category plus >=20 characters of detail are required, and the
+//      caller must echo the word REMOVE (enforced again here, not just in UI);
+//   3. the teacher custom claim is revoked (claims are the only authority);
+//   4. sign-in is disabled and refresh tokens are revoked so a live session
+//      cannot keep the faculty surface open;
+//   5. the `teachers/{uid}` staff record is deleted;
+//   6. `users/{uid}` is retained as an archived stub because grades,
+//      attendance and submissions reference it for academic-record integrity;
+//   7. the reason is written to the admin-only `audit_logs` collection.
+// The Auth account itself is disabled, not deleted, so the audit trail and
+// learner records stay resolvable and an admin can restore it in the console.
+
+const TeacherRemovalCategorySchema = z.enum([
+  "resigned",
+  "misconduct",
+  "safeguarding",
+  "nonperformance",
+  "duplicate",
+  "other",
+]);
+
+const RemoveTeacherSchema = z.object({
+  uid: z.string().min(1).max(128),
+  category: TeacherRemovalCategorySchema,
+  detail: z.string().trim().min(20).max(1000),
+  confirmation: z.literal("REMOVE"),
+});
+
+const TEACHER_REMOVAL_LABELS: Record<z.infer<typeof TeacherRemovalCategorySchema>, string> = {
+  resigned: "Resigned or contract ended",
+  misconduct: "Misconduct or policy violation",
+  safeguarding: "Safeguarding or learner-safety concern",
+  nonperformance: "Non-performance or abandonment of duties",
+  duplicate: "Duplicate or erroneous account",
+  other: "Other",
+};
+
+export const removeTeacher = onCall(async (request) => {
+  const actorUid = requireAdmin(request);
+  const parsed = RemoveTeacherSchema.safeParse(request.data);
+  if (!parsed.success) {
+    throw new HttpsError(
+      "invalid-argument",
+      "A reason category, at least 20 characters of detail and the REMOVE confirmation are required.",
+    );
+  }
+  const { uid: targetUid, category, detail } = parsed.data;
+  const reason = detail.replace(/\s+/g, " ").trim();
+  if (reason.length < 20) {
+    throw new HttpsError("invalid-argument", "The removal reason must be at least 20 characters.");
+  }
+  if (targetUid === actorUid) {
+    throw new HttpsError("failed-precondition", "You cannot remove your own account.");
+  }
+
+  const userRef = db.doc(`users/${targetUid}`);
+  const teacherRef = db.doc(`teachers/${targetUid}`);
+  const [userSnap, teacherSnap] = await Promise.all([userRef.get(), teacherRef.get()]);
+
+  let authUser: admin.auth.UserRecord | null = null;
+  try {
+    authUser = await auth.getUser(targetUid);
+  } catch (err) {
+    // A provisioned directory entry may never have registered, so there is no
+    // Auth record to disable. Anything else is a real failure.
+    if ((err as { code?: string }).code !== "auth/user-not-found") throw err;
+  }
+
+  const claimRole = typeof authUser?.customClaims?.role === "string" ? authUser.customClaims.role : undefined;
+  const profileRole = String(userSnap.data()?.role ?? "");
+  const profileStatus = String(userSnap.data()?.status ?? "");
+
+  const wasTeacher =
+    claimRole === "teacher" ||
+    claimRole === "lecturer" ||
+    profileRole === "teacher" ||
+    profileRole === "lecturer" ||
+    teacherSnap.exists;
+
+  if (!wasTeacher) {
+    throw new HttpsError("failed-precondition", "This account is not a teacher.");
+  }
+  if (claimRole === "admin" || profileRole === "admin") {
+    throw new HttpsError(
+      "failed-precondition",
+      "This account is an administrator. Remove the admin role first.",
+    );
+  }
+  if (profileStatus === "removed" && !authUser) {
+    throw new HttpsError("failed-precondition", "This teacher has already been removed.");
+  }
+
+  const targetName =
+    authUser?.displayName ||
+    (userSnap.data()?.name as string | undefined) ||
+    authUser?.email ||
+    targetUid;
+  const targetEmail = authUser?.email || (userSnap.data()?.email as string | undefined) || "";
+
+  // Revoke faculty authority first: claims are what firestore.rules trust.
+  if (authUser) {
+    await auth.setCustomUserClaims(targetUid, { role: "learner" });
+    await auth.updateUser(targetUid, { disabled: true });
+    await auth.revokeRefreshTokens(targetUid);
+  }
+
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  const actorToken = request.auth?.token as Record<string, unknown> | undefined;
+  const actorDoc = await db.doc(`users/${actorUid}`).get().catch(() => null);
+  const actorName = String(
+    (actorDoc?.exists && actorDoc.data()?.name) ||
+      actorToken?.name ||
+      actorToken?.email ||
+      actorUid,
+  );
+
+  // The archive, the staff-record delete and the audit entry commit together:
+  // a removal can never land without its written reason behind it.
+  const auditRef = db.collection("audit_logs").doc();
+  const batch = db.batch();
+  if (teacherSnap.exists) batch.delete(teacherRef);
+  batch.set(
+    userRef,
+    {
+      role: "learner",
+      status: "removed",
+      removedAt: now,
+      removedBy: actorUid,
+      removalCategory: category,
+      updatedAt: now,
+    },
+    { merge: true },
+  );
+  batch.set(auditRef, {
+    userId: actorUid,
+    userName: actorName,
+    userRole: "admin",
+    action: "REMOVE_TEACHER",
+    resource: `/teachers/${targetUid}`,
+    details: `Removed teacher ${targetName}${targetEmail ? ` (${targetEmail})` : ""}. Category: ${
+      TEACHER_REMOVAL_LABELS[category]
+    }. Reason: ${reason}`,
+    ipAddress: "not-collected (callable)",
+    status: "SUCCESS",
+    popiaCompliant: true,
+    timestamp: stamp(),
+    createdAt: now,
+    targetUid,
+    targetEmail,
+    reasonCategory: category,
+    reasonDetail: reason,
+  });
+  await batch.commit();
+
+  return {
+    success: true,
+    uid: targetUid,
+    auditId: auditRef.id,
+    signInDisabled: Boolean(authUser),
+    detailLength: reason.length,
+  };
+});
+
 // ── generateQuiz (auth, quota 20/day, cache) ────────────────────────────────
 
 const QuizSchema = z.object({

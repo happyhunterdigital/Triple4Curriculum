@@ -3,6 +3,7 @@ import {
   Users, GraduationCap, Search, Download, Loader2, FileText, CheckCircle2,
   Clock, Shield, X, BellRing, Check, XCircle, ExternalLink, AlertTriangle,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../lib/authContext';
 import { api } from '../../lib/api';
 import { sendNudge } from '../../lib/functions';
@@ -246,14 +247,23 @@ export const AdminApprovals: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={exportCsv}
-          disabled={loading}
-          className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-yellow-300 text-xs font-black shadow-sm flex items-center gap-2 transition"
-        >
-          <Download className="w-4 h-4" />
-          <span>Export CSV</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/admin/registrations"
+            className="px-3 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-bold flex items-center gap-2 transition"
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span>All registrations by email</span>
+          </Link>
+          <button
+            onClick={exportCsv}
+            disabled={loading}
+            className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-yellow-300 text-xs font-black shadow-sm flex items-center gap-2 transition"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export CSV</span>
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}

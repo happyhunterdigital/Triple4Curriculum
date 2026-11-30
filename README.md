@@ -67,6 +67,18 @@ notifications, messages, audit logs) populate through real app use.
   bundle; everything else is Firestore content (seed it, see above).
 - **Rules** (`firestore.rules`): owner-scoped writes, staff-gated management
   calls, admin-only audit reads, role field immutable from clients.
+- **Website registrations**: `/admin/registrations` folds `users`, `students`
+  and `teacher_applications` into one row per email (`src/lib/registrations.ts`),
+  so the intake reads as people rather than collections. Admin-provisioned
+  directory stubs and admin accounts are excluded; rows with a sign-in account
+  but no form show as "Account only".
+- **Removing staff**: `/admin/users` → **Remove** demands a reason category,
+  at least 20 characters of detail and a typed `REMOVE` before anything is
+  sent. The admin-only `removeTeacher` function revokes the teacher claim,
+  disables sign-in, deletes `teachers/{uid}`, keeps an archived `users/{uid}`
+  stub (grades/attendance still reference it) and writes the reason to
+  `audit_logs`. Gate rules live in `src/lib/teacherRemoval.ts` and are
+  re-validated server-side in `functions/src/index.ts`.
 - **Video**: live classes via Google Meet (auto-recorded to Drive), recorded
   classes sync hands-off Drive → YouTube **unlisted** → `lectures.videoUrl`
   (`functions/src/youtubeSync.ts`, one-time OAuth via
@@ -83,7 +95,8 @@ React Router with guards (`src/components/RequireAuth.tsx`):
   (Google Meet opens externally, Jitsi embeds; attendance recorded on join)
 - Lecturer: `/teach`, `/teach/grading`, `/teach/classes`, `/teach/authoring`,
   `/teach/attendance`, `/learn/progress`
-- Admin: `/admin`, `/admin-dashboard`, `/admin/users`, `/admin/timetable`,
+- Admin: `/admin`, `/admin-dashboard`, `/admin/users`, `/admin/registrations`
+  (website sign-ups joined by email), `/admin/timetable`,
   `/admin/announcements`, `/admin/audit`, `/admin/reports`
 
 The navbar logo and Home button both return to `/dashboard`.

@@ -25,6 +25,14 @@ export interface User {
   lastActiveDate?: string;
   badges?: string[];
   registeredDate: string;
+  /** ISO timestamp from users/{uid}.createdAt, when present. */
+  registeredAt?: string;
+  /** Sign-up provider recorded by onboarding ('google' | 'email'). */
+  provider?: string;
+  /** 'active' | 'provisioned' | 'removed'. Removed staff keep an archived stub. */
+  status?: string;
+  /** Reason category recorded when a teacher was removed (detail stays in audit_logs). */
+  removalCategory?: string;
 }
 
 export interface Department {
@@ -396,5 +404,7 @@ export interface TeacherApplication {
   resumeDocuments: RegistrationDocument[];
   documentsReceived: number;
   documentsRequired: number;
+  /** Sign-up provider recorded by onboarding ('google' | 'email'). */
+  provider?: string;
 }
 

@@ -81,3 +81,58 @@ describe('submission file validation', () => {
     expect(isValidFile('a.pdf', -1)).toBe(false);
   });
 });
+
+// ── users/{uid} update rule: role and the removal stamp are immutable ──
+// Mirrors the `allow update` clause for /users/{userId}: a member may edit
+// display fields, but cannot promote themselves or undo a teacher removal.
+const ARCHIVAL_FIELDS = ['status', 'removedAt', 'removedBy', 'removalCategory'] as const;
+
+function canUpdateUser(input: {
+  actorUid: string;
+  targetUid: string;
+  isAdmin: boolean;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+}): boolean {
+  if (input.actorUid !== input.targetUid && !input.isAdmin) return false;
+  if (input.after.role !== input.before.role) return false;
+  // request.resource.data is the post-merge document, so unchanged fields keep
+  // their stored value and compare equal.
+  return ARCHIVAL_FIELDS.every((f) => !(f in input.after) || input.after[f] === input.before[f]);
+}
+
+describe('users update rule (role + removal stamp immutable)', () => {
+  const before = { role: 'learner', name: 'A Learner', status: 'removed', removedAt: 'TS', removalCategory: 'resigned' };
+
+  it('allows a member to edit display fields', () => {
+    expect(canUpdateUser({
+      actorUid: 'u1', targetUid: 'u1', isAdmin: false,
+      before, after: { ...before, name: 'A New Name' },
+    })).toBe(true);
+  });
+
+  it('blocks self-promotion to teacher/admin', () => {
+    expect(canUpdateUser({
+      actorUid: 'u1', targetUid: 'u1', isAdmin: false,
+      before, after: { ...before, role: 'admin' },
+    })).toBe(false);
+  });
+
+  it('blocks a removed member from clearing their archival stamp', () => {
+    expect(canUpdateUser({
+      actorUid: 'u1', targetUid: 'u1', isAdmin: false,
+      before, after: { ...before, status: 'active' },
+    })).toBe(false);
+    expect(canUpdateUser({
+      actorUid: 'u1', targetUid: 'u1', isAdmin: false,
+      before, after: { ...before, removalCategory: 'other' },
+    })).toBe(false);
+  });
+
+  it('blocks writing to another member profile without admin', () => {
+    expect(canUpdateUser({
+      actorUid: 'u1', targetUid: 'u2', isAdmin: false,
+      before, after: before,
+    })).toBe(false);
+  });
+});

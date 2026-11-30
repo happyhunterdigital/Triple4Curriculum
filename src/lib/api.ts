@@ -8,6 +8,12 @@ import {
 import { auth as fbAuth } from './firebase';
 import { firestore } from './firestore';
 import { resolveClaimRole } from './claims';
+import { buildRegistrationRows, type RegistrationRow } from './registrations';
+import {
+  removeTeacher as removeTeacherCallable,
+  type TeacherRemovalPayload,
+  type TeacherRemovalResult,
+} from './functions';
 import {
   addDoc,
   collection,
@@ -73,6 +79,16 @@ function stamp(): string {
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+/** Firestore Timestamp | ISO string -> ISO string ('' when unusable). */
+function isoFrom(value: unknown): string {
+  if (typeof value === 'string') {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
+  }
+  const stamped = value as { toDate?: () => Date } | undefined;
+  return typeof stamped?.toDate === 'function' ? stamped.toDate().toISOString() : '';
 }
 
 function uid(): string {
@@ -297,6 +313,7 @@ export async function getTeacherApplications(limitN = 500): Promise<TeacherAppli
         resumeDocuments,
         documentsReceived,
         documentsRequired: 4,
+        provider: String(data.provider ?? ''),
       });
     });
     return items.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
@@ -326,6 +343,24 @@ export async function setTeacherApplicationStatus(
   }
 }
 
+/**
+ * The website registrations ledger: one row per email, folding the sign-in
+ * account (users), the learner registration (students) and the educator
+ * application (teacher_applications) together. Admin-only screen.
+ *
+ * COST NOTE: three bounded reads (500 each). This view answers "who signed up
+ * on the website?" in one look, so it intentionally reads the whole intake
+ * rather than paging; keep the caps in step with the cohort size.
+ */
+export async function getWebsiteRegistrations(): Promise<RegistrationRow[]> {
+  const [users, learners, teachers] = await Promise.all([
+    getUsersPaged(500).then((page) => page.items).catch(() => [] as User[]),
+    getLearnerRegistrations(500).catch(() => [] as LearnerRegistration[]),
+    getTeacherApplications(500).catch(() => [] as TeacherApplication[]),
+  ]);
+  return buildRegistrationRows({ users, learners, teachers });
+}
+
 /** Paged users directory — caps reads at 100/page instead of full scans. */
 export async function getUsersPaged(limitN = 100, cursor?: DocumentSnapshot | null): Promise<PagedResult<User>> {
   const page = await pagedQuery<Record<string, unknown>>(C.users, [], limitN, cursor);
@@ -345,6 +380,10 @@ export async function getUsersPaged(limitN = 100, cursor?: DocumentSnapshot | nu
       streakDays: data.streakDays as number | undefined,
       badges: data.badges as string[] | undefined,
       registeredDate: (data.registeredDate as string) || '',
+      registeredAt: isoFrom(data.createdAt) || (data.registeredDate as string) || '',
+      provider: (data.provider as string | undefined) ?? '',
+      status: (data.status as string | undefined) ?? 'active',
+      removalCategory: data.removalCategory as string | undefined,
     }),
   );
   if (me && me.role === 'student') users = users.filter((u) => u.id === me.uid);
@@ -989,6 +1028,8 @@ export const api = {
   },
   /** Learner registrations (students collection) for the admissions list view. */
   getLearnerRegistrations: () => getLearnerRegistrations(),
+  /** Combined learner + teacher website registrations, joined on email. */
+  getWebsiteRegistrations: () => getWebsiteRegistrations(),
   getTeacherApplications: () => getTeacherApplications(),
   setTeacherApplicationStatus: (applicantId: string, status: 'approved' | 'rejected') =>
     setTeacherApplicationStatus(applicantId, status),
@@ -1021,6 +1062,18 @@ export const api = {
     } catch (e) {
       return friendly(e);
     }
+  },
+  /**
+   * Remove a teacher. Deliberately server-side only: the callable revokes the
+   * staff custom claim, disables sign-in, deletes the `teachers/{uid}` record,
+   * archives `users/{uid}` and writes the mandatory reason to `audit_logs`.
+   * A failed removal throws - it must never look like it succeeded.
+   */
+  removeTeacher: async (payload: TeacherRemovalPayload): Promise<TeacherRemovalResult> => {
+    const me = await myProfile();
+    if (me.role !== 'admin') throw new Error('You do not have permission to perform this action.');
+    if (payload.uid === me.uid) throw new Error('You cannot remove your own account.');
+    return removeTeacherCallable(payload);
   },
   getBadges: () => readAll<Badge>(C.badges),
 

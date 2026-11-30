@@ -30,7 +30,20 @@ service cloud.firestore {
                     && (request.auth.uid == userId || isStaff());
       allow update: if signedIn()
                     && (request.auth.uid == userId || isAdmin())
-                    && request.resource.data.role == resource.data.role;
+                    && request.resource.data.role == resource.data.role
+                    // Teacher removal writes an archival stub (status, removedAt,
+                    // removedBy, removalCategory). A member may edit their own
+                    // profile but must never be able to undo that stamp; the
+                    // written reason itself only ever lives in admin-only
+                    // audit_logs, so it cannot be rewritten from the client.
+                    && (!('status' in request.resource.data)
+                        || request.resource.data.status == resource.data.status)
+                    && (!('removedAt' in request.resource.data)
+                        || request.resource.data.removedAt == resource.data.removedAt)
+                    && (!('removedBy' in request.resource.data)
+                        || request.resource.data.removedBy == resource.data.removedBy)
+                    && (!('removalCategory' in request.resource.data)
+                        || request.resource.data.removalCategory == resource.data.removalCategory);
       allow delete: if isAdmin();
     }
 
