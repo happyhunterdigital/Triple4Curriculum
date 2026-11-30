@@ -6,7 +6,7 @@ export const NotFound: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Page not found: Triple 4 Curriculum';
+    document.title = 'Page not found: Triple 4 Curriculum Online School';
   }, []);
 
   return (

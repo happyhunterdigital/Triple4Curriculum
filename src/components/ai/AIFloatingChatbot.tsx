@@ -126,7 +126,7 @@ I can explain accredited syllabus theorems, synthesize practice examinations, ca
 - Security Safeguards: All student data in transit and at rest requires AES-256 cryptographic standards.`;
         sources = ['POPIA Act 4 of 2013 Guidelines', 'Senate AI Ethics Policy v4.2'];
       } else {
-        aiResponseText = `Under the Triple 4 Curriculum (444 Matrix) at NQF Level 8:
+        aiResponseText = `Under the Triple 4 Curriculum Online School (444 Matrix) at NQF Level 8:
 - System components must be broken down into modular, mathematically verifiable abstractions.
 - All empirical claims must be ground in SA-SAMS statutory standards with strict ethics citations.
 

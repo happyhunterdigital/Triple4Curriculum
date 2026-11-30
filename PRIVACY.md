@@ -1,4 +1,4 @@
-﻿# Privacy Policy — Triple 4 Curriculum (Online School, Grade R–12)
+﻿# Privacy Policy - Triple 4 Curriculum Online School (Grade R-12)
 
 **Effective:** 19 September 2026 · **Information Officer:** privacy@triple4c.com ·
 **Support:** support@triple4c.com · **Routes:** `/privacy` (this policy), `/terms`

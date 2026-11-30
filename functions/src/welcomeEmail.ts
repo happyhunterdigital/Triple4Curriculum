@@ -26,8 +26,8 @@ const REGION = 'europe-west1';
 const DEFAULT_ADMIN_ALERT_EMAIL = 'admissions@triple4c.com';
 
 const COMMON_FOOTER = `
-  <p style="margin-top:24px">Warm regards,<br/>The Triple 4C teaching team</p>
-  <p style="font-size:12px;color:#6b7280;margin-top:24px">Triple 4 Curriculum ·
+  <p style="margin-top:24px">Warm regards,<br/>The Triple 4 Curriculum Online School teaching team</p>
+  <p style="font-size:12px;color:#6b7280;margin-top:24px">Triple 4 Curriculum Online School ·
   SA: 178 Daisy Street, Sandton, Johannesburg · UK: 82 High Road, Tottenham, London N15 6JU ·
   <a href="https://triple4c.com">triple4c.com</a> · +27 (0) 71 000 8159</p>`;
 
@@ -35,7 +35,7 @@ function learnerEmail(name: string): string {
   return `
     <div style="font-family:Arial,sans-serif;color:#1a1c1e;line-height:1.6">
       <p>Hi ${name},</p>
-      <p>Welcome to <strong>Triple 4 Curriculum</strong> — your place is registered. Here is
+      <p>Welcome to <strong>Triple 4 Curriculum Online School</strong> — your place is registered. Here is
       what happens next:</p>
       <ol>
         <li><strong>Verify your email</strong> using the message we sent from Firebase (check spam if you do not see it).</li>
@@ -54,7 +54,7 @@ function teacherEmail(name: string): string {
   return `
     <div style="font-family:Arial,sans-serif;color:#1a1c1e;line-height:1.6">
       <p>Hi ${name},</p>
-      <p>Thank you for applying to teach with <strong>Triple 4 Curriculum</strong>.</p>
+      <p>Thank you for applying to teach with <strong>Triple 4 Curriculum Online School</strong>.</p>
       <p>Your application is with our verification team. They review qualifications,
       documents and references within one to two school days, and will contact you
       about next steps.</p>
@@ -135,7 +135,7 @@ function adminAlertHtml(kind: 'learner' | 'teacher', uid: string, data: Record<s
       <p style="margin-top:20px">
         <a href="https://triple4c.com/dashboard" style="display:inline-block;background:#4c1d95;color:#ffffff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open the admin dashboard</a>
       </p>
-      <p style="font-size:12px;color:#6b7280;margin-top:20px">Sent automatically by Triple 4C on registration.
+      <p style="font-size:12px;color:#6b7280;margin-top:20px">Sent automatically by Triple 4 Curriculum Online School on registration.
       Set ADMIN_ALERT_EMAIL in functions/.env to route these alerts elsewhere.</p>
     </div>`;
 }
@@ -157,7 +157,7 @@ async function sendAdminAlert(
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: 'Triple 4C <noreply@triple4c.com>',
+        from: 'Triple 4 Curriculum Online School <noreply@triple4c.com>',
         to: [to],
         reply_to: data.email ? String(data.email) : undefined,
         subject: `New ${kind} registration: ${name}`,
@@ -213,12 +213,12 @@ async function sendWelcome(uid: string, kind: 'learner' | 'teacher'): Promise<{ 
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: 'Triple 4C <noreply@triple4c.com>',
+        from: 'Triple 4 Curriculum Online School <noreply@triple4c.com>',
         to: [email],
         subject:
           kind === 'learner'
-            ? 'Welcome to Triple 4 Curriculum — what happens next'
-            : 'We received your Triple 4C teaching application',
+            ? 'Welcome to Triple 4 Curriculum Online School — what happens next'
+            : 'We received your Triple 4 Curriculum Online School teaching application',
         html: kind === 'learner' ? learnerEmail(name) : teacherEmail(name),
       }),
     });

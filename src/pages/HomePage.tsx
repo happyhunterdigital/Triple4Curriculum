@@ -28,7 +28,7 @@ function FaqTeaser() {
 }
 
 export function HomePage() {
-  useEffect(() => { document.title = 'Triple 4 Curriculum: Small Classes. Big Futures.'; }, []);
+  useEffect(() => { document.title = 'Triple 4 Curriculum Online School: Small Classes. Big Futures.'; }, []);
   return (
     <div className="w-full bg-[var(--color-canvas-soft)]">
       {/* Hero: brand collage. 16:9 uncropped on mobile; from sm up the copy sits
@@ -39,7 +39,7 @@ export function HomePage() {
             src={cloudinaryImage(HERO_IMAGE, 960)}
             srcSet={cloudinarySrcSet(HERO_IMAGE, [480, 768, 1024, 1600])}
             sizes="(min-width: 1400px) 1400px, 100vw"
-            alt="Triple 4 Curriculum - Small Classes. Big Futures."
+            alt="Triple 4 Curriculum Online School - Small Classes. Big Futures."
             width={2048}
             height={1143}
             fetchPriority="high"
@@ -168,7 +168,7 @@ export function HomePage() {
                 loop
                 playsInline
                 preload="metadata"
-                aria-label="Triple 4 Curriculum brand film"
+                aria-label="Triple 4 Curriculum Online School brand film"
                 className="w-full h-auto sm:h-full object-cover"
               >
                 Your browser does not support the video tag.

@@ -10,9 +10,9 @@ export const LEGAL_DOCS: Record<LegalDocKey, { title: string; updated?: string; 
   'privacy': {
     title: 'Privacy Statement',
     updated: 'Effective: 19 September 2026',
-    markdown: `# Triple 4 Curriculum Privacy Statement
+    markdown: `# Triple 4 Curriculum Online School Privacy Statement
 
-Triple 4 Curriculum (T4C), part of Vessels of Gold (PTY) Ltd, has crafted a new, revolutionary educational pathway packed with skills and experiences for today's innovative learners.
+Triple 4 Curriculum Online School (T4C), part of Vessels of Gold (PTY) Ltd, has crafted a new, revolutionary educational pathway packed with skills and experiences for today's innovative learners.
 As a result of our pragmatic resources and thoughtful support, we are committed to helping learners, parents, and educators steer their way through this rapidly changing, demanding global environment while flourishing at the same time.
 
 ## Purpose
@@ -240,7 +240,7 @@ You and your minor dependent have the right to:
 
 ## Changes To This Policy
 
-It is Triple 4 Curriculum's right to amend or adapt this Privacy Statement at our sole discretion. Any modifications will take effect immediately upon posting the updated policy on our platforms.
+It is Triple 4 Curriculum Online School's right to amend or adapt this Privacy Statement at our sole discretion. Any modifications will take effect immediately upon posting the updated policy on our platforms.
 
 ### Consent
 
@@ -263,13 +263,13 @@ In these Terms, the following words have specific meanings:
 - **"Student"**: any child or minor enrolled in our classes.
 - **"Content"**: all materials, lessons, videos, worksheets, and resources provided by Triple 4 Curriculum Online School.
 - **"User Content"**: anything created by students or parents and shared on the Website (such as messages, videos, or work).
-- **"Class"**: any live or recorded lesson or course provided by Triple 4 Curriculum.
+- **"Class"**: any live or recorded lesson or course provided by Triple 4 Curriculum Online School.
 
 If any other terms seem unclear, just ask us for clarification.
 
 ## Agreement to Terms
 
-We wrote these guidelines to help everyone understand how Triple 4 Curriculum works and what we expect in our community. Please read them before using our website or signing up for classes.
+We wrote these guidelines to help everyone understand how Triple 4 Curriculum Online School works and what we expect in our community. Please read them before using our website or signing up for classes.
 When you use our website, you are agreeing to follow these Terms of Use. If anything here doesn't work for you, please don't use the website.
 
 ## Age Eligibility and Parental Consent
@@ -281,7 +281,7 @@ Our virtual classrooms are designed for children and teens, but we always ask an
 - You consent to the collection and processing of the Minor's personal information as described in our [Privacy Policy](/privacy).
 - We use cookies and analytics to help improve our site and your experience. If you live outside South Africa, your data may be stored or processed in other countries as explained in our Privacy Policy.
 
-Your Triple 4 Curriculum account is your key to learning adventures. When you register, please:
+Your Triple 4 Curriculum Online School account is your key to learning adventures. When you register, please:
 
 - Use accurate and up-to-date information.
 - Keep your password safe, and let us know if anything seems off.
@@ -299,7 +299,7 @@ We use Google Meet (provided by Google) for our classes, but Google runs that se
 
 - **Classroom Privacy and Access**: Live classes are only for the student who's signed up. Parents can help younger kids get set up, but please don't invite friends, siblings, or anyone else to join or watch. Keep meeting links and passwords private.
 - Please don't record, take screenshots, or save any part of the live class—this includes video, audio, or chat message logs.
-- Sometimes, we record classes for safety, quality, or to share with students who missed a session. These recordings are kept safe and only shared within the Triple 4 Curriculum as explained in our Privacy Policy.
+- Sometimes, we record classes for safety, quality, or to share with students who missed a session. These recordings are kept safe and only shared within the Triple 4 Curriculum Online School as explained in our Privacy Policy.
 - For a great class experience, we ask students to keep their cameras on unless they've discussed something different with the teacher. Please dress for school and try to sit somewhere quiet (not in a bedroom), or use a background if needed.
 - A smooth learning experience starts with the right tools. You'll need a steady internet connection and a device like a laptop or tablet. If something's not working, reach out—our team loves solving tech puzzles! If your family needs extra accessibility support, tell us what would help, and we'll do our best.
 - We value every learner's background and abilities. Let us know how we can support your learning journey.
@@ -325,7 +325,7 @@ Because we plan our classes and teachers ahead of time, here's how our refund po
 
 ## 5. Intellectual Property Rights
 
-Our lessons, videos, and learning tools reflect our team's passion and creativity. We love to share, but please don't repost or use our materials outside of Triple 4 Curriculum unless you've checked with us first.
+Our lessons, videos, and learning tools reflect our team's passion and creativity. We love to share, but please don't repost or use our materials outside of Triple 4 Curriculum Online School unless you've checked with us first.
 You can use our website and its content for your own learning, but please don't copy, share, or use it for any business purposes unless we say it's okay.
 
 ## 6. User Accounts and Registration
@@ -342,13 +342,13 @@ To sign up for classes, a parent or guardian needs to create an account. To acce
 To keep things safe and respectful, please don't:
 
 - Use the Website in a way that could damage it or make it hard for others to use.
-- Use our website for anything that would hurt others or break the law. We trust you to use the Triple 4 Curriculum responsibly.
+- Use our website for anything that would hurt others or break the law. We trust you to use the Triple 4 Curriculum Online School responsibly.
 - Share or upload anything with viruses, malware, or other bad software.
 - Use bots or automated tools to collect data from the website.
 
 ## 8. User-Generated Content and Safeguarding
 
-Students can join live classes or online discussions and might share messages, videos, or other content. Anything students create (like projects or essays) belongs to them, but by sharing it on the Website, you give Triple 4 Curriculum permission to use it for running the school or (with your consent) for marketing purposes. We'll always ask a parent before using student work in public materials.
+Students can join live classes or online discussions and might share messages, videos, or other content. Anything students create (like projects or essays) belongs to them, but by sharing it on the Website, you give Triple 4 Curriculum Online School permission to use it for running the school or (with your consent) for marketing purposes. We'll always ask a parent before using student work in public materials.
 Your safety is our top priority. If you notice something that doesn't feel right—online or in a class—tell a teacher or email us straight away. We promise to listen and take action to keep our community safe. We may review or remove anything shared that breaks our rules or puts anyone at risk. Serious rule-breaking could result in suspension from the school, and we may not issue a refund.
 
 ## 9. Student Code of Conduct
@@ -414,7 +414,7 @@ info@triple4c.com
   'child-protection': {
     title: 'Child Protection and Safeguarding Policy',
     updated: 'Reviewed annually by school leadership and the DSL',
-    markdown: `# Child Protection and Safeguarding Policy for Triple 4 Curriculum (T4C)
+    markdown: `# Child Protection and Safeguarding Policy for Triple 4 Curriculum Online School (T4C)
 
 ## 1. Introduction & Statutory Framework
 

@@ -8,7 +8,7 @@ import { injectJsonLd } from '../lib/seo';
 
 export function AboutPage() {
   useEffect(() => {
-    document.title = 'About: Triple 4 Curriculum';
+    document.title = 'About: Triple 4 Curriculum Online School';
     // Entity signal for answer engines: the people behind the organisation.
     const teamSchema = injectJsonLd('about-team-schema', {
       '@context': 'https://schema.org',
@@ -21,7 +21,7 @@ export function AboutPage() {
           name: member.name,
           jobTitle: member.role,
           image: member.photo,
-          worksFor: { '@type': 'EducationalOrganization', name: 'Triple 4 Curriculum', url: 'https://triple4c.com' },
+          worksFor: { '@type': 'EducationalOrganization', name: 'Triple 4 Curriculum Online School', url: 'https://triple4c.com' },
         },
       })),
     });
@@ -46,7 +46,7 @@ export function AboutPage() {
             <SectionHeading className="mt-2 text-[22px] sm:text-[28px]">A letter from the T4C Team</SectionHeading>
             <div className="mt-6 space-y-4 text-[14px] leading-relaxed text-neutral-700 max-w-[75ch]">
               <p>We are absolutely thrilled to welcome you to our global learning family. Whether you are joining us from right here in Africa or from across the world, you are now part of an educational community that does things differently.</p>
-              <p>At Triple 4 Curriculum (T4C), we believe that school should inspire children, not exhaust them. Education shouldn't mean intense academic pressures, excessive screen time, work overload, or burnouts, nor should it mean drowning in mountains of evening homework. That is why we created the <strong>4-4-4 model: 4 days a week, 4 hours a day, and 4 lessons a day</strong>, led entirely by live, passionate teachers in interactive classes strictly capped at <strong>16 students</strong>.</p>
+              <p>At Triple 4 Curriculum Online School (T4C), we believe that school should inspire children, not exhaust them. Education shouldn't mean intense academic pressures, excessive screen time, work overload, or burnouts, nor should it mean drowning in mountains of evening homework. That is why we created the <strong>4-4-4 model: 4 days a week, 4 hours a day, and 4 lessons a day</strong>, led entirely by live, passionate teachers in interactive classes strictly capped at <strong>16 students</strong>.</p>
               <p>By stripping away the traditional 40-hours industrial school week, we've unlocked a new way to blend high-impact, focused synchronised learning with self-directed study. This model grants children independent space and time to become sovereign thinkers, which is the ultimate gold of a strong educational system.</p>
               <p>Our model fully satisfies <strong>SACCAI</strong> standards with targeted weekly homework, ensuring your child stays completely on track for a valid National Senior Certificate (Matric) without the burnout.</p>
               <p>Best of all, we don't just teach for exams. Our dedicated Friday homework and apprenticeship projects grants your child the freedom to build real-world vocational skills, from coding and website design to content creation, sewing, project management, business studies and more.</p>
@@ -64,7 +64,7 @@ export function AboutPage() {
           <div className="grid lg:grid-cols-2 gap-6">
             <div className="bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
               <SectionHeading className="text-[22px]">About Us</SectionHeading>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-700">Welcome to Triple 4 Curriculum (T4C), an innovative online academy redefining modern education. Built on the 4-4-4 model, 4 days a week, 4 hours a day, 4 lessons a day, with fully certified teachers guiding every class of exactly 16 students, we combine small-group efficiency with digital flexibility.</p>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-700">Welcome to Triple 4 Curriculum Online School (T4C), an innovative online academy redefining modern education. Built on the 4-4-4 model, 4 days a week, 4 hours a day, 4 lessons a day, with fully certified teachers guiding every class of exactly 16 students, we combine small-group efficiency with digital flexibility.</p>
               <p className="mt-3 text-sm leading-relaxed text-neutral-700">We believe academic excellence should never cost health, happiness, or personal passion. Friday homework and skill blocks offer real-world apprenticeships, coding, web design, sewing, project management, business studies, and more.</p>
               <p className="mt-3 text-sm leading-relaxed text-neutral-700">We eliminate classroom inefficiencies to protect our community from screen fatigue and deliver a premium, high-impact experience.</p>
             </div>

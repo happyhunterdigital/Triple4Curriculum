@@ -15,7 +15,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
 
   const [name, setName] = useState(currentUser?.name || '');
   const [email] = useState(currentUser?.email || '');
-  const [bio, setBio] = useState('Passionate about distributed AI systems, neural reasoning, and ethical computing under the Triple 4 Curriculum.');
+  const [bio, setBio] = useState('Passionate about distributed AI systems, neural reasoning, and ethical computing under the Triple 4 Curriculum Online School.');
   const [phone, setPhone] = useState('+27 82 444 8920');
   const [learningGoal, setLearningGoal] = useState('Achieve High Distinction in Distributed Consensus & AI Ethics');
   const [popiaConsent, setPopiaConsent] = useState(true);

@@ -108,14 +108,21 @@ html.export body {
   font-style: italic;
   font-weight: 400;
   font-size: 22px;
-  letter-spacing: 0;
-  text-transform: none;
+  /* Match the optical width of "Triple 4 Curriculum" above it. */
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--gold-ink);
   margin-top: 2px;
 }
 
 .s-green .brandline .name small,
 .s-gold .brandline .name small { color: rgba(255, 255, 255, 0.72); }
+
+@media screen and (max-width: 640px) {
+  .brandline { gap: 12px; }
+  .brandline .name { font-size: 18px; }
+  .brandline .name small { font-size: 13px; letter-spacing: 0.08em; }
+}
 
 .kicker {
   font-family: "Plus Jakarta Sans", sans-serif;

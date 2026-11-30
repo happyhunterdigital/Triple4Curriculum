@@ -18,7 +18,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({ docume
   if (!documentId) return null;
 
   const handleCopyCitation = () => {
-    const citation = `Triple 4 Curriculum. (${doc.lastUpdated.split('-')[0]}). ${doc.title} (${doc.version}). Document ID: ${doc.dhetAccreditationCode || doc.id}. Retrieved from Triple 4C Academic Portal.`;
+    const citation = `Triple 4 Curriculum Online School. (${doc.lastUpdated.split('-')[0]}). ${doc.title} (${doc.version}). Document ID: ${doc.dhetAccreditationCode || doc.id}. Retrieved from Triple 4C Academic Portal.`;
     navigator.clipboard.writeText(citation);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

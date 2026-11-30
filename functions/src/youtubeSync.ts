@@ -85,7 +85,7 @@ async function uploadToYouTube(token: string, title: string, description: string
         'X-Upload-Content-Length': String(data.length),
       },
       body: JSON.stringify({
-        snippet: { title, description: `${description}\n\nTriple 4C Curriculum — class recording (unlisted).`, categoryId: '27' },
+        snippet: { title, description: `${description}\n\nTriple 4 Curriculum Online School — class recording (unlisted).`, categoryId: '27' },
         status: { privacyStatus: 'unlisted', selfDeclaredMadeForKids: false },
       }),
     }

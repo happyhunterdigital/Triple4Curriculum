@@ -20,7 +20,7 @@ export function LoginPage() {
   const [resetSent, setResetSent] = useState(false);
 
   useEffect(() => {
-    document.title = 'Sign in: Triple 4 Curriculum';
+    document.title = 'Sign in: Triple 4 Curriculum Online School';
   }, []);
 
   useEffect(() => {

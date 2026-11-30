@@ -1,4 +1,4 @@
-﻿# Triple4Curriculum (Triple 4C Online School)
+﻿# Triple 4 Curriculum Online School (T4C)
 
 React 19 + TypeScript + Vite + Firebase. Demo LMS build, statically hosted on
 Firebase Hosting (`triple4c.com`), data live in Cloud Firestore.

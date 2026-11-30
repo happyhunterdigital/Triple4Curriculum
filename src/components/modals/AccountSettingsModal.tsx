@@ -98,7 +98,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
 
   const handleExportData = () => {
     const exportPayload = {
-      institution: 'Triple 4 Curriculum (Triple 4C)',
+      institution: 'Triple 4 Curriculum Online School (Triple 4C)',
       studentDataExport: {
         id: currentUser.id,
         name: currentUser.name,

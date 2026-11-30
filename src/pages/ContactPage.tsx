@@ -3,7 +3,7 @@ import { Phone, MessageCircle, Mail, Share2 } from 'lucide-react';
 import { PageShell, SectionEyebrow, SectionHeading, Body, RevealStagger } from '../components/site/Section';
 
 export function ContactPage() {
-  useEffect(() => { document.title = 'Contact: Triple 4 Curriculum'; }, []);
+  useEffect(() => { document.title = 'Contact: Triple 4 Curriculum Online School'; }, []);
   const [sent, setSent] = useState(false);
   const [spamBlocked, setSpamBlocked] = useState(false);
   return (

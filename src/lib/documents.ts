@@ -17,7 +17,7 @@ export const institutionalDocuments: InstitutionalDocument[] = [
     tags: ['SA-SAMS', 'DHET', 'Compliance', 'Audit', 'Attendance', 'CAPS', 'IEB'],
     content: `
 # SA-SAMS Statutory Compliance & Audit Guidelines 2026
-**Institution**: Triple 4 Curriculum (Triple 4C)
+**Institution**: Triple 4 Curriculum Online School (Triple 4C)
 **Accreditation Reference**: DHET-SASAMS-444-2026 | NQF Level 5-8
 
 ## 1. Executive Mandate
@@ -49,7 +49,7 @@ In terms of Section 444 of the South African Higher Education & Training Act, al
     tags: ['POPIA', 'Privacy', 'Data Protection', 'Information Officer', 'Security', 'GDPR-Aligned'],
     content: `
 # POPIA Learner Data Protection & Privacy Charter
-**Triple 4 Curriculum Academic Network**
+**Triple 4 Curriculum Online School Academic Network**
 
 ## 1. Scope & Purpose
 This charter enforces the 8 Conditions for Lawful Processing of Personal Information under the Protection of Personal Information Act (POPIA).
@@ -62,7 +62,7 @@ This charter enforces the 8 Conditions for Lawful Processing of Personal Informa
   },
   {
     id: 'doc_444_paradigm',
-    title: 'Triple 4 Curriculum Framework: The 4-4-4 Modular Paradigm',
+    title: 'Triple 4 Curriculum Online School Framework: The 4-4-4 Modular Paradigm',
     category: 'Curriculum & Syllabus',
     departmentName: 'Academic Senate & Curriculum Committee',
     version: 'v5.0-Gold',
@@ -75,7 +75,7 @@ This charter enforces the 8 Conditions for Lawful Processing of Personal Informa
     popiaCompliant: true,
     tags: ['Curriculum', 'Triple 4C', 'Modular', 'Syllabus', 'Pedagogy', 'Character', 'Competency'],
     content: `
-# The Triple 4 Curriculum (Triple 4C) Academic Framework
+# The Triple 4 Curriculum Online School (Triple 4C) Academic Framework
 **Motto: Character, Competency, Critical Thinking, Creativity**
 
 ## The 4-4-4 Architectural Matrix:

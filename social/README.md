@@ -67,7 +67,7 @@ before posting the classroom photograph.
 - Brunswick Green `#0B3B2B`, Antique Gold `#E2B026`, Chalk White `#FAF9F5`,
   Obsidian Black `#1A1C1E`, straight from the brand book.
 - Plus Jakarta Sans for headlines, Inter for body, Georgia italic only for the
-  "Golden Achievers" line and for editorial standfirsts.
+  "Online School" line and for editorial standfirsts.
 - The crest never prints below 80 px wide, with about a fifth of its width in
   clear space. Tiles use 108 px, so one asset set stays consistent.
 - Gold on white uses the darker `--gold-ink` tint for small type; gold stays

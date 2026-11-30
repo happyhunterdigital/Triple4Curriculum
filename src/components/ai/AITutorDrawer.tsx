@@ -91,7 +91,7 @@ Under South African POPIA Section 444 and institutional guidelines:
 - 4 Industry Modules: Every term combines core theory, simulation labs, SpeedGrader peer review, and a capstone.`;
         sources = ['The 4-4-4 Modular Paradigm v5.0'];
       } else {
-        aiResponseText = `In the Triple 4 Curriculum framework for this topic, remember to ground your reasoning in the 4 pillars (Character, Competency, Critical Thinking, Creativity). 
+        aiResponseText = `In the Triple 4 Curriculum Online School framework for this topic, remember to ground your reasoning in the 4 pillars (Character, Competency, Critical Thinking, Creativity). 
 
 Would you like me to generate a 3-question adaptive quiz to test your mastery right now?`;
         sources = ['Triple 4C Knowledge Base'];

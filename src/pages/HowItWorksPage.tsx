@@ -5,7 +5,7 @@ import { PageShell, SectionEyebrow, SectionHeading, Body, RevealStagger } from '
 import { cloudinaryImage } from '../lib/image';
 
 export function HowItWorksPage() {
-  useEffect(() => { document.title = 'How It Works: Triple 4 Curriculum'; }, []);
+  useEffect(() => { document.title = 'How It Works: Triple 4 Curriculum Online School'; }, []);
   return (
     <div className="w-full bg-[var(--color-canvas-soft)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">

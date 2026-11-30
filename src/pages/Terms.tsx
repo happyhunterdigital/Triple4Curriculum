@@ -6,7 +6,7 @@ const SECTIONS: Array<{ h: string; body: React.ReactNode }> = [
     h: '1. The school & the 4-4-4 model',
     body: (
       <p>
-        Triple 4 Curriculum (“Triple 4C”) is an online school for Grade R–12 (SACCAI-track). The
+        Triple 4 Curriculum Online School (“Triple 4C”) is an online school for Grade R–12 (SACCAI-track). The
         4-4-4 model means <strong>4 days a week (Mon–Thu live), 4 hours a day, 4 lessons a day</strong>,
         with classes capped at <strong>16 learners</strong> and Fridays reserved for skills,
         catch-up and support. Timetables, phases and class caps published on the site form part of
@@ -115,7 +115,7 @@ const SECTIONS: Array<{ h: string; body: React.ReactNode }> = [
 
 export const Terms: React.FC = () => {
   useEffect(() => {
-    document.title = 'Terms of Service: Triple 4 Curriculum';
+    document.title = 'Terms of Service: Triple 4 Curriculum Online School';
   }, []);
 
   return (

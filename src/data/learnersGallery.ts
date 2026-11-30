@@ -11,7 +11,7 @@ export interface LearnerImage {
 /**
  * Learner gallery. File names, alt text and captions are deliberately
  * consistent so search engines and answer engines associate each photo with
- * Triple 4 Curriculum. See docs/learners-gallery-seo.md before editing: the
+ * Triple 4 Curriculum Online School. See docs/learners-gallery-seo.md before editing: the
  * alt text describes the actual photo and never keyword stuffs.
  *
  * Shown as a waterfall masonry at each photo's natural aspect ratio. The order
@@ -153,9 +153,9 @@ export interface LearnerFaq {
  */
 export const learnerFaqs: LearnerFaq[] = [
   {
-    question: 'What is Triple 4 Curriculum?',
+    question: 'What is Triple 4 Curriculum Online School?',
     answer:
-      'Triple 4 Curriculum (T4C) is an online micro-school built on the 4-4-4 model: four days a week, four hours a day and four lessons a day, with classes capped at 16 learners.',
+      'Triple 4 Curriculum Online School (T4C) is an online micro-school built on the 4-4-4 model: four days a week, four hours a day and four lessons a day, with classes capped at 16 learners.',
   },
   {
     question: 'What does the 4-4-4 model mean?',

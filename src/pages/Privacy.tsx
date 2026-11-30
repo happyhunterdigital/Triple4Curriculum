@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
@@ -7,7 +7,7 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
     h: '1. Who we are (Responsible Party)',
     body: (
       <p>
-        Triple 4 Curriculum (“Triple 4C”, “we”, “us”) is a premium online school for Grade R–12
+        Triple 4 Curriculum Online School (“Triple 4C”, “we”, “us”) is a premium online school for Grade R–12
         (SACCAI-track). We are the <strong>Responsible Party</strong> under the Protection of
         Personal Information Act 4 of 2013 (POPIA). Our appointed{' '}
         <strong>Information Officer</strong> can be reached at{' '}
@@ -131,7 +131,7 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
 
 export const Privacy: React.FC = () => {
   useEffect(() => {
-    document.title = 'Privacy Policy: Triple 4 Curriculum';
+    document.title = 'Privacy Policy: Triple 4 Curriculum Online School';
   }, []);
 
   return (

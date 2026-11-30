@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -95,7 +95,7 @@ type FormValues = z.infer<typeof registrationSchema>;
 const mask = (v?: string, keep = 3) => (v && v.length > keep ? '****' + v.slice(-keep) : v || '');
 
 export const OnboardingFlow: React.FC = () => {
-  useEffect(() => { document.title = 'Apply / Sign in: Triple 4 Curriculum'; }, []);
+  useEffect(() => { document.title = 'Apply / Sign in: Triple 4 Curriculum Online School'; }, []);
   const [step, setStep] = useState(1);
   const [completed, setCompleted] = useState(false);
   const [submitting, setSubmitting] = useState(false);

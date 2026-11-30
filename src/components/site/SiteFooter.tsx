@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { cloudinaryImage } from '../../lib/image';
 import { SocialLinks } from './SocialLinks';
+import { BrandWordmark } from '../BrandWordmark';
+import { SCHOOL_FULL_NAME } from '../../lib/brand';
 
 export function SiteFooter() {
   return (
@@ -8,15 +10,15 @@ export function SiteFooter() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           <div>
-            <Link to="/" className="inline-flex items-center gap-3 min-h-11 rounded hover:opacity-90 transition-opacity" aria-label="Triple 4C Curriculum home">
+            <Link to="/" className="inline-flex items-center gap-3 min-h-11 rounded hover:opacity-90 transition-opacity" aria-label={`${SCHOOL_FULL_NAME} home`}>
               <img
                 src={cloudinaryImage('https://res.cloudinary.com/dka0498ns/image/upload/v1787254845/Triple_4_Curriculum_latest_logo_variant4_hjviza.png', 72)}
-                alt="Triple 4C Curriculum logo"
+                alt={`${SCHOOL_FULL_NAME} logo`}
                 loading="lazy"
                 decoding="async"
                 className="w-9 h-9 rounded-full border border-[var(--color-t4c-yellow)] bg-white object-cover"
               />
-              <span className="text-sm font-extrabold tracking-tight uppercase leading-none">Triple 4C Curriculum</span>
+              <BrandWordmark tone="light" size="md" />
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-white/80">4 days a week, 4 hours a day, 4 lessons a day, live teachers, 16 students per class.</p>
             <p className="mt-2 text-[11px] font-mono tracking-widest uppercase text-[var(--color-t4c-yellow)]">Preserving Fresh Minds Globally.</p>
@@ -63,7 +65,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-2 justify-between text-xs text-white/60">
-          <span>© {new Date().getFullYear()} Triple 4 Curriculum (T4C). All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {SCHOOL_FULL_NAME} (T4C). All rights reserved.</span>
           <button
             type="button"
             onClick={() => document.dispatchEvent(new Event('hh:open-consent'))}

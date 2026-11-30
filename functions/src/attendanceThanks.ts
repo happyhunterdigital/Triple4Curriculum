@@ -111,7 +111,7 @@ async function sendThanks(date: string, dryRun: boolean): Promise<ThanksSummary>
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from: 'Triple 4C <noreply@triple4c.com>',
+          from: 'Triple 4 Curriculum Online School <noreply@triple4c.com>',
           to: [email],
           subject: 'Thank you for attending today',
           html: `
@@ -121,8 +121,8 @@ async function sendThanks(date: string, dryRun: boolean): Promise<ThanksSummary>
               are what make a 16-learner class work.</p>
               <p>Keep the momentum going: your notes and recordings are in the T4C Classroom, and tomorrow's
               timetable is already on your dashboard.</p>
-              <p style="margin-top:24px">Warm regards,<br/>The Triple 4C teaching team</p>
-              <p style="font-size:12px;color:#6b7280;margin-top:24px">Triple 4 Curriculum ·
+              <p style="margin-top:24px">Warm regards,<br/>The Triple 4 Curriculum Online School teaching team</p>
+              <p style="font-size:12px;color:#6b7280;margin-top:24px">Triple 4 Curriculum Online School ·
               SA: 178 Daisy Street, Sandton, Johannesburg · UK: 82 High Road, Tottenham, London N15 6JU ·
               <a href="https://triple4c.com">triple4c.com</a></p>
             </div>`,

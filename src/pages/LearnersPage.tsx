@@ -8,24 +8,24 @@ import { injectJsonLd, setCanonical, setMetaDescription } from '../lib/seo';
 const SITE = 'https://triple4c.com';
 const GALLERY_URL = `${SITE}/learners`;
 const DESCRIPTION =
-  'Inside the Triple 4 Curriculum learner gallery: practice at the piano, ' +
+  'Inside the Triple 4 Curriculum Online School learner gallery: practice at the piano, ' +
   'coursework on Chromebooks and reading in the library. See what the 4-4-4 week looks like.';
 
 export function LearnersPage() {
   useEffect(() => {
-    document.title = 'Learner Gallery: Triple 4 Curriculum';
+    document.title = 'Learner Gallery: Triple 4 Curriculum Online School';
     setMetaDescription(DESCRIPTION);
     setCanonical(GALLERY_URL);
 
     const gallerySchema = injectJsonLd('learners-gallery-schema', {
       '@context': 'https://schema.org',
       '@type': 'ImageGallery',
-      name: 'Learners at Triple 4 Curriculum',
+      name: 'Learners at Triple 4 Curriculum Online School',
       description: DESCRIPTION,
       url: GALLERY_URL,
       about: {
         '@type': 'EducationalOrganization',
-        name: 'Triple 4 Curriculum',
+        name: 'Triple 4 Curriculum Online School',
         url: SITE,
       },
       image: learnersGallery.map((img) => ({
@@ -36,8 +36,8 @@ export function LearnersPage() {
         description: img.alt,
         width: img.width,
         height: img.height,
-        creditText: 'Triple 4 Curriculum',
-        copyrightNotice: 'Triple 4 Curriculum',
+        creditText: 'Triple 4 Curriculum Online School',
+        copyrightNotice: 'Triple 4 Curriculum Online School',
       })),
     });
 
@@ -63,7 +63,7 @@ export function LearnersPage() {
         <div className="rounded-[16px] bg-white border border-black/10 p-6 sm:p-8 lg:p-10">
           <SectionEyebrow>Learner Gallery</SectionEyebrow>
           <h1 className="mt-2 font-display text-[30px] sm:text-[42px] font-semibold tracking-tight leading-[0.95] text-[var(--color-t4c-black)]">
-            Learners at<br />Triple 4 Curriculum.
+            Learners at<br />Triple 4 Curriculum Online School.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[60ch]">
             The 4-4-4 model is four days a week, four hours a day and four live lessons a day.
@@ -84,7 +84,7 @@ export function LearnersPage() {
         <RevealStagger>
           <SectionHeading>Inside the gallery</SectionHeading>
           <Body className="mt-2 max-w-[75ch]">
-            Triple 4 Curriculum (T4C) is an online micro-school built on the 4-4-4 model: four
+            Triple 4 Curriculum Online School (T4C) is an online micro-school built on the 4-4-4 model: four
             days a week, four hours a day and four lessons a day, with classes capped at 16
             learners. These photos show the time outside live lessons: independent study,
             reading and me time — the hobbies learners enjoy at their own pace. Updated

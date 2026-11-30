@@ -191,7 +191,7 @@ export const LearnerProgressDashboard: React.FC<LearnerProgressDashboardProps> =
       const res = await api.broadcastNudge({
         courseId: selectedCourseId !== 'all' ? selectedCourseId : undefined,
         targetBand: nudgeTargetBand !== 'all' ? nudgeTargetBand : undefined,
-        message: nudgeMessage || `Important reminder regarding your coursework in Triple 4 Curriculum.`,
+        message: nudgeMessage || `Important reminder regarding your coursework in Triple 4 Curriculum Online School.`,
         teacherName: activeTeacher?.name
       });
       setNudgeModalOpen(false);
