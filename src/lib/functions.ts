@@ -145,6 +145,41 @@ export async function removeTeacher(payload: TeacherRemovalPayload): Promise<Tea
 }
 
 
+// ── EFT payment verification (staff-only) ───────────────────────────────────
+
+export interface EftVerificationPayload {
+  applicantId: string;
+  note?: string;
+}
+
+export interface EftVerificationResult {
+  success: boolean;
+  alreadyPaid: boolean;
+  auditId: string;
+}
+
+/** A failed verification must be visible — never fall back to a fake success. */
+export async function verifyEftPayment(
+  payload: EftVerificationPayload,
+): Promise<EftVerificationResult> {
+  const fn = await callable<EftVerificationPayload, EftVerificationResult>("verifyEftPayment");
+  try {
+    const res = await fn(payload);
+    if (!res.data?.success) throw new Error("The EFT payment could not be verified. Please retry.");
+    return res.data;
+  } catch (e) {
+    const raw = e instanceof Error ? e.message : "";
+    const cleaned = raw
+      .replace(/^FirebaseError:\s*/i, "")
+      .replace(
+        /^(cancelled|unknown|invalid-argument|deadline-exceeded|not-found|already-exists|permission-denied|resource-exhausted|failed-precondition|aborted|out-of-range|unimplemented|internal|unavailable|data-loss|unauthenticated)\/?:\s*/i,
+        "",
+      )
+      .trim();
+    throw new Error(cleaned || "The EFT payment could not be verified. Please retry.");
+  }
+}
+
 export function sendNudge(payload: {
   recipientId: string;
   title: string;

@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Users, GraduationCap, Search, Download, Loader2, FileText, CheckCircle2,
-  Clock, Shield, X, BellRing, Check, XCircle, ExternalLink, AlertTriangle,
+  Clock, Shield, X, BellRing, Check, XCircle, ExternalLink, AlertTriangle, Landmark,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../lib/authContext';
 import { api } from '../../lib/api';
-import { sendNudge } from '../../lib/functions';
+import { sendNudge, verifyEftPayment } from '../../lib/functions';
 import { LearnerRegistration, TeacherApplication, RegistrationDocument } from '../../types';
 
 type Tab = 'learners' | 'teachers';
-type LearnerFilter = 'all' | 'invoice_pending' | 'paid' | 'scholarship_pending_verification';
+type LearnerFilter = 'all' | 'invoice_pending' | 'paid' | 'scholarship_pending_verification' | 'eft';
 type TeacherFilter = 'all' | 'pending' | 'approved' | 'rejected';
 
 const PAYMENT_LABEL: Record<string, string> = {
@@ -48,6 +48,7 @@ export const AdminApprovals: React.FC = () => {
   const [learnerFilter, setLearnerFilter] = useState<LearnerFilter>('all');
   const [teacherFilter, setTeacherFilter] = useState<TeacherFilter>('pending');
   const [reminding, setReminding] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [docModal, setDocModal] = useState<{ title: string; sections: DocSection[] } | null>(null);
 
@@ -85,7 +86,9 @@ export const AdminApprovals: React.FC = () => {
 
   const filteredLearners = useMemo(
     () => learners.filter((r) => {
-      if (learnerFilter !== 'all' && (r.paymentStatus || '') !== learnerFilter) return false;
+      if (learnerFilter === 'eft') {
+        if ((r.paymentMethod || '').toLowerCase() !== 'eft' || r.paymentStatus === 'paid') return false;
+      } else if (learnerFilter !== 'all' && (r.paymentStatus || '') !== learnerFilter) return false;
       if (!q) return true;
       return [r.name, r.email, r.guardianName, r.guardianContact, r.previousSchool, r.department]
         .some((v) => (v || '').toLowerCase().includes(q));
@@ -109,6 +112,9 @@ export const AdminApprovals: React.FC = () => {
   const learnerDocSections = (r: LearnerRegistration): DocSection[] => [
     { title: 'Academic / transcripts', docs: r.academicDocuments },
     { title: 'Scholarship documents', docs: r.paymentDocuments },
+    ...((r.paymentMethod || '').toLowerCase() === 'eft'
+      ? [{ title: 'EFT proof of payment', docs: r.eftProofDocuments }]
+      : []),
   ];
   const learnerMissing = (r: LearnerRegistration): string[] => {
     const missing: string[] = [];
@@ -117,6 +123,9 @@ export const AdminApprovals: React.FC = () => {
       (r.paymentMethod || '').toLowerCase() === 'scholarship' ||
       r.paymentStatus === 'scholarship_pending_verification';
     if (wantsScholarship && r.paymentDocuments.length === 0) missing.push('Scholarship documents');
+    if ((r.paymentMethod || '').toLowerCase() === 'eft' && r.eftProofDocuments.length === 0) {
+      missing.push('EFT proof of payment');
+    }
     return missing;
   };
 
@@ -173,6 +182,25 @@ export const AdminApprovals: React.FC = () => {
       toast('Reminder failed', 'The reminder could not be sent.', 'urgent');
     } finally {
       setReminding(null);
+    }
+  };
+
+  const verifyEft = async (r: LearnerRegistration) => {
+    if (!window.confirm(`Verify the EFT payment for ${r.name || r.email}? Check the bank statement and uploaded slip first.`)) return;
+    setVerifying(r.id);
+    try {
+      const result = await verifyEftPayment({ applicantId: r.id });
+      if (result.alreadyPaid) {
+        toast('Already verified', 'This EFT payment was already marked as paid.');
+      } else {
+        toast('EFT verified', `Payment for ${r.name || r.email} marked as paid. Audit entry ${result.auditId.slice(0, 8)}.`);
+      }
+      setLearners(await api.getLearnerRegistrations());
+    } catch (e) {
+      console.error(e);
+      toast('Verification failed', e instanceof Error ? e.message : 'Could not verify this EFT payment.', 'urgent');
+    } finally {
+      setVerifying(null);
     }
   };
 
@@ -320,6 +348,7 @@ export const AdminApprovals: React.FC = () => {
           >
             <option value="all">All payment statuses</option>
             <option value="invoice_pending">Invoice pending</option>
+            <option value="eft">EFT awaiting verification</option>
             <option value="paid">Paid</option>
             <option value="scholarship_pending_verification">Scholarship review</option>
           </select>
@@ -398,22 +427,42 @@ export const AdminApprovals: React.FC = () => {
                         {PAYMENT_LABEL[r.paymentStatus] || r.paymentStatus || 'Unknown'}
                       </span>
                       {r.payerName && <p className="text-[10px] text-neutral-500 mt-1">{r.payerName}</p>}
+                      {(r.paymentMethod || '').toLowerCase() === 'eft' && (
+                        <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-800">
+                          <Landmark className="w-3 h-3" /> EFT · {r.eftReference || 'no reference'}
+                        </p>
+                      )}
                     </td>
                     <td className="py-3 pr-4 whitespace-nowrap text-neutral-600">{fmtDate(r.createdAt)}</td>
                     <td className="py-3 text-right">
-                      {r.paymentStatus === 'invoice_pending' && (
-                        <button
-                          onClick={() => sendPaymentReminder(r)}
-                          disabled={reminding === r.id}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 disabled:opacity-60 text-emerald-950 text-[10px] font-black uppercase tracking-wide transition whitespace-nowrap"
-                          title="Send payment reminder email"
-                        >
-                          {reminding === r.id
-                            ? <Loader2 className="w-3 h-3 animate-spin" />
-                            : <BellRing className="w-3 h-3" />}
-                          Remind
-                        </button>
-                      )}
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {(r.paymentMethod || '').toLowerCase() === 'eft' && r.paymentStatus !== 'paid' && (
+                          <button
+                            onClick={() => void verifyEft(r)}
+                            disabled={verifying === r.id}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-yellow-300 text-[10px] font-black uppercase tracking-wide transition whitespace-nowrap"
+                            title="Mark this EFT deposit as verified"
+                          >
+                            {verifying === r.id
+                              ? <Loader2 className="w-3 h-3 animate-spin" />
+                              : <Landmark className="w-3 h-3" />}
+                            Verify EFT
+                          </button>
+                        )}
+                        {r.paymentStatus === 'invoice_pending' && (
+                          <button
+                            onClick={() => sendPaymentReminder(r)}
+                            disabled={reminding === r.id}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 disabled:opacity-60 text-emerald-950 text-[10px] font-black uppercase tracking-wide transition whitespace-nowrap"
+                            title="Send payment reminder email"
+                          >
+                            {reminding === r.id
+                              ? <Loader2 className="w-3 h-3 animate-spin" />
+                              : <BellRing className="w-3 h-3" />}
+                            Remind
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

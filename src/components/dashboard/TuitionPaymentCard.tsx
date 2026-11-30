@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { CreditCard, Loader2, ShieldCheck } from 'lucide-react';
+import { CreditCard, Landmark, Loader2, ShieldCheck } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { BentoCard } from '../ui/Bento';
 import { useAuth } from '../../lib/authContext';
 import { getDb } from '../../lib/firebase';
 import { createPayfastCheckout, payfastErrorMessage, submitPayfastCheckout } from '../../lib/payfast';
+import { eftReference } from '../../lib/eft';
+import { EftDetails } from '../EftDetails';
 
-type PayStatus = 'loading' | 'pending' | 'paid' | 'scholarship' | 'none';
+type PayStatus = 'loading' | 'pending' | 'eft' | 'paid' | 'scholarship' | 'none';
 
 /**
  * Pay-later entry point for learners who registered but have not paid tuition
@@ -42,6 +44,7 @@ export const TuitionPaymentCard: React.FC = () => {
         setPhase(String(data.department || currentUser?.departmentId || ''));
         if (paymentStatus === 'paid') setStatus('paid');
         else if (paymentStatus.startsWith('scholarship')) setStatus('scholarship');
+        else if (String(data.payment?.method || '').toLowerCase() === 'eft') setStatus('eft');
         else setStatus('pending');
       } catch {
         if (!cancelled) setStatus('none');
@@ -74,6 +77,27 @@ export const TuitionPaymentCard: React.FC = () => {
               ? 'Tuition received - your place is secured. Thank you.'
               : 'Scholarship application is being reviewed. No payment is due while it is assessed.'}
           </p>
+        </div>
+      </BentoCard>
+    );
+  }
+
+  if (status === 'eft') {
+    return (
+      <BentoCard
+        accent="yellow"
+        eyebrow="Payment pending"
+        title="Pay by EFT"
+        icon={<Landmark size={16} className="text-[#92400E]" />}
+        className="lg:col-span-4"
+      >
+        <p className="text-xs leading-relaxed text-[#92400E]">
+          You chose bank transfer. Pay the fees into the account below, quote your reference, and email
+          the slip to admissions@triple4c.com if you did not upload it at registration. Your place is
+          confirmed once admissions verifies the deposit.
+        </p>
+        <div className="mt-3">
+          <EftDetails compact reference={eftReference(currentUser?.id || '')} />
         </div>
       </BentoCard>
     );

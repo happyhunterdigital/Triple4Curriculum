@@ -366,11 +366,16 @@ export interface LearnerRegistration {
   transcriptsProvided: boolean;
   paymentStatus: string;
   paymentMethod: string;
+  paymentPlan?: string;
   payerName: string;
   provider: string;
+  /** EFT reference quoted on the bank deposit, generated from the uid. */
+  eftReference?: string;
   documentsCount: number;
   academicDocuments: RegistrationDocument[];
   paymentDocuments: RegistrationDocument[];
+  /** Proof-of-payment slips attached by EFT payers. */
+  eftProofDocuments: RegistrationDocument[];
   createdAt: string;
 }
 

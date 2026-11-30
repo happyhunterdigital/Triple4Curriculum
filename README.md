@@ -163,7 +163,7 @@ Every image must be served optimised — this keeps hosting egress and mobile da
    above-the-fold hero which uses `loading="eager" fetchPriority="high"`.
 5. **Never commit image binaries** to the repo — host them on Cloudinary and reference them.
 
-## Payments (PayFast)
+## Payments (PayFast and EFT)
 
 - **Checkout:** onboarding (learner, tuition) calls `createPayfastCheckout`, which
   computes the amount server-side from the selected phase (Foundation R1 500,
@@ -178,6 +178,16 @@ Every image must be served optimised — this keeps hosting egress and mobile da
   `PAYFAST_MERCHANT_KEY` / `PAYFAST_PASSPHRASE`, set the notify URL in the
   PayFast dashboard, and add `PAYFAST_SANDBOX=true` to `functions/.env` while
   testing against sandbox credentials.
+
+- **EFT alternative:** learners can choose `paymentMethod: "eft"` at onboarding.
+  `src/lib/eft.ts` holds the first-party FNB remittance details (no third-party
+  script). The app generates a `T4C-…` reference from the uid, the learner uploads
+  proof of payment to Firebase Storage, and the registration stays
+  `invoice_pending`. Staff verify the deposit in `/admin/approvals` → **Verify EFT**,
+  which calls the staff-only `verifyEftPayment` Cloud Function. That function is
+  the only client-reachable way to set `payment.status = "paid"`; Firestore rules
+  block clients from setting it themselves. Every verification writes an
+  `audit_logs` entry. **Confirm the FNB account is activated before publishing.**
 
 ## Deploy checklist (before open enrolment)
 

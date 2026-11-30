@@ -55,7 +55,15 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == studentId || isStaff());
       allow update: if signedIn()
                     && (request.auth.uid == studentId || isStaff())
-                    && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role);
+                    && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+                    // Payment status is a server-side decision: the PayFast webhook
+                    // and the verifyEftPayment callable both write with Admin SDK
+                    // (which bypasses rules). A client may add/update proof docs,
+                    // but must never mark its own registration as paid.
+                    && (!('payment' in request.resource.data)
+                        || !('status' in request.resource.data.payment)
+                        || request.resource.data.payment.status != 'paid'
+                        || (('payment' in resource.data) && resource.data.payment.status == 'paid'));
       allow delete: if isAdmin();
     }
 

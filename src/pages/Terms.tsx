@@ -33,6 +33,7 @@ const SECTIONS: Array<{ h: string; body: React.ReactNode }> = [
         <li>Fees exclude SACCAI Grade 12 final exam fees and yearly SACCAI registration (variable, invoiced separately). An annual registration & application fee applies.</li>
         <li>Non-payment may suspend live-class access after reasonable notice; assessment records are retained per DBE/SACCAI rules.</li>
         <li>Card and Instant EFT payments are processed by PayFast — we never store card numbers.</li>
+        <li>Direct EFT bank transfers are paid into our FNB account and verified by admissions from the bank slip you upload. Your bank handles the transfer; we store only the proof document.</li>
       </ul>
     ),
   },

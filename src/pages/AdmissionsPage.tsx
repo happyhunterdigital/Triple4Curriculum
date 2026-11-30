@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, School, Home } from 'lucide-react';
 import { PageShell, SectionEyebrow, SectionHeading, Body, RevealStagger } from '../components/site/Section';
 import { PricingTable } from '../components/site/PricingTable';
+import { EftDetails } from '../components/EftDetails';
 
 export function AdmissionsPage() {
   useEffect(() => { document.title = 'Admissions and Fees: Triple 4 Curriculum'; }, []);
@@ -49,7 +50,21 @@ export function AdmissionsPage() {
         <RevealStagger>
           <div className="bg-[var(--color-t4c-black)] text-white rounded-[16px] p-6 sm:p-8">
             <h3 className="font-semibold text-sm">Payments &amp; important notes</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/80">All enrollment fees are exclusive of all final exam fees including the SACCAI Grade 12 final exams. Additionally, the yearly SACCAI registration fees, subject to change and increase, are also excluded. Payments can be made in Zar (R), USD ($), or British Pounds (£). Please be aware that exchange rates fluctuate.</p>
+            <p className="mt-2 text-sm leading-relaxed text-white/80">All enrollment fees are exclusive of all final exam fees including the SACCAI Grade 12 final exams. Additionally, the yearly SACCAI registration fees, subject to change and increase, are also excluded. Payments can be made in Zar (R), USD ($), or British Pounds (£). Please be aware that exchange rates fluctuate. Pay securely by card with PayFast, or by direct EFT bank transfer below.</p>
+          </div>
+        </RevealStagger>
+
+        {/* EFT alternative to PayFast */}
+        <RevealStagger>
+          <div className="bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
+            <h3 className="font-semibold text-sm">Pay by EFT (alternative to PayFast)</h3>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+              Prefer a direct bank transfer? Use the details below and quote your learner reference (generated
+              when you register). Upload your proof of payment during registration, or email the slip to
+              <a href="mailto:admissions@triple4c.com" className="underline"> admissions@triple4c.com</a>.
+              Admissions confirms your place once the deposit is verified.
+            </p>
+            <div className="mt-4"><EftDetails /></div>
           </div>
         </RevealStagger>
 

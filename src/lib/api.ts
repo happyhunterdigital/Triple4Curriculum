@@ -239,8 +239,10 @@ export async function getLearnerRegistrations(limitN = 500): Promise<LearnerRegi
       const payment = (data.payment ?? {}) as Record<string, unknown>;
       const created = data.createdAt as { toDate?: () => Date } | undefined;
       const createdAt = typeof created?.toDate === 'function' ? created.toDate().toISOString() : '';
+      const eft = (payment.eft ?? {}) as Record<string, unknown>;
       const academicDocuments = mapDocs(academic.documents);
       const paymentDocuments = mapDocs(payment.documents);
+      const eftProofDocuments = mapDocs(eft.documents);
       return withId<LearnerRegistration>(d.id, {
         name: String(data.name ?? ''),
         email: String(data.email ?? ''),
@@ -257,11 +259,14 @@ export async function getLearnerRegistrations(limitN = 500): Promise<LearnerRegi
         transcriptsProvided: !!academic.transcriptsProvided,
         paymentStatus: String(payment.status ?? ''),
         paymentMethod: String(payment.method ?? ''),
+        paymentPlan: String(payment.plan ?? ''),
         payerName: String(payment.payerName ?? ''),
+        eftReference: String(eft.reference ?? ''),
         provider: String(data.provider ?? ''),
-        documentsCount: academicDocuments.length + paymentDocuments.length,
+        documentsCount: academicDocuments.length + paymentDocuments.length + eftProofDocuments.length,
         academicDocuments,
         paymentDocuments,
+        eftProofDocuments,
         createdAt,
       });
     });

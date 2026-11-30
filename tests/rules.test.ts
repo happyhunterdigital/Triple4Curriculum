@@ -136,3 +136,26 @@ describe('users update rule (role + removal stamp immutable)', () => {
     })).toBe(false);
   });
 });
+
+// Mirrors the students/{uid}.payment.status guard in firestore.rules.
+// Server-side writers (PayFast webhook, verifyEftPayment) use the Admin SDK
+// and bypass rules, so 'paid' can only arrive from a Cloud Function.
+function canClientSetPaymentStatus(beforeStatus: string, afterStatus: string): boolean {
+  if (afterStatus !== 'paid') return true;
+  return beforeStatus === 'paid';
+}
+
+describe('student payment status immutability', () => {
+  it('lets a learner keep an invoice-pending or scholarship status', () => {
+    expect(canClientSetPaymentStatus('invoice_pending', 'invoice_pending')).toBe(true);
+    expect(canClientSetPaymentStatus('scholarship_pending_verification', 'invoice_pending')).toBe(true);
+  });
+
+  it('stops a learner marking their own EFT payment as paid', () => {
+    expect(canClientSetPaymentStatus('invoice_pending', 'paid')).toBe(false);
+  });
+
+  it('is idempotent once a server-side writer has marked it paid', () => {
+    expect(canClientSetPaymentStatus('paid', 'paid')).toBe(true);
+  });
+});

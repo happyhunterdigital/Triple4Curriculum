@@ -839,3 +839,72 @@ export const payfastWebhook = onRequest(
     res.status(200).send("OK");
   },
 );
+
+// ── verifyEftPayment (staff-only, manual EFT reconciliation) ─────────────────
+
+const VerifyEftSchema = z.object({
+  applicantId: z.string().min(1).max(128),
+  note: z.string().max(500).optional(),
+});
+
+/**
+ * EFT deposits cannot be matched automatically. A staff member checks the bank
+ * statement and the uploaded proof, then calls this function. The client can
+ * never set payment.status = 'paid' itself (see firestore.rules), and every
+ * verification is written to the admin-only audit_logs collection.
+ */
+export const verifyEftPayment = onCall(async (request) => {
+  const verifierUid = requireStaff(request);
+  const parsed = VerifyEftSchema.safeParse(request.data);
+  if (!parsed.success) {
+    throw new HttpsError("invalid-argument", "A valid applicant id is required.");
+  }
+
+  const ref = db.doc(`students/${parsed.data.applicantId}`);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "Learner registration not found.");
+
+  const data = snap.data() as Record<string, unknown>;
+  const payment = (data.payment ?? {}) as Record<string, unknown>;
+  if (payment.method !== "eft") {
+    throw new HttpsError("failed-precondition", "This registration is not paying by EFT.");
+  }
+  if (payment.status === "paid") {
+    return { success: true, alreadyPaid: true, auditId: "" };
+  }
+  if (payment.status !== "invoice_pending") {
+    throw new HttpsError("failed-precondition", "Only invoice-pending EFT registrations can be verified.");
+  }
+  const eft = (payment.eft ?? {}) as Record<string, unknown>;
+  const proof = Array.isArray(eft.documents) ? eft.documents : [];
+  if (proof.length === 0) {
+    throw new HttpsError("failed-precondition", "The learner has not uploaded proof of payment yet.");
+  }
+
+  await ref.set(
+    {
+      payment: {
+        ...payment,
+        status: "paid",
+        provider: "eft",
+        verifiedBy: verifierUid,
+        verifiedAt: stamp(),
+        verificationNote: parsed.data.note ?? "",
+      },
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+
+  const audit = await db.collection("audit_logs").add({
+    userId: verifierUid,
+    action: "EFT_PAYMENT_VERIFIED",
+    resource: `/students/${parsed.data.applicantId}`,
+    details: `EFT payment verified for ${String(data.name ?? parsed.data.applicantId)}. Reference: ${String(eft.reference ?? "unknown")}.${parsed.data.note ? ` Note: ${parsed.data.note}` : ""}`,
+    status: "SUCCESS",
+    timestamp: stamp(),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+
+  return { success: true, alreadyPaid: false, auditId: audit.id };
+});

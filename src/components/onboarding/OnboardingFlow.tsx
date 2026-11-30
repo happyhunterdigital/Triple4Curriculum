@@ -19,6 +19,8 @@ import {
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { createPayfastCheckout, payfastErrorMessage, submitPayfastCheckout } from '../../lib/payfast';
+import { eftReference } from '../../lib/eft';
+import { EftDetails } from '../EftDetails';
 
 const PHASES = [
   { id: 'Foundation', label: 'Foundation', grades: 'Grade R-3', desc: 'Playful, sensory, movement', icon: '🧸' },
@@ -108,7 +110,7 @@ export const OnboardingFlow: React.FC = () => {
   // ── Real file upload state (Firebase Storage) ──
   const [uploads, setUploads] = useState<Record<string, UploadedFileMeta[]>>({
     teacherIdDoc: [], addressDoc: [], teacherDegreeDocs: [],
-    learnerTranscripts: [], scholarshipDoc: [], teacherResume: [],
+    learnerTranscripts: [], scholarshipDoc: [], eftProof: [], teacherResume: [],
   });
   const [uploadErrors, setUploadErrors] = useState<Record<string, string | undefined>>({});
 
@@ -385,7 +387,18 @@ export const OnboardingFlow: React.FC = () => {
             method: data.paymentMethod || 'tuition',
             payerName: data.payerName || '',
             status: data.paymentMethod === 'scholarship' ? 'scholarship_pending_verification' : 'invoice_pending',
+            // Collected for invoicing/PayFast reconciliation; PayFast also stores
+            // it on payments/{id}, but the registration should not lose it.
+            plan: data.paymentPlan || 'monthly',
             documents: fileMetas('scholarshipDoc'),
+            // EFT stays invoice_pending until staff verify the uploaded proof.
+            ...(data.paymentMethod === 'eft' ? {
+              eft: {
+                reference: eftReference(fbUser.uid),
+                documents: fileMetas('eftProof'),
+                submittedAt: serverTimestamp(),
+              },
+            } : {}),
           },
           enrollmentStatus: 'active', level: 'NQF-8',
         });
@@ -521,6 +534,18 @@ export const OnboardingFlow: React.FC = () => {
                 <p className="mt-2 text-[11px] leading-relaxed text-amber-700">
                   Your registration is saved. You can pay any time from your dashboard, or email
                   support@triple4c.com and we will send an invoice.
+                </p>
+              </div>
+            )}
+            {role === 'learner' && (form.getValues('paymentMethod') ?? '') === 'eft' && (
+              <div className="mx-auto max-w-lg rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-left">
+                <p className="text-xs font-semibold text-emerald-900">Pay by EFT</p>
+                <div className="mt-2">
+                  <EftDetails compact showTitle={false} reference={eftReference(auth.currentUser?.uid || '')} />
+                </div>
+                <p className="mt-2 text-[11px] leading-relaxed text-emerald-800">
+                  Your application is invoice pending until admissions verifies your proof of payment.
+                  If you could not upload the slip, email it to admissions@triple4c.com with your reference.
                 </p>
               </div>
             )}
@@ -889,15 +914,16 @@ export const OnboardingFlow: React.FC = () => {
                     {role === 'teacher' ? 'Professional history & financial setup' : 'Payment details'}
                   </h1>
                   <p className="text-xs xs:text-sm text-neutral-600 mt-2">
-                    {role === 'teacher' ? 'Resume, verified references, tax number and banking for payroll.' : 'Tuition records or scholarship documentation - secure checkout via PayFast.'}
+                    {role === 'teacher' ? 'Resume, verified references, tax number and banking for payroll.' : 'Choose PayFast, EFT bank transfer or scholarship documentation.'}
                   </p>
                 </div>
 
                 {role === 'learner' ? (
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {[
-                        { id: 'tuition', title: 'Tuition', desc: 'Pay fees', icon: <CreditCard size={18} /> },
+                        { id: 'tuition', title: 'Tuition', desc: 'Pay by card / PayFast', icon: <CreditCard size={18} /> },
+                        { id: 'eft', title: 'EFT transfer', desc: 'Bank details + proof', icon: <Landmark size={18} /> },
                         { id: 'scholarship', title: 'Scholarship', desc: 'Apply / document', icon: <Award size={18} /> },
                       ].map(pm => (
                         <button key={pm.id} type="button" onClick={() => form.setValue('paymentMethod', pm.id)}
@@ -936,6 +962,24 @@ export const OnboardingFlow: React.FC = () => {
                           ))}
                         </div>
                       </Card>
+                    ) : form.watch('paymentMethod') === 'eft' ? (
+                      <div className="space-y-3">
+                        <p className="text-xs leading-relaxed text-neutral-600">
+                          Prefer a direct bank transfer? Pay the fees into the account below and upload your
+                          proof of payment. Your application stays <strong>invoice pending</strong> until
+                          admissions verifies the deposit — no card details and no PayFast redirect.
+                        </p>
+                        <EftDetails reference={eftReference(auth.currentUser?.uid || '')} />
+                        <FileUpload
+                          label="Proof of payment (EFT)"
+                          multiple
+                          hint="Bank slip or confirmation screenshot — PDF, DOC/DOCX, PNG or JPG (max 10 MB each)."
+                          {...makeUploadHandler('eftProof')}
+                        />
+                        {uploads.eftProof.length === 0 && (
+                          <p className="text-[11px] text-amber-600">⚠️ Upload your proof so we can match the deposit. You can add it later from your dashboard.</p>
+                        )}
+                      </div>
                     ) : (
                       <>
                         <FileUpload
