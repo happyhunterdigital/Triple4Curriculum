@@ -27,7 +27,8 @@ const DEFAULT_ADMIN_ALERT_EMAIL = 'admissions@triple4c.com';
 
 const COMMON_FOOTER = `
   <p style="margin-top:24px">Warm regards,<br/>The Triple 4C teaching team</p>
-  <p style="font-size:12px;color:#6b7280;margin-top:24px">Triple 4 Curriculum · 82 High Road, Tottenham, London N15 6JU ·
+  <p style="font-size:12px;color:#6b7280;margin-top:24px">Triple 4 Curriculum ·
+  SA: 178 Daisy Street, Sandton, Johannesburg · UK: 82 High Road, Tottenham, London N15 6JU ·
   <a href="https://triple4c.com">triple4c.com</a> · +27 (0) 71 000 8159</p>`;
 
 function learnerEmail(name: string): string {

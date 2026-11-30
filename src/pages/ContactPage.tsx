@@ -108,8 +108,9 @@ export function ContactPage() {
                 <p className="text-sm mt-1"><a href="mailto:admissions@triple4c.com" className="underline">admissions@triple4c.com</a>, document checks, placement</p>
               </div>
               <div className="mt-4 rounded-[12px] bg-[var(--color-canvas-soft)] border border-black/10 p-4">
-                <p className="text-xs font-mono uppercase tracking-widest text-neutral-500">Main office</p>
-                <p className="text-sm mt-1">82 High Road, Tottenham, London N15 6JU</p>
+                <p className="text-xs font-mono uppercase tracking-widest text-neutral-500">Our offices</p>
+                <p className="text-sm mt-1"><strong>South Africa:</strong> 178 Daisy Street, Sandton, Johannesburg, South Africa</p>
+                <p className="text-sm mt-1"><strong>UK:</strong> 82 High Road, Tottenham, London N15 6JU</p>
               </div>
             </div>
           </div>
