@@ -1,54 +1,29 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowUpRight,
-  Award,
-  BookOpen,
   ChevronRight,
-  Clock,
-  DollarSign,
-  FileText,
   GraduationCap,
-  Mail,
-  MapPin,
   Search,
-  Shield,
-  TrendingUp,
   Users,
-  X,
 } from 'lucide-react';
 import { BentoCard, BentoGrid, BentoPill } from '../ui/Bento';
+import { getLearnerRegistrations, getTeacherApplications, getUsersPaged } from '../../lib/api';
+import { buildRegistrationRows, registrationCounts } from '../../lib/registrations';
+import type { LearnerRegistration, TeacherApplication, User } from '../../types';
 
-type UserRole = 'teacher' | 'learner';
+type DirectoryTab = 'staff' | 'learner';
 
-interface BaseProfile {
-  id: string; name: string; avatar: string; email: string; phone: string; location: string; joinDate: string;
-  status: 'Active' | 'On Leave' | 'Probation' | 'Suspended';
+interface DirectoryRow {
+  id: string;
+  name: string;
+  email: string;
+  detail: string;
+  status: string;
+  registeredAt: string;
+  target: string;
 }
-interface TeacherProfile extends BaseProfile {
-  role: 'teacher'; department: string; coursesCount: number; rating: number; gradingTurnaround: string; salary: string;
-  courses: Array<{ id: string; name: string; students: number; averageGrade: string }>;
-  recentLogs: Array<{ id: string; action: string; time: string }>;
-}
-interface LearnerProfile extends BaseProfile {
-  role: 'learner'; major: string; gpa: number; attendance: string; creditsEarned: number; outstandingBalance: string;
-  courses: Array<{ id: string; name: string; progress: number; currentGrade: string }>;
-  recentLogs: Array<{ id: string; action: string; time: string }>;
-}
-type Profile = TeacherProfile | LearnerProfile;
-
-const MOCK_TEACHERS: TeacherProfile[] = [
-  { id: 'T-101', role: 'teacher', name: 'Dr. Sarah Jenkins', avatar: 'https://i.pravatar.cc/150?img=5', email: 's.jenkins@academy.edu', phone: '+1 (555) 234-5678', location: 'Boston, MA', joinDate: 'Aug 2021', status: 'Active', department: 'Computer Science', coursesCount: 3, rating: 4.9, gradingTurnaround: '1.4 Days', salary: '$92,000/yr', courses: [{ id: 'CS-101', name: 'Introduction to React & TypeScript', students: 142, averageGrade: 'A-' }, { id: 'CS-302', name: 'Advanced Data Structures', students: 64, averageGrade: 'B+' }, { id: 'CS-499', name: 'Senior Capstone Mentor', students: 12, averageGrade: 'A' }], recentLogs: [{ id: 'l1', action: 'Published Final Exam Grades for CS-101', time: '2 hours ago' }, { id: 'l2', action: 'Updated Syllabus Document for CS-302', time: 'Yesterday' }, { id: 'l3', action: 'Requested Leave for Medical Checkup', time: '3 days ago' }] },
-  { id: 'T-102', role: 'teacher', name: 'Prof. Marcus Vance', avatar: 'https://i.pravatar.cc/150?img=12', email: 'm.vance@academy.edu', phone: '+1 (555) 876-5432', location: 'Cambridge, MA', joinDate: 'Jan 2019', status: 'Active', department: 'Mathematics & Analytics', coursesCount: 2, rating: 4.6, gradingTurnaround: '2.1 Days', salary: '$98,500/yr', courses: [{ id: 'MATH-201', name: 'Linear Algebra & Matrices', students: 95, averageGrade: 'B' }, { id: 'DATA-501', name: 'Statistical Foundations', students: 48, averageGrade: 'A-' }], recentLogs: [{ id: 'l4', action: 'Scheduled Live Office Hours via Zoom', time: '5 hours ago' }, { id: 'l5', action: 'Uploaded Week 6 Homework Assignment', time: '2 days ago' }] },
-  { id: 'T-103', role: 'teacher', name: 'Elena Rostova', avatar: 'https://i.pravatar.cc/150?img=9', email: 'e.rostova@academy.edu', phone: '+1 (555) 432-1098', location: 'Providence, RI', joinDate: 'Sep 2023', status: 'On Leave', department: 'Digital Arts & Design', coursesCount: 1, rating: 4.8, gradingTurnaround: '1.1 Days', salary: '$78,000/yr', courses: [{ id: 'ART-105', name: 'UX/UI Foundations & Prototyping', students: 110, averageGrade: 'A-' }], recentLogs: [{ id: 'l6', action: 'Marked Cohort 2 Assignments as Reviewed', time: '4 days ago' }, { id: 'l7', action: 'Status toggled to Out of Office / Leave', time: '5 days ago' }] },
-];
-
-const MOCK_LEARNERS: LearnerProfile[] = [
-  { id: 'L-501', role: 'learner', name: 'Amara Okafor', avatar: 'https://i.pravatar.cc/150?img=8', email: 'amara.ok@student.edu', phone: '+1 (555) 901-2345', location: 'Boston, MA', joinDate: 'Sep 2022', status: 'Active', major: 'Software Engineering', gpa: 3.92, attendance: '98.4%', creditsEarned: 74, outstandingBalance: '$0.00', courses: [{ id: 'CS-101', name: 'Introduction to React & TypeScript', progress: 85, currentGrade: 'A' }, { id: 'MATH-201', name: 'Linear Algebra & Matrices', progress: 92, currentGrade: 'A-' }, { id: 'ART-105', name: 'UX/UI Foundations & Prototyping', progress: 70, currentGrade: 'B+' }], recentLogs: [{ id: 'l10', action: 'Submitted Assignment: Milestone 3 Prototype', time: '1 hour ago' }, { id: 'l11', action: 'Passed Quiz: Matrix Operations (94%)', time: 'Yesterday' }, { id: 'l12', action: 'Logged into Student Dashboard via Mobile', time: '2 days ago' }] },
-  { id: 'L-502', role: 'learner', name: 'Devon Miller', avatar: 'https://i.pravatar.cc/150?img=15', email: 'd.miller@student.edu', phone: '+1 (555) 345-6789', location: 'Quincy, MA', joinDate: 'Jan 2023', status: 'Probation', major: 'Data Science & Machine Learning', gpa: 2.45, attendance: '81.2%', creditsEarned: 42, outstandingBalance: '$1,250.00', courses: [{ id: 'CS-101', name: 'Introduction to React & TypeScript', progress: 42, currentGrade: 'C-' }, { id: 'DATA-501', name: 'Statistical Foundations', progress: 55, currentGrade: 'C+' }], recentLogs: [{ id: 'l13', action: 'Missed Live Lecture: Data Structures Lab', time: 'Yesterday' }, { id: 'l14', action: 'Automated Academic Flag Issued: Low Quiz Average', time: '3 days ago' }, { id: 'l15', action: 'Payment Reminder Notification Dispatched', time: '4 days ago' }] },
-  { id: 'L-503', role: 'learner', name: 'Yuki Tanaka', avatar: 'https://i.pravatar.cc/150?img=22', email: 'y.tanaka@student.edu', phone: '+1 (555) 678-9012', location: 'Newton, MA', joinDate: 'Sep 2022', status: 'Active', major: 'Interactive Media Track', gpa: 3.78, attendance: '96.8%', creditsEarned: 80, outstandingBalance: '$0.00', courses: [{ id: 'CS-101', name: 'Introduction to React & TypeScript', progress: 95, currentGrade: 'A' }, { id: 'ART-105', name: 'UX/UI Foundations & Prototyping', progress: 91, currentGrade: 'A' }], recentLogs: [{ id: 'l16', action: 'Completed Capstone Proposal Submission', time: '3 hours ago' }, { id: 'l17', action: 'Unlocked Achievement: Semester High-Engagement', time: '5 days ago' }] },
-];
 
 const QUICK_LINKS = [
   { label: 'Registrations', route: 'admin/registrations' },
@@ -60,30 +35,141 @@ const QUICK_LINKS = [
   { label: 'Reports', route: 'admin/reports' },
 ];
 
+const STATUS_LABEL: Record<string, string> = {
+  active: 'Active',
+  provisioned: 'Provisioned',
+  removed: 'Removed',
+  invoice_pending: 'Invoice pending',
+  paid: 'Paid',
+  scholarship_pending_verification: 'Scholarship review',
+  pending: 'Pending review',
+  approved: 'Approved',
+  rejected: 'Rejected',
+};
+
+function statusLabel(value: string): string {
+  return STATUS_LABEL[value] || value || 'Unknown';
+}
+
+function statusTone(status: string): string {
+  const s = status.toLowerCase();
+  if (s === 'paid' || s === 'active' || s === 'approved') {
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  }
+  if (s.includes('pending') || s === 'provisioned') {
+    return 'bg-amber-50 text-amber-700 border-amber-200';
+  }
+  if (s === 'removed' || s === 'rejected') {
+    return 'bg-rose-50 text-rose-700 border-rose-200';
+  }
+  return 'bg-neutral-100 text-neutral-700 border-neutral-200';
+}
+
+function fmtDate(iso: string): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-ZA');
+}
+
+/**
+ * Admin landing page. Every figure here comes from Firestore — the old build
+ * shipped fabricated teachers, learners and KPI numbers, which made a demo
+ * dashboard look like real school data. Nothing on this screen is synthetic.
+ */
 export const AdminHomeDashboard: React.FC = () => {
   const navigate = useNavigate();
   const go = (route: string) => navigate(`/${route.replace(/^\//, '')}`);
-  const [activeTab, setActiveTab] = useState<UserRole>('teacher');
+
+  const [users, setUsers] = useState<User[]>([]);
+  const [learners, setLearners] = useState<LearnerRegistration[]>([]);
+  const [teachers, setTeachers] = useState<TeacherApplication[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<DirectoryTab>('staff');
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('All');
-  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState('All');
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [u, l, t] = await Promise.allSettled([
+          getUsersPaged(500).then((page) => page.items),
+          getLearnerRegistrations(500),
+          getTeacherApplications(500),
+        ]);
+        if (cancelled) return;
+        if (u.status === 'fulfilled') setUsers(u.value);
+        if (l.status === 'fulfilled') setLearners(l.value);
+        if (t.status === 'fulfilled') setTeachers(t.value);
+        setError([u, l, t].every((r) => r.status === 'rejected'));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const counts = useMemo(
+    () => registrationCounts(buildRegistrationRows({ users, learners, teachers })),
+    [users, learners, teachers],
+  );
+
+  const staff = useMemo(
+    () => users.filter((u) => !['learner', 'student'].includes(String(u.role || '').toLowerCase())),
+    [users],
+  );
+
+  const pendingReview = useMemo(
+    () => learners.filter((l) => l.paymentStatus === 'invoice_pending').length
+      + teachers.filter((t) => (t.status || 'pending') === 'pending').length,
+    [learners, teachers],
+  );
+
+  const paidCount = useMemo(
+    () => learners.filter((l) => l.paymentStatus === 'paid').length,
+    [learners],
+  );
+
+  const staffRows: DirectoryRow[] = useMemo(() => staff.map((u) => ({
+    id: u.id,
+    name: u.name || 'Member',
+    email: u.email || '',
+    detail: u.departmentName || u.departmentId || String(u.role || 'Staff'),
+    status: String(u.status || 'active'),
+    registeredAt: u.registeredAt || u.registeredDate || '',
+    target: `/admin/users?q=${encodeURIComponent(u.email || '')}`,
+  })), [staff]);
+
+  const learnerRows: DirectoryRow[] = useMemo(() => learners.map((l) => ({
+    id: l.id,
+    name: l.name || 'Learner',
+    email: l.email || '',
+    detail: [l.department, l.level].filter(Boolean).join(' · ') || '—',
+    status: l.paymentStatus || 'pending',
+    registeredAt: l.createdAt || '',
+    target: '/admin/approvals',
+  })), [learners]);
+
+  const rows = activeTab === 'staff' ? staffRows : learnerRows;
+  const availableStatuses = useMemo(() => ['All', ...Array.from(new Set(rows.map((r) => r.status)))], [rows]);
 
   const filteredData = useMemo(() => {
-    const base = activeTab === 'teacher' ? MOCK_TEACHERS : MOCK_LEARNERS;
-    return base.filter((u) => {
-      const matchesSearch =
-        u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        u.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        u.email.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesStatus = statusFilter === 'All' || u.status === statusFilter;
+    const q = searchQuery.trim().toLowerCase();
+    return rows.filter((row) => {
+      const matchesSearch = !q || [row.name, row.email, row.id]
+        .some((value) => String(value || '').toLowerCase().includes(q));
+      const matchesStatus = statusFilter === 'All' || row.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
-  }, [activeTab, searchQuery, statusFilter]);
+  }, [rows, searchQuery, statusFilter]);
 
-  const currentSelectedProfile = useMemo(() => {
-    if (!selectedProfileId) return null;
-    return [...MOCK_TEACHERS, ...MOCK_LEARNERS].find((p) => p.id === selectedProfileId) || null;
-  }, [selectedProfileId]);
+  const segments = [
+    { label: 'Learners', value: counts.learners, tone: 'bg-[var(--color-t4c-yellow)]' },
+    { label: 'Educators', value: counts.teachers, tone: 'bg-emerald-300' },
+    { label: 'Account only', value: counts.accountOnly, tone: 'bg-[#E9C444]/50' },
+  ];
 
   return (
     <div className="w-full bg-[var(--color-canvas-soft)] text-[#0F172A] font-sans antialiased -m-3 xs:-m-4 sm:-m-5 md:-m-6 lg:-m-6 xl:-m-8">
@@ -103,25 +189,38 @@ export const AdminHomeDashboard: React.FC = () => {
 
       <div className="px-5 xs:px-7 sm:px-9 lg:px-10 py-4 sm:py-6">
         <BentoGrid>
-          {/* Hero: registered cohorts */}
+          {/* Hero: real, email-linked website registrations */}
           <BentoCard
             accent="green"
             className="sm:col-span-2 lg:col-span-2 lg:row-span-2"
-            eyebrow="Registered cohorts"
+            eyebrow="Website registrations"
             icon={<GraduationCap size={16} className="text-white/60" />}
           >
             <div className="h-full flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-end gap-3">
-                  <p className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">2,840</p>
-                  <BentoPill tone="onDark">+12% active yield</BentoPill>
+                  <p className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">
+                    {loading ? '…' : counts.total.toLocaleString('en-ZA')}
+                  </p>
+                  <BentoPill tone="onDark">Linked by email</BentoPill>
                 </div>
-                <div className="mt-4 flex items-end gap-1 h-12">
-                  {[36, 44, 41, 55, 62, 58, 71, 78].map((h, i) => (
-                    <span key={i} className="flex-1 rounded-sm bg-[#E9C444]/80" style={{ height: `${h}%` }} />
+                <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+                  {segments.map((segment) => (
+                    <span
+                      key={segment.label}
+                      className={segment.tone}
+                      style={{ width: `${counts.total ? (segment.value / counts.total) * 100 : 0}%` }}
+                    />
                   ))}
                 </div>
-                <p className="mt-2 text-[10px] font-mono uppercase tracking-widest text-white/50">Enrolment trend, last 8 weeks</p>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-mono uppercase tracking-widest text-white/60">
+                  {segments.map((segment) => (
+                    <span key={segment.label}>{segment.label}: {segment.value}</span>
+                  ))}
+                </div>
+                <p className="mt-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
+                  Account + learner + educator forms, folded into one person
+                </p>
               </div>
               <div className="border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -141,34 +240,31 @@ export const AdminHomeDashboard: React.FC = () => {
             </div>
           </BentoCard>
 
-          {/* Faculty pool */}
+          {/* Real staff accounts */}
           <BentoCard eyebrow="Total faculty pool" icon={<Users size={16} className="text-[#64748B]" />}>
             <div className="flex items-end justify-between">
-              <p className="font-display text-3xl font-semibold tracking-tight">142</p>
-              <BentoPill tone="neutral">3 open postings</BentoPill>
+              <p className="font-display text-3xl font-semibold tracking-tight">{loading ? '…' : staff.length}</p>
+              <BentoPill tone="neutral">{teachers.filter((t) => (t.status || 'pending') === 'pending').length} applications</BentoPill>
             </div>
-            <p className="mt-2 text-[11px] text-[#64748B]">Across 9 departments</p>
+            <p className="mt-2 text-[11px] text-[#64748B]">Staff accounts with a sign-in profile</p>
           </BentoCard>
 
-          {/* System flags */}
-          <BentoCard accent="yellow" eyebrow="System logs" icon={<AlertTriangle size={16} className="text-[#B99A28]" />}>
+          {/* Real approval backlog */}
+          <BentoCard accent="yellow" eyebrow="Awaiting review" icon={<AlertTriangle size={16} className="text-[#B99A28]" />}>
             <div className="flex items-end justify-between">
-              <p className="font-display text-3xl font-semibold tracking-tight">12</p>
+              <p className="font-display text-3xl font-semibold tracking-tight">{loading ? '…' : pendingReview}</p>
               <BentoPill tone="yellow">Review</BentoPill>
             </div>
-            <p className="mt-2 text-[11px] text-[#7A5A00]">Flags require admin review</p>
+            <p className="mt-2 text-[11px] text-[#7A5A00]">Learner invoices and educator applications</p>
           </BentoCard>
 
-          {/* Retention */}
-          <BentoCard eyebrow="Retention baseline" icon={<TrendingUp size={16} className="text-[#64748B]" />}>
+          {/* Real payment verification count */}
+          <BentoCard eyebrow="Payments verified" icon={<GraduationCap size={16} className="text-[#64748B]" />}>
             <div className="flex items-end justify-between">
-              <p className="font-display text-3xl font-semibold tracking-tight">94.2%</p>
-              <BentoPill tone="green">On target</BentoPill>
+              <p className="font-display text-3xl font-semibold tracking-tight">{loading ? '…' : paidCount}</p>
+              <BentoPill tone="green">Paid</BentoPill>
             </div>
-            <div className="mt-3 h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
-              <div className="h-full rounded-full bg-[var(--color-t4c-green)]" style={{ width: '94.2%' }} />
-            </div>
-            <p className="mt-2 text-[11px] text-[#64748B]">Within target matrix</p>
+            <p className="mt-2 text-[11px] text-[#64748B]">Learner registrations marked paid (PayFast or EFT)</p>
           </BentoCard>
 
           {/* Quick actions */}
@@ -186,27 +282,27 @@ export const AdminHomeDashboard: React.FC = () => {
             </div>
           </BentoCard>
 
-          {/* Cohort directory */}
+          {/* Real account directory */}
           <BentoCard
             className="sm:col-span-2 lg:col-span-4"
             padded={false}
-            eyebrow="Cohort directories"
+            eyebrow="Account directory"
             title="Faculty and learner registry"
             icon={<Users size={16} className="text-[#64748B]" />}
           >
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 sm:p-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
               <div className="flex gap-1.5 bg-white p-1 rounded-lg border border-[#E2E8F0] w-fit">
                 <button
-                  onClick={() => { setActiveTab('teacher'); setStatusFilter('All'); }}
-                  className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all ${activeTab === 'teacher' ? 'bg-[#F1F5F9] text-[var(--color-t4c-green)] border border-[#E2E8F0] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]'}`}
+                  onClick={() => { setActiveTab('staff'); setStatusFilter('All'); }}
+                  className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all ${activeTab === 'staff' ? 'bg-[#F1F5F9] text-[var(--color-t4c-green)] border border-[#E2E8F0] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]'}`}
                 >
-                  Faculty matrix ({MOCK_TEACHERS.length})
+                  Faculty &amp; staff ({staffRows.length})
                 </button>
                 <button
                   onClick={() => { setActiveTab('learner'); setStatusFilter('All'); }}
                   className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all ${activeTab === 'learner' ? 'bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]'}`}
                 >
-                  Learner registry ({MOCK_LEARNERS.length})
+                  Learners ({learnerRows.length})
                 </button>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
@@ -214,7 +310,7 @@ export const AdminHomeDashboard: React.FC = () => {
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                   <input
                     type="text"
-                    placeholder="Search members by name, ID or email..."
+                    placeholder="Search name, email or UID..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full bg-white border border-[#E2E8F0] rounded-lg pl-9 pr-4 py-2 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#94A3B8]"
@@ -225,7 +321,9 @@ export const AdminHomeDashboard: React.FC = () => {
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#334155] focus:outline-none"
                 >
-                  <option>All Standings</option><option>Active</option><option>On Leave</option><option>Probation</option>
+                  {availableStatuses.map((status) => (
+                    <option key={status} value={status}>{status === 'All' ? 'All statuses' : statusLabel(status)}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -234,19 +332,23 @@ export const AdminHomeDashboard: React.FC = () => {
               <table className="w-full text-left border-collapse min-w-[720px]">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-mono uppercase tracking-widest text-[#64748B]">
-                    <th className="py-3 px-4 font-medium">Identified profile</th>
-                    <th className="py-3 px-4 font-medium">System key / ID</th>
-                    <th className="py-3 px-4 font-medium">{activeTab === 'teacher' ? 'Department cluster' : 'Core major tracking'}</th>
-                    <th className="py-3 px-4 font-medium">{activeTab === 'teacher' ? 'Aggregate score' : 'Calculated GPA'}</th>
-                    <th className="py-3 px-4 font-medium">System standing</th>
+                    <th className="py-3 px-4 font-medium">Account</th>
+                    <th className="py-3 px-4 font-medium">System key / UID</th>
+                    <th className="py-3 px-4 font-medium">{activeTab === 'staff' ? 'Department' : 'Phase / level'}</th>
+                    <th className="py-3 px-4 font-medium">Status</th>
+                    <th className="py-3 px-4 font-medium">Registered</th>
                     <th className="py-3 px-4 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9]">
-                  {filteredData.length === 0 ? (
+                  {loading ? (
+                    <tr><td colSpan={6} className="py-12 text-center text-sm text-[#64748B]">Loading accounts…</td></tr>
+                  ) : error ? (
+                    <tr><td colSpan={6} className="py-12 text-center text-sm text-rose-700">Could not load accounts. Check staff permissions and try again.</td></tr>
+                  ) : filteredData.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-12 text-center">
-                        <p className="text-sm text-[#64748B]">No system records match your query.</p>
+                        <p className="text-sm text-[#64748B]">No accounts match this filter.</p>
                         <button
                           onClick={() => { setSearchQuery(''); setStatusFilter('All'); }}
                           className="mt-2 text-xs text-[var(--color-t4c-green)] underline underline-offset-4"
@@ -255,32 +357,31 @@ export const AdminHomeDashboard: React.FC = () => {
                         </button>
                       </td>
                     </tr>
-                  ) : filteredData.map((user) => (
-                    <tr key={user.id} onClick={() => setSelectedProfileId(user.id)} className="hover:bg-[#F8FAFC] cursor-pointer transition-colors group">
+                  ) : filteredData.map((row) => (
+                    <tr
+                      key={`${activeTab}-${row.id}`}
+                      onClick={() => navigate(row.target)}
+                      className="hover:bg-[#F8FAFC] cursor-pointer transition-colors group"
+                    >
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
-                          <img src={user.avatar} alt={user.name} loading="lazy" decoding="async" className="w-8 h-8 rounded-full object-cover border border-[#E2E8F0]" />
-                          <div>
-                            <p className="text-sm font-semibold text-[#0F172A] group-hover:text-[var(--color-t4c-green)]">{user.name}</p>
-                            <p className="text-xs text-[#64748B]">{user.email}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4"><span className="font-mono text-xs px-2 py-1 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155]">{user.id}</span></td>
-                      <td className="py-3 px-4 text-xs text-[#334155]">{user.role === 'teacher' ? (user as TeacherProfile).department : (user as LearnerProfile).major}</td>
-                      <td className="py-3 px-4">
-                        {user.role === 'teacher' ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#92400E] bg-[#FEF3C7] border border-amber-200 px-2 py-0.5 rounded"><Award size={12} /> {(user as TeacherProfile).rating} / 5.0</span>
-                        ) : (
-                          <span className={`text-xs font-bold px-2 py-0.5 rounded border ${(user as LearnerProfile).gpa >= 3.5 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (user as LearnerProfile).gpa < 2.5 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
-                            {(user as LearnerProfile).gpa.toFixed(2)}
-                          </span>
-                        )}
+                        <p className="text-sm font-semibold text-[#0F172A] group-hover:text-[var(--color-t4c-green)]">{row.name}</p>
+                        <p className="text-xs text-[#64748B]">{row.email || 'no email recorded'}</p>
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`text-[11px] font-mono px-2 py-1 rounded-full border ${user.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : user.status === 'On Leave' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>{user.status}</span>
+                        <span className="font-mono text-xs px-2 py-1 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155]">{row.id}</span>
                       </td>
-                      <td className="py-3 px-4 text-right"><span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] group-hover:text-[#0F172A]">Inspect <ChevronRight size={12} /></span></td>
+                      <td className="py-3 px-4 text-xs text-[#334155]">{row.detail}</td>
+                      <td className="py-3 px-4">
+                        <span className={`text-[11px] font-mono px-2 py-1 rounded-full border ${statusTone(row.status)}`}>
+                          {statusLabel(row.status)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[#64748B] whitespace-nowrap">{fmtDate(row.registeredAt)}</td>
+                      <td className="py-3 px-4 text-right">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] group-hover:text-[#0F172A]">
+                          Open <ChevronRight size={12} />
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -289,107 +390,6 @@ export const AdminHomeDashboard: React.FC = () => {
           </BentoCard>
         </BentoGrid>
       </div>
-
-      {/* Detailed slide-over */}
-      <div className={`fixed inset-y-0 right-0 w-full md:w-[600px] bg-white border-l border-[#E2E8F0] shadow-2xl z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${currentSelectedProfile ? 'translate-x-0' : 'translate-x-full'}`}>
-        {currentSelectedProfile && (
-          <div className="p-4 sm:p-6 space-y-6">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className={`px-2.5 py-1 rounded-md text-[10px] uppercase font-bold tracking-widest border ${currentSelectedProfile.role === 'teacher' ? 'bg-[#E8F3EE] text-[var(--color-t4c-green)] border-[#BFDCCC]' : 'bg-[#F1F5F9] text-[#0F172A] border-[#E2E8F0]'}`}>
-                  {currentSelectedProfile.role} account
-                </span>
-                <span className="font-mono text-xs text-[#64748B]">{currentSelectedProfile.id}</span>
-              </div>
-              <button onClick={() => setSelectedProfileId(null)} className="p-2 rounded-lg bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] hover:border-[#94A3B8]">
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="flex gap-4 border border-[#E2E8F0] rounded-lg p-4 bg-[#F8FAFC]">
-              <img src={currentSelectedProfile.avatar} alt={currentSelectedProfile.name} loading="lazy" decoding="async" className="w-16 h-16 rounded-lg object-cover border border-[#E2E8F0]" />
-              <div className="flex-1 min-w-0">
-                <h2 className="text-lg font-bold text-[#0F172A]">{currentSelectedProfile.name}</h2>
-                <p className="text-xs text-[#64748B]">{currentSelectedProfile.role === 'teacher' ? (currentSelectedProfile as TeacherProfile).department : (currentSelectedProfile as LearnerProfile).major}</p>
-                <div className="flex flex-wrap gap-2 mt-2 text-[11px] font-mono text-[#64748B]">
-                  <span className="flex items-center gap-1"><Mail size={10} /> {currentSelectedProfile.email}</span>
-                  <span className="flex items-center gap-1"><MapPin size={10} /> {currentSelectedProfile.location}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              {currentSelectedProfile.role === 'teacher' ? (
-                <>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Evaluation performance</p><p className="text-lg font-bold text-[#0F172A] mt-1">{(currentSelectedProfile as TeacherProfile).rating} <span className="text-xs font-normal text-[#64748B]">/ 5.0</span></p></div>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Turnaround buffer</p><p className="text-lg font-bold text-[#0F172A] mt-1">{(currentSelectedProfile as TeacherProfile).gradingTurnaround}</p></div>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Salary band</p><p className="text-sm font-bold text-[#0F172A] mt-1 flex items-center gap-1"><DollarSign size={12} /> {(currentSelectedProfile as TeacherProfile).salary}</p></div>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Contracted courses</p><p className="text-lg font-bold text-[#0F172A] mt-1">{(currentSelectedProfile as TeacherProfile).coursesCount}</p></div>
-                </>
-              ) : (
-                <>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Calculated GPA</p><p className="text-lg font-bold text-[#0F172A] mt-1">{(currentSelectedProfile as LearnerProfile).gpa.toFixed(2)}</p></div>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Attendance compliance</p><p className="text-lg font-bold text-[#0F172A] mt-1">{(currentSelectedProfile as LearnerProfile).attendance}</p></div>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Credits earned</p><p className="text-lg font-bold text-[#0F172A] mt-1">{(currentSelectedProfile as LearnerProfile).creditsEarned}</p></div>
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3"><p className="text-[10px] font-mono uppercase tracking-widest text-[#64748B]">Outstanding balance</p><p className={`text-sm font-bold mt-1 flex items-center gap-1 ${currentSelectedProfile.outstandingBalance !== '$0.00' ? 'text-rose-600' : 'text-emerald-600'}`}><DollarSign size={12} /> {currentSelectedProfile.outstandingBalance}</p></div>
-                </>
-              )}
-            </div>
-
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-widest text-[#334155] mb-3 flex items-center gap-2">
-                <BookOpen size={14} /> {currentSelectedProfile.role === 'teacher' ? 'Allocated class clusters' : 'Enrolled course progress'}
-              </h3>
-              <div className="space-y-2">
-                {currentSelectedProfile.courses.map((course: any) => (
-                  <div key={course.id} className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-mono text-[#64748B]">{course.id}</p>
-                      <p className="text-sm font-semibold text-[#0F172A]">{course.name}</p>
-                    </div>
-                    <div className="text-right">
-                      {currentSelectedProfile.role === 'teacher' ? (
-                        <>
-                          <p className="text-xs text-[#334155] flex items-center gap-1 justify-end"><Users size={12} /> {course.students} students</p>
-                          <p className="text-[11px] font-mono text-[#64748B]">{course.averageGrade} avg</p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="text-xs font-bold text-[#0F172A]">{course.currentGrade}</p>
-                          <p className="text-[11px] font-mono text-[#64748B]">Progress: {course.progress}%</p>
-                          <div className="w-20 h-1 bg-[#E2E8F0] rounded-full overflow-hidden mt-1 ml-auto">
-                            <div className="h-full bg-[var(--color-t4c-green)]" style={{ width: `${course.progress}%` }} />
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-widest text-[#334155] mb-3 flex items-center gap-2"><Clock size={14} /> Live platform audit logs</h3>
-              <div className="space-y-2">
-                {currentSelectedProfile.recentLogs.map((log: any) => (
-                  <div key={log.id} className="flex gap-3 border-l-2 border-[#E2E8F0] pl-3 py-1">
-                    <div className="flex-1">
-                      <p className="text-xs text-[#1E293B]">{log.action}</p>
-                      <p className="text-[11px] font-mono text-[#64748B]">{log.time}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-4 border-t border-[#E2E8F0]">
-              <button className="flex-1 h-9 rounded-lg bg-[#0F172A] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-black"><FileText size={14} /> Export profile PDF</button>
-              <button className="flex-1 h-9 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#F8FAFC]"><Shield size={14} /> Modify credentials</button>
-            </div>
-          </div>
-        )}
-      </div>
-      {currentSelectedProfile && <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40" onClick={() => setSelectedProfileId(null)} />}
     </div>
   );
 };
