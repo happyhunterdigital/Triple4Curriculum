@@ -56,8 +56,8 @@ It replaces `vertical-admissions-2027-v5.png` for active use; the older files ar
 retained for reference. It mirrors the A5 flyer in
 `../print/t4c-flyer-a5-v6-admissions-2027.html`: crest, name, "Admission in
 progress" hook and headline, an online-class browser hero with a live lesson
-badge, the 4-4-4 rhythm, class size, three selling points, the Black Friday
-extension to 5 December 2026, and a direct CTA with phone, email, address and QR
+badge, the 4-4-4 rhythm, class size, three selling points, the 11 January 2027
+term start, and a direct CTA with phone, email, address and QR
 code. It is 1080x1350 because that fits a parent WhatsApp or Facebook feed
 without cropping the CTA. Use the same guardian-consent check listed below
 before posting the classroom photograph.

@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Users, X, Tag } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, Users, X } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
 import { getConsent } from '../../lib/consent';
-import { daysUntilTerm, TERM_LABEL, termStartLabel } from '../../lib/term';
+import { TERM_LABEL, TERM_START_ISO, termCountdown, termStartLabel } from '../../lib/term';
 
 const SESSION_KEY = 't4c:term-prompt-dismissed';
 
@@ -22,8 +22,17 @@ export const FirstTermPrompt: React.FC = () => {
   const { currentUser } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [remaining, setRemaining] = useState(() => termCountdown());
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+
+  // Tick only while the dialog is visible — no background timers on every page.
+  useEffect(() => {
+    if (!open) return;
+    setRemaining(termCountdown());
+    const id = window.setInterval(() => setRemaining(termCountdown()), 1000);
+    return () => window.clearInterval(id);
+  }, [open]);
 
   const suppressed =
     Boolean(currentUser) || SUPPRESSED.includes(location.pathname);
@@ -130,8 +139,8 @@ export const FirstTermPrompt: React.FC = () => {
           Registration Open.
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-neutral-700">
-          Live classes begin {termStartLabel()} — {daysUntilTerm()} days away. Sixteen learners per
-          class, four live lessons a day, taught by qualified teachers.
+          Live classes begin {termStartLabel()}. Sixteen learners per class, four live lessons a day,
+          taught by qualified teachers.
         </p>
 
         <ul className="mt-4 space-y-1.5 text-xs text-neutral-600">
@@ -145,19 +154,43 @@ export const FirstTermPrompt: React.FC = () => {
           </li>
         </ul>
 
-        {/* Black Friday highlight */}
-        <div className="mt-4 flex items-start gap-3 rounded-[14px] border border-[var(--color-t4c-yellow)]/60 bg-[var(--color-t4c-black)] px-4 py-3">
-          <Tag size={16} className="mt-0.5 shrink-0 text-[var(--color-t4c-yellow)]" />
-          <div className="text-xs leading-relaxed text-white/90">
-            <p className="text-[11px] font-black uppercase tracking-widest text-[var(--color-t4c-yellow)]">
-              Black Friday Special
+        {/* Live countdown to the first day of term */}
+        <div className="mt-4 rounded-[14px] border border-[var(--color-t4c-yellow)]/60 bg-[var(--color-t4c-black)] px-4 py-3">
+          <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[var(--color-t4c-yellow)]">
+            <Clock size={13} />
+            {remaining.started ? 'Term has started' : `Time until ${TERM_LABEL} starts`}
+          </p>
+          {remaining.started ? (
+            <p className="mt-2 text-xs leading-relaxed text-white/90">
+              Classes are under way. Apply now for the next available place.
             </p>
-            <p className="mt-0.5">
-              <strong className="text-white">10% off all terms</strong> with code{' '}
-              <span className="font-mono font-bold text-[var(--color-t4c-yellow)]">BLACKFRIEND10</span>{' '}
-              at checkout · new registrations only · offer extended to 5 December 2026.
-            </p>
-          </div>
+          ) : (
+            <div
+              role="timer"
+              aria-label={`${remaining.days} days, ${remaining.hours} hours, ${remaining.minutes} minutes and ${remaining.seconds} seconds until term starts`}
+              className="mt-2 grid grid-cols-4 gap-2"
+            >
+              {[
+                { value: remaining.days, label: 'Days' },
+                { value: remaining.hours, label: 'Hours' },
+                { value: remaining.minutes, label: 'Mins' },
+                { value: remaining.seconds, label: 'Secs' },
+              ].map((part) => (
+                <div key={part.label} className="rounded-lg border border-white/15 bg-white/5 px-1 py-2 text-center">
+                  <p className="font-mono text-lg font-bold tabular-nums text-white sm:text-xl">
+                    {String(part.value).padStart(2, '0')}
+                  </p>
+                  <p className="mt-0.5 text-[9px] font-mono uppercase tracking-widest text-white/60">
+                    {part.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-[11px] text-white/70">
+            First lesson: <time dateTime={TERM_START_ISO}>{termStartLabel()}</time>. Places are capped
+            at 16 learners per class.
+          </p>
         </div>
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
@@ -166,7 +199,7 @@ export const FirstTermPrompt: React.FC = () => {
             onClick={close}
             className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--color-t4c-black)] px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[var(--color-t4c-green)]"
           >
-            Apply for Term 1 — save 10% <ArrowRight size={14} />
+            Apply for Term 1 <ArrowRight size={14} />
           </Link>
           <Link
             to="/contact"

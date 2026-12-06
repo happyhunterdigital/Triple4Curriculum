@@ -37,3 +37,16 @@ export function termStartShort(): string {
     day: 'numeric', month: 'short', timeZone: 'Africa/Johannesburg',
   });
 }
+
+/** Live split of the time remaining until the first teaching day (SAST). */
+export function termCountdown(now: Date = new Date()) {
+  const diff = start.getTime() - now.getTime();
+  const remaining = Math.max(0, diff);
+  return {
+    started: diff <= 0,
+    days: Math.floor(remaining / 86_400_000),
+    hours: Math.floor((remaining % 86_400_000) / 3_600_000),
+    minutes: Math.floor((remaining % 3_600_000) / 60_000),
+    seconds: Math.floor((remaining % 60_000) / 1_000),
+  };
+}
