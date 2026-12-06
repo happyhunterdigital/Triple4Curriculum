@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { LEGAL_DOCS, type LegalDocKey } from '../data/legalDocs';
 
 const KEYS = Object.keys(LEGAL_DOCS) as LegalDocKey[];
@@ -60,6 +61,7 @@ export default function LegalDoc() {
           ) : null}
           <div className="legal-markdown mt-4">
             <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
               components={{
                 h1: ({ children }) => (
                   <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--color-t4c-green)] mb-4">
