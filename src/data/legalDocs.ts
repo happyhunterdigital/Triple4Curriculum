@@ -1,10 +1,12 @@
 /**
- * Site-facing legal documents (verbatim, source of truth for /privacy,
- * /terms and /child-protection). Rendered by src/pages/LegalDoc.tsx.
- * Update here when legal revises a document, then redeploy hosting.
+ * Site-facing legal documents (source of truth for /privacy, /terms,
+ * /terms-and-conditions and /child-protection). Rendered by
+ * src/pages/LegalDoc.tsx. Update here when legal revises a document,
+ * then redeploy hosting.
  */
+import { TERMS_AND_CONDITIONS_MARKDOWN } from './termsAndConditions';
 
-export type LegalDocKey = 'privacy' | 'terms' | 'child-protection';
+export type LegalDocKey = 'privacy' | 'terms' | 'terms-and-conditions' | 'child-protection';
 
 export const LEGAL_DOCS: Record<LegalDocKey, { title: string; updated?: string; markdown: string }> = {
   'privacy': {
@@ -409,6 +411,12 @@ South Africa: 178 Daisy Street, Sandton, Johannesburg, South Africa
 UK: 82 High Road, Tottenham, London N15 6JU
 info@triple4c.com
 `,
+  },
+
+  'terms-and-conditions': {
+    title: 'Terms & Conditions (Detailed)',
+    updated: 'Last updated: 6 December 2026 · Version 2.0',
+    markdown: TERMS_AND_CONDITIONS_MARKDOWN,
   },
 
   'child-protection': {

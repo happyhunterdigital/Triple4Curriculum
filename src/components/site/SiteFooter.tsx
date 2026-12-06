@@ -36,7 +36,7 @@ export function SiteFooter() {
               <li><Link to="/faq" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">FAQ</Link></li>
               <li><Link to="/contact" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Contact</Link></li>
               <li><Link to="/privacy" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Privacy</Link></li>
-              <li><Link to="/terms" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Terms</Link></li>
+              <li><Link to="/terms" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Terms</Link> <span className="text-white/50">/</span> <Link to="/terms-and-conditions" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Full Terms &amp; Conditions</Link></li>
               <li><Link to="/child-protection" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Child Protection</Link></li>
               <li><Link to="/login" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Sign in</Link></li>
               <li><Link to="/onboarding" className="inline-block py-1.5 hover:text-[var(--color-t4c-yellow)] transition-colors">Apply</Link></li>

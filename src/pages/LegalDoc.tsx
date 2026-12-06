@@ -79,6 +79,23 @@ export default function LegalDoc() {
                 p: ({ children }) => (
                   <p className="text-sm sm:text-base leading-relaxed text-neutral-700 mt-3">{children}</p>
                 ),
+                // Long policy tables stay readable on a phone: scroll the table,
+                // not the whole page.
+                table: ({ children }) => (
+                  <div className="mt-4 -mx-2 overflow-x-auto sm:mx-0">
+                    <table className="w-full min-w-[34rem] border-collapse text-left text-xs sm:text-sm">
+                      {children}
+                    </table>
+                  </div>
+                ),
+                th: ({ children }) => (
+                  <th className="border-b-2 border-[var(--color-t4c-green)]/20 px-3 py-2 font-bold text-[var(--color-t4c-green)] align-top">
+                    {children}
+                  </th>
+                ),
+                td: ({ children }) => (
+                  <td className="border-b border-black/10 px-3 py-2 align-top text-neutral-700">{children}</td>
+                ),
                 ul: ({ children }) => (
                   <ul className="list-disc pl-6 mt-3 space-y-1.5 text-sm sm:text-base text-neutral-700">
                     {children}

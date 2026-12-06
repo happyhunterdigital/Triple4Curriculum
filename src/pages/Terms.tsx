@@ -142,6 +142,9 @@ export const Terms: React.FC = () => {
         ))}
       </div>
       <div className="mt-8 flex flex-wrap gap-4 border-t border-black/10 pt-4">
+        <Link to="/terms-and-conditions" className="underline text-sm font-bold text-[var(--color-t4c-green)]">
+          Read the full Terms &amp; Conditions (refunds, cancellations, delivery)
+        </Link>
         <Link to="/privacy" className="underline text-sm font-medium">
           Read the Privacy Policy
         </Link>

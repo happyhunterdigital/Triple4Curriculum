@@ -123,6 +123,7 @@ function Shell() {
             <Route path="/onboarding" element={<Card><OnboardingFlow /></Card>} />
             <Route path="/privacy" element={<LegalDoc />} />
             <Route path="/terms" element={<LegalDoc />} />
+            <Route path="/terms-and-conditions" element={<LegalDoc />} />
             <Route path="/child-protection" element={<LegalDoc />} />
             <Route path="/lectures" element={<RequireAuth><Card><StudentLectures /></Card></RequireAuth>} />
             <Route path="/timetable" element={<RequireAuth><div className="bg-white border rounded-xl p-4 sm:p-6"><StudentTimetable /></div></RequireAuth>} />
