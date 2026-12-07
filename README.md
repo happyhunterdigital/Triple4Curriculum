@@ -156,10 +156,10 @@ Every image must be served optimised — this keeps hosting egress and mobile da
    Pick the width to match the rendered slot (~2x for small logos/avatars, 1x for
    full-bleed backgrounds). Don't hard-code untransformed Cloudinary URLs in JSX.
 2. **Favicons/social cards:** request fixed transforms directly in `index.html`.
-   Both point at the home-page hero collage (`T4C_hero_image.png`): the favicon
-   as a square crop (`f_png,w_128,h_128,c_fill`), the WhatsApp/social share card
-   at 1200x630 (`f_jpg,q_auto,w_1200,h_630,c_fill`). The apple-touch-icon keeps
-   the logo (`f_png,w_180`).
+   The favicon and apple-touch-icon use the brand logo (`f_png,w_64` and
+   `f_png,w_180` of `Triple_4_Curriculum_latest_logo_variant4_hjviza.png`); the
+   WhatsApp/social share card uses the home-page hero collage
+   (`T4C_hero_image.png`) at 1200x630 (`f_jpg,q_auto,w_1200,h_630,c_fill`).
 3. **Other CDNs:** Unsplash (`auto=format&fit=crop&w=…&q=…`) and YouTube thumbnails
    (`i.ytimg.com`) are already optimised — leave as-is.
 4. **Attributes:** every `<img>` needs `loading="lazy" decoding="async"`, except the
