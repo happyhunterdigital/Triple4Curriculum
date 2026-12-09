@@ -119,8 +119,8 @@ Triple 4 Curriculum Online School provides an online school for Grade R–12 on 
 - **Live Sessions:** Real-time interactive classes, Monday to Thursday, on camera with a live teacher.
 - **Recordings:** Made available to enrolled families for review only; they may not be redistributed.
 - **Downloadable Resources:** Worksheets, guides, templates, and assignments.
-- **Assessments:** Quizzes, assignments, and SACCAI-aligned school-based assessments and examinations for FET learners.
-- **Certificates:** The National Senior Certificate (NSC) via SACCAI where eligibility requirements are met; completion records for other phases.
+- **Assessments:** Quizzes, assignments, and Cambridge-aligned school-based assessments and examinations for FET learners.
+- **Certificates:** Cambridge IGCSE and Grade 12 final examination certification via Cambridge International where eligibility requirements are met; completion records for other phases.
 - **Community Access:** Supervised classroom channels and teacher-led support; no private 1:1 staff–learner contact outside school channels.
 
 ### 4.2 Service Modifications
@@ -180,7 +180,7 @@ We may suspend or terminate your Account if:
 ### 6.1 Pricing
 
 - Tuition is published on /admissions in **ZAR**, with USD and GBP amounts invoiced at the payment-date exchange rate.
-- Fees exclude SACCAI Grade 12 final examination fees and the yearly SACCAI registration fee (variable, invoiced separately). An annual registration and application fee applies.
+- Fees exclude Cambridge International Grade 12 final examination fees and the yearly Cambridge International registration fee (variable, invoiced separately). An annual registration and application fee applies.
 - We reserve the right to change prices with notice.
 - Promotional prices are time-limited and subject to change.
 - Currency conversion fees are your responsibility.
@@ -230,7 +230,7 @@ All our products are **digital services** delivered electronically. No physical 
 | Enrolment confirmation | Within 24 hours of verification | Email + Dashboard |
 | Live-class access | Before the first scheduled lesson | Dashboard / Classroom |
 | Lesson recordings | After the lesson, for enrolled families | Classroom |
-| SACCAI documents & certificates | Per SACCAI/DBE timelines | Email + Dashboard |
+| Cambridge exam documents & certificates | Per Cambridge International / exam centre timelines | Email + Dashboard |
 | Bulk/institutional orders | 1–3 business days | Dedicated admissions contact |
 
 ### 7.3 Access Instructions
@@ -423,7 +423,7 @@ If a tuition payment fails:
 1. **Day 1:** Notification email sent;
 2. **Day 3:** Grace period begins (access maintained);
 3. **Day 7:** Access suspended;
-4. **Day 30:** Enrolment is withdrawn and records archived per DBE/SACCAI rules.
+4. **Day 30:** Enrolment is withdrawn and records archived per applicable record-keeping rules.
 
 ### 10.5 Pauses
 
@@ -512,7 +512,7 @@ While we aim for 99.9% uptime, we do not guarantee uninterrupted access. We may 
 
 **OUR COURSES ARE PROVIDED "AS IS" FOR EDUCATIONAL PURPOSES.**
 
-We do not warrant that Courses will meet your specific needs, that you will achieve specific results, that Content is error-free or complete, or that skills will lead to employment or income. Examination outcomes depend on the relevant assessment body (including SACCAI) and the learner's own work.
+We do not warrant that Courses will meet your specific needs, that you will achieve specific results, that Content is error-free or complete, or that skills will lead to employment or income. Examination outcomes depend on the relevant assessment body (including Cambridge International) and the learner's own work.
 
 ### 14.3 No Professional Relationship
 

@@ -41,12 +41,12 @@ export function PricingTable({ teaser = false }: { teaser?: boolean }) {
                 <li key={f} className={`flex gap-2 ${t.accent ? 'text-white/90' : 'text-neutral-700'}`}><span className={t.accent ? 'text-[var(--color-t4c-yellow)]' : 'text-[var(--color-t4c-green)]'}>·</span>{f}</li>
               ))}
             </ul>
-            {!teaser && <p className={`mt-4 text-[11px] ${t.accent ? 'text-white/60' : 'text-neutral-500'}`}>FET aligns with SACCAI NSC requirements.</p>}
+            {!teaser && <p className={`mt-4 text-[11px] ${t.accent ? 'text-white/60' : 'text-neutral-500'}`}>FET follows the Cambridge pathway through to final exams.</p>}
           </div>
         ))}
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-neutral-500 max-w-[80ch]">Annual registration &amp; application fee applies. Exclusive of all final exam fees including SACCAI Grade 12 and yearly SACCAI registration (variable). Invoiced at the payment-date exchange rate. Payments in Zar (R), USD ($) or GBP (£).</p>
+      <p className="mt-3 text-[11px] leading-relaxed text-neutral-500 max-w-[80ch]">Annual registration &amp; application fee applies. Exclusive of all final exam fees including Cambridge International Grade 12 final exams and yearly Cambridge International registration (variable). Invoiced at the payment-date exchange rate. Payments in Zar (R), USD ($) or GBP (£).</p>
     </div>
   );
 }

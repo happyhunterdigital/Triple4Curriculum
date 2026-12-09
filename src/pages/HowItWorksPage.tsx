@@ -68,7 +68,7 @@ export function HowItWorksPage() {
             </div>
             <div className="order-1 lg:order-2 bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
               <SectionHeading className="text-[22px]">How our blended model works</SectionHeading>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-700">We bridge world-class standards and personalized flexibility, integrating South African national standards (CAPS) with globally recognised international frameworks. Students are prepared for SACCAI Matric and smooth transition internationally.</p>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-700">We bridge world-class standards and personalized flexibility, following the Cambridge curriculum from Grade R through to final exams. Students are prepared for Cambridge IGCSE, final examinations, and smooth transition internationally.</p>
               <p className="mt-3 text-sm leading-relaxed text-neutral-700">Focused, live teacher-led instruction in 4 daily lessons plus premium self-paced digital resources, mastering concepts actively, eliminating repetitive busywork. When four hours are done, learning is complete.</p>
             </div>
           </div>
@@ -93,7 +93,7 @@ export function HowItWorksPage() {
             <div className="mt-3 divide-y divide-black/10">
               {[
                 ['What if we miss a live lesson?','Recordings are provided for review, self-paced catch-up without pressure.'],
-                ['Does the 4-day week affect SACCAI hours?','No, targeted Friday homework fulfils required study hours and SBAs.'],
+                ['Does the 4-day week affect exam hours?','No, targeted Friday homework keeps learners on track for Cambridge exam readiness without busywork.'],
                 ['How are 16 caps enforced?','At enrollment and timetabling, no class exceeds 16. See Admissions.'],
               ].map(([q,a])=>(
                 <details key={q} className="py-3 group"><summary className="list-none flex justify-between gap-4 cursor-pointer text-sm font-medium">{q}<ArrowRight size={14} className="shrink-0 group-open:rotate-90 transition-transform text-[var(--color-t4c-green)]" /></summary><p className="mt-1 text-sm text-neutral-600">{a}</p></details>

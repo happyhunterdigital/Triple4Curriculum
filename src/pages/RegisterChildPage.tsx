@@ -23,7 +23,7 @@ const PHASES = [
   { id: 'Foundation', label: 'Foundation', grades: 'Grade R-3', desc: 'Playful, sensory, movement', icon: '🧸' },
   { id: 'Intermediate', label: 'Intermediate', grades: 'Grade 4-6', desc: 'Core mastery & inquiry', icon: '📚' },
   { id: 'Senior', label: 'Senior', grades: 'Grade 7-9', desc: 'Depth & subject choice', icon: '📖' },
-  { id: 'FET', label: 'FET', grades: 'Grade 10-12', desc: 'SACCAI NSC Matric', icon: '🎓' },
+  { id: 'FET', label: 'FET', grades: 'Grade 10-12', desc: 'Cambridge Grade 12 finals', icon: '🎓' },
 ];
 
 const label = 'text-xs font-medium';

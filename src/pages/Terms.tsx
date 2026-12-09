@@ -6,7 +6,7 @@ const SECTIONS: Array<{ h: string; body: React.ReactNode }> = [
     h: '1. The school & the 4-4-4 model',
     body: (
       <p>
-        Triple 4 Curriculum Online School (“Triple 4C”) is an online school for Grade R–12 (SACCAI-track). The
+        Triple 4 Curriculum Online School (“Triple 4C”) is an online school for Grade R–12 (Cambridge curriculum). The
         4-4-4 model means <strong>4 days a week (Mon–Thu live), 4 hours a day, 4 lessons a day</strong>,
         with classes capped at <strong>16 learners</strong> and Fridays reserved for skills,
         catch-up and support. Timetables, phases and class caps published on the site form part of
@@ -26,12 +26,12 @@ const SECTIONS: Array<{ h: string; body: React.ReactNode }> = [
     ),
   },
   {
-    h: '3. Fees, billing & SACCAI costs',
+    h: '3. Fees, billing & exam costs',
     body: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Fees are published on /admissions; monthly or annual billing in ZAR, USD or GBP at the payment-date exchange rate.</li>
-        <li>Fees exclude SACCAI Grade 12 final exam fees and yearly SACCAI registration (variable, invoiced separately). An annual registration & application fee applies.</li>
-        <li>Non-payment may suspend live-class access after reasonable notice; assessment records are retained per DBE/SACCAI rules.</li>
+        <li>Fees exclude Cambridge International Grade 12 final exam fees and yearly Cambridge International registration (variable, invoiced separately). An annual registration & application fee applies.</li>
+        <li>Non-payment may suspend live-class access after reasonable notice; assessment records are retained per applicable record-keeping rules.</li>
         <li>Card and Instant EFT payments are processed by PayFast — we never store card numbers.</li>
         <li>Direct EFT bank transfers are paid into our FNB account and verified by admissions from the bank slip you upload. Your bank handles the transfer; we store only the proof document.</li>
       </ul>
@@ -53,8 +53,8 @@ const SECTIONS: Array<{ h: string; body: React.ReactNode }> = [
     body: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Submitted work must be the learner’s own unless collaboration is explicitly allowed. Plagiarism/AI-misuse policies apply to assignments and exams.</li>
-        <li>FET Grades 10–12 follows SACCAI requirements (SBAs, exams) toward the NSC Matric; progression and certification depend on meeting those standards.</li>
-        <li>Attendance registers, scripts and promotion schedules are archived per DBE/SACCAI record-keeping duties.</li>
+        <li>FET Grades 10–12 follows Cambridge syllabuses toward Cambridge IGCSE and Grade 12 final examinations; progression and certification depend on meeting those standards.</li>
+        <li>Attendance registers, scripts and promotion schedules are archived per applicable record-keeping duties.</li>
       </ul>
     ),
   },
@@ -63,7 +63,7 @@ const SECTIONS: Array<{ h: string; body: React.ReactNode }> = [
     body: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Guardians may withdraw with one calendar month’s written notice to admissions@triple4c.com; access runs to the end of the paid period.</li>
-        <li>Annual plans: pro-rata refund of unused full months less registration/SACCAI charges; monthly plans are not refunded mid-cycle.</li>
+        <li>Annual plans: pro-rata refund of unused full months less registration/exam charges; monthly plans are not refunded mid-cycle.</li>
         <li>We may suspend or expel for serious misconduct or persistent non-payment after notice; statutory records are still preserved.</li>
       </ul>
     ),

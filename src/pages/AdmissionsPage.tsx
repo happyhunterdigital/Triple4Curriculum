@@ -50,7 +50,7 @@ export function AdmissionsPage() {
         <RevealStagger>
           <div className="bg-[var(--color-t4c-black)] text-white rounded-[16px] p-6 sm:p-8">
             <h3 className="font-semibold text-sm">Payments &amp; important notes</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/80">All enrollment fees are exclusive of all final exam fees including the SACCAI Grade 12 final exams. Additionally, the yearly SACCAI registration fees, subject to change and increase, are also excluded. Payments can be made in Zar (R), USD ($), or British Pounds (£). Please be aware that exchange rates fluctuate. Pay securely by card with PayFast, or by direct EFT bank transfer below.</p>
+            <p className="mt-2 text-sm leading-relaxed text-white/80">All enrollment fees are exclusive of all final exam fees including the Cambridge International Grade 12 final exams. Additionally, the yearly Cambridge International registration fees, subject to change and increase, are also excluded. Payments can be made in Zar (R), USD ($), or British Pounds (£). Please be aware that exchange rates fluctuate. Pay securely by card with PayFast, or by direct EFT bank transfer below.</p>
           </div>
         </RevealStagger>
 
@@ -102,7 +102,7 @@ export function AdmissionsPage() {
             <div className="mt-3 divide-y divide-black/10">
               {[
                 ['When is the annual registration fee due?','At enrollment, see the fee table above. Contact admissions@triple4c.com for the current year amount.'],
-                ['Are exam fees included?','No, SACCAI Grade 12 final exam fees and yearly SACCAI registration are excluded and invoiced separately.'],
+                ['Are exam fees included?','No, Cambridge International Grade 12 final exam fees and yearly Cambridge International registration are excluded and invoiced separately.'],
                 ['Can we pay in USD or GBP?','Yes, ZAR, USD or GBP at the payment-date exchange rate.'],
               ].map(([q,a])=>(
                 <details key={q} className="py-3 group"><summary className="list-none flex justify-between gap-4 cursor-pointer text-sm font-medium">{q}<ArrowRight size={14} className="shrink-0 group-open:rotate-90 transition-transform text-[var(--color-t4c-green)]" /></summary><p className="mt-1 text-sm text-neutral-600">{a}</p></details>

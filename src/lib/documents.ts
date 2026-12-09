@@ -11,10 +11,10 @@ export const institutionalDocuments: InstitutionalDocument[] = [
     author: 'Dean Margaret Edwards & Dr. Arthur Vance',
     fileSizeKb: 1420,
     fileFormat: 'PDF',
-    summary: 'Comprehensive audit manual covering real-time CAPS/IEB alignment, POPIA learner record anonymization, daily attendance export schema, and B-BBEE scorecard integration.',
+    summary: 'Comprehensive audit manual covering real-time Cambridge pathway alignment, POPIA learner record anonymization, daily attendance export schema, and B-BBEE scorecard integration.',
     dhetAccreditationCode: 'DHET-SASAMS-444-2026',
     popiaCompliant: true,
-    tags: ['SA-SAMS', 'DHET', 'Compliance', 'Audit', 'Attendance', 'CAPS', 'IEB'],
+    tags: ['SA-SAMS', 'DHET', 'Compliance', 'Audit', 'Attendance', 'Cambridge'],
     content: `
 # SA-SAMS Statutory Compliance & Audit Guidelines 2026
 **Institution**: Triple 4 Curriculum Online School (Triple 4C)

@@ -29,7 +29,7 @@ const PHASES = [
   { id: 'Foundation', label: 'Foundation', grades: 'Grade R-3', desc: 'Playful, sensory, movement', icon: '🧸' },
   { id: 'Intermediate', label: 'Intermediate', grades: 'Grade 4-6', desc: 'Core mastery & inquiry', icon: '📚' },
   { id: 'Senior', label: 'Senior', grades: 'Grade 7-9', desc: 'Depth & subject choice', icon: '📖' },
-  { id: 'FET', label: 'FET', grades: 'Grade 10-12', desc: 'SACCAI NSC Matric', icon: '🎓' },
+  { id: 'FET', label: 'FET', grades: 'Grade 10-12', desc: 'Cambridge Grade 12 finals', icon: '🎓' },
 ];
 const TOTAL_STEPS = 6;
 
@@ -728,7 +728,7 @@ export const OnboardingFlow: React.FC = () => {
                   {[
                     'Live classes capped at 16 learners - every child known by name',
                     'The 4-4-4 model: 4 days a week, 4 hours a day, 4 lessons a day',
-                    'Grade R-12, SACCAI-track to a recognised NSC Matric',
+                    'Grade R-12, following the Cambridge curriculum to final exams',
                   ].map(point => (
                     <li key={point} className="flex items-start gap-2">
                       <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--color-t4c-green)]" />

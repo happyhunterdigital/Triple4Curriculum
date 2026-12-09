@@ -10,9 +10,9 @@ const HERO_IMAGE = 'https://res.cloudinary.com/x4agmmbo/image/upload/v1793762771
 function FaqTeaser() {
   const items = [
     { q: 'How do you cover the full curriculum in only 4 hours a day?', a: 'No dead time, with 16 per class there is no crowd control or transitions. Four hours are pure live instruction.' },
-    { q: 'Is there homework after the 4 lessons?', a: 'Yes, targeted and manageable, it fulfils SACCAI registration and exam benchmarks without busywork.' },
+    { q: 'Is there homework after the 4 lessons?', a: 'Yes, targeted and manageable, it keeps learners on track for Cambridge exam benchmarks without busywork.' },
     { q: 'Are lessons live or recorded?', a: 'Every lesson is 100% live with a certified teacher on camera. Recordings are included for review.' },
-    { q: 'Will my child receive a valid Matric certificate?', a: 'Yes, FET Grades 10-12 aligns with SACCAI and leads to a recognised NSC Matric.' },
+    { q: 'Will my child be ready for final exams at the end of Grade 12?', a: 'Yes — FET Grades 10-12 follows Cambridge syllabuses, with mock exams and step-by-step guidance to register at local exam centres for the Cambridge final examinations.' },
     { q: 'Why cap classes at 16?', a: 'So every child is known by name, monitored closely, and actively participates, no hiding behind mute.' },
   ];
   return (
@@ -73,7 +73,7 @@ export function HomePage() {
               <Link to="/admissions#apply" className="inline-flex items-center gap-2 bg-[var(--color-t4c-black)] text-white px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[var(--color-t4c-green)] transition-colors">Check Availability <ArrowRight size={14} /></Link>
               <Link to="/how-it-works" className="inline-flex items-center gap-2 bg-white border border-black/10 px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:border-[var(--color-t4c-yellow)] transition-colors">Discover the Model</Link>
             </div>
-            <p className="mt-2 text-xs text-neutral-500">SACCAI-track · CAPS + international · Grade R-12 · 100% live</p>
+            <p className="mt-2 text-xs text-neutral-500">Cambridge pathway · Grade R-12 · 100% live</p>
           </div>
         </div>
       </section>
@@ -125,9 +125,9 @@ export function HomePage() {
               <p className="text-xs font-mono uppercase tracking-widest text-neutral-500">Why it works</p>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-neutral-700">
                 <li className="flex gap-3"><Clock size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" />Cuts cognitive overload, young minds cannot focus 6-8 hours straight.</li>
-                <li className="flex gap-3"><Video size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" />Eliminates busywork, targeted homework fulfils SACCAI benchmarks.</li>
-                <li className="flex gap-3"><BookOpen size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" />Blended CAPS + international, local matric + global readiness.</li>
-                <li className="flex gap-3"><Award size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" />FET Grades 10-12 leads to a valid NSC Matric certificate.</li>
+                <li className="flex gap-3"><Video size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" />Eliminates busywork, targeted homework keeps learners exam-ready.</li>
+                <li className="flex gap-3"><BookOpen size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" />Cambridge curriculum from Grade R to final exams, with regional languages.</li>
+                <li className="flex gap-3"><Award size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" />FET Grades 10-12 prepares learners for Cambridge IGCSE and Grade 12 final examinations.</li>
               </ul>
             </div>
           </div>

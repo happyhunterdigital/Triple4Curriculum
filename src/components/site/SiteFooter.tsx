@@ -59,7 +59,7 @@ export function SiteFooter() {
 
           <div>
             <p className="text-[11px] font-mono tracking-[0.16em] uppercase text-white/60">Fees note</p>
-            <p className="mt-3 text-xs leading-relaxed text-white/75">Fees exclusive of SACCAI Grade 12 final exam fees and yearly SACCAI registration (variable). Invoiced at the payment-date exchange rate. Annual registration & application fee applies.</p>
+            <p className="mt-3 text-xs leading-relaxed text-white/75">Fees exclusive of Cambridge International Grade 12 final exam fees and yearly Cambridge International registration (variable). Invoiced at the payment-date exchange rate. Annual registration & application fee applies.</p>
             <Link to="/admissions#fees" className="inline-flex mt-4 text-xs font-bold tracking-wide uppercase bg-[var(--color-t4c-yellow)] text-[var(--color-t4c-black)] px-3.5 py-2 rounded hover:bg-white transition-colors">View fee table</Link>
           </div>
         </div>
@@ -73,7 +73,7 @@ export function SiteFooter() {
           >
             Cookie settings
           </button>
-          <span>Built for Grade R-12 · SACCAI-track NSC</span>
+          <span>Built for Grade R-12 · Cambridge pathway</span>
         </div>
       </div>
     </footer>

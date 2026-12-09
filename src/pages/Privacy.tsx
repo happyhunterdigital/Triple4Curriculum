@@ -8,7 +8,7 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
     body: (
       <p>
         Triple 4 Curriculum Online School (“Triple 4C”, “we”, “us”) is a premium online school for Grade R–12
-        (SACCAI-track). We are the <strong>Responsible Party</strong> under the Protection of
+        (Cambridge curriculum). We are the <strong>Responsible Party</strong> under the Protection of
         Personal Information Act 4 of 2013 (POPIA). Our appointed{' '}
         <strong>Information Officer</strong> can be reached at{' '}
         <a href="mailto:privacy@triple4c.com" className="underline font-semibold">
@@ -39,7 +39,7 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
       <ul className="list-disc pl-5 space-y-1">
         <li><strong>Consent</strong> — captured at registration via the <span className="font-mono text-xs">agreePrivacy</span> checkbox and stored with a timestamp.</li>
         <li><strong>Contract</strong> — enrolment, timetabling, live classes, assessment and certification.</li>
-        <li><strong>Legal obligation</strong> — DBE/SACCAI record-keeping, assessment archives, and audit trails.</li>
+        <li><strong>Legal obligation</strong> — applicable education record-keeping, assessment archives, and audit trails.</li>
         <li><strong>Legitimate interest</strong> — platform security, fraud prevention, and service improvement (always balanced against learner privacy).</li>
       </ul>
     ),
@@ -62,7 +62,7 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
     body: (
       <ul className="list-disc pl-5 space-y-1">
         <li><strong>Processors:</strong> Firebase (Auth/Firestore/Storage/Hosting/Functions), Google Gemini (optional AI quiz, called server-side through a Cloud Function, key never exposed to the browser), YouTube (lecture video hosting), Google Meet (live classes), Cloudinary (images), and PayFast (card payments). EFT bank transfers are handled by your bank with T4C as beneficiary — no additional processor is involved. Each processes only what it needs.</li>
-        <li><strong>SACCAI/DBE:</strong> registration and Grade 12 exam data shared as legally required.</li>
+        <li><strong>Cambridge International / exam centres:</strong> registration and Grade 12 exam data shared as required to administer examinations.</li>
         <li><strong>Cross-border:</strong> Firebase/Google infrastructure may store data outside South Africa. By enrolling you consent to s72 transfers subject to equivalent protections in our processor contracts.</li>
         <li>We never sell personal information.</li>
       </ul>
@@ -70,10 +70,10 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
   },
   {
     id: 'retention',
-    h: '6. Retention (DBE/SACCAI record-keeping)',
+    h: '6. Retention (applicable record-keeping)',
     body: (
       <ul className="list-disc pl-5 space-y-1">
-        <li><strong>Enrolment & assessment records:</strong> retained for the statutory archive period required by DBE/SACCAI (assessment scripts, attendance registers, promotion schedules).</li>
+        <li><strong>Enrolment & assessment records:</strong> retained for the archive period required by applicable education law (assessment scripts, attendance registers, promotion schedules).</li>
         <li><strong>Active accounts:</strong> kept for the duration of enrolment plus 5 years for audit/reference, then minimised or deleted.</li>
         <li><strong>Marketing/contact messages:</strong> 12 months after last contact unless consent is renewed.</li>
         <li><strong>Audit logs:</strong> retained in admin-only collections with hashed identifiers.</li>
@@ -146,7 +146,7 @@ export const Privacy: React.FC = () => {
         Privacy Policy
       </h1>
       <p className="mt-2 text-xs text-neutral-500">
-        POPIA Act 4 of 2013 · Children’s Act 38 of 2005 · DBE/SACCAI record-keeping · GDPR · COPPA ·
+        POPIA Act 4 of 2013 · Children’s Act 38 of 2005 · Applicable education record-keeping · GDPR · COPPA ·
         FERPA-style education records. Effective 19 September 2026.
       </p>
 

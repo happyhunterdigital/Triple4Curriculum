@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Award, Sparkles, ArrowRight } from 'lucide-react';
+import { BookOpen, Sparkles, ArrowRight, Globe, Languages, MonitorPlay, ClipboardCheck } from 'lucide-react';
 import { PageShell, SectionEyebrow, SectionHeading, Body, RevealStagger } from '../components/site/Section';
 
 export function CurriculumPage() {
@@ -10,8 +10,8 @@ export function CurriculumPage() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div className="rounded-[16px] bg-white border border-black/10 p-6 sm:p-8 lg:p-10">
           <SectionEyebrow>Academics</SectionEyebrow>
-          <h1 className="mt-2 font-display text-[30px] sm:text-[42px] font-semibold tracking-tight leading-[0.95]">A blended path<br />to a valid NSC.</h1>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[60ch]">CAPS plus international depth, from playful Foundation to SACCAI-aligned FET Matric.</p>
+          <h1 className="mt-2 font-display text-[30px] sm:text-[42px] font-semibold tracking-tight leading-[0.95]">From first steps<br />to final Cambridge exams.</h1>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[60ch]">We follow the Cambridge curriculum from Grade R right through to final exams — structured, flexible online schooling across South Africa and around the globe.</p>
           <Link to="/admissions#docs" className="inline-flex mt-5 bg-[var(--color-t4c-black)] text-white px-5 py-2.5 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest">Check eligibility</Link>
         </div>
       </div>
@@ -26,7 +26,7 @@ export function CurriculumPage() {
                 { k:'Foundation', g:'Grade R-3', d:'Playful, sensory, movement' },
                 { k:'Intermediate', g:'Grade 4-6', d:'Core mastery & inquiry' },
                 { k:'Senior', g:'Grade 7-9', d:'Depth & subject choice' },
-                { k:'FET', g:'Grade 10-12', d:'SACCAI NSC Matric' },
+                { k:'FET', g:'Grade 10-12', d:'Cambridge IGCSE & Grade 12 finals' },
               ].map(s=>(
                 <div key={s.k} className="border border-black/10 rounded-[12px] p-3 sm:p-4 text-center">
                   <p className="font-display font-bold text-sm sm:text-base text-[var(--color-t4c-green)] break-words">{s.k}</p>
@@ -38,16 +38,19 @@ export function CurriculumPage() {
           </div>
         </RevealStagger>
 
-        {/* Blended explained, full-width editorial */}
+        {/* Cambridge pathway, full-width editorial */}
         <RevealStagger>
           <div className="bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
-            <SectionHeading className="text-[22px]">What is a blended curriculum model?</SectionHeading>
-            <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[75ch]">Our curriculum blends the comprehensive benchmarks of South African international educational standards. This dual approach ensures students are equipped to register through assessment bodies like <strong>SACCAI</strong>, write local Matric examinations, or transition smoothly internationally.</p>
-            <div className="mt-5 grid sm:grid-cols-3 gap-4">
+            <SectionHeading className="text-[22px]">Complete online curriculum &amp; exam pathway</SectionHeading>
+            <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[75ch]">World-class online schooling: structured, flexible education for students across South Africa and around the globe. Every stage covered — guided academic support from a child&apos;s first steps in foundational learning right through to their final school-leaving qualifications.</p>
+            <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
+                { icon: Globe, t:'Internationally recognised curriculum', d:'Full adherence to Cambridge syllabuses, expertly preparing learners for Cambridge IGCSE exams.' },
+                { icon: Languages, t:'Core subjects & regional languages', d:'A well-rounded education combining essential core subjects with regional languages, including Afrikaans, Kiswahili, and isiZulu.' },
+                { icon: MonitorPlay, t:'Live teaching & exam readiness', d:'Interactive live classes paired with comprehensive mock exams to build confidence before test day.' },
+                { icon: ClipboardCheck, t:'Stress-free exam registration', d:'Step-by-step guidance to help families easily register at local exam centres.' },
                 { icon: BookOpen, t:'Required subjects', d:'All required subjects per phase, taught live.' },
                 { icon: Sparkles, t:'Live + recorded', d:'Daily synchronized lessons plus recordings for review.' },
-                { icon: Award, t:'Assessments & reports', d:'Formal term assessments and termly progress reports.' },
               ].map(c=>(
                 <div key={c.t} className="border border-black/10 rounded-[12px] p-4 flex gap-3"><c.icon size={16} className="shrink-0 text-[var(--color-t4c-green)] mt-0.5" /><div><p className="text-sm font-semibold">{c.t}</p><p className="text-xs text-neutral-600">{c.d}</p></div></div>
               ))}
@@ -70,21 +73,21 @@ export function CurriculumPage() {
           </div>
         </RevealStagger>
 
-        {/* FET & SACCAI, single zig-zag isolated */}
+        {/* FET & Cambridge finals, single zig-zag isolated */}
         <RevealStagger>
           <div className="grid lg:grid-cols-2 gap-6 items-center">
             <div className="bg-[var(--color-t4c-green)] text-white rounded-[16px] p-6 sm:p-8 lg:p-10">
-              <SectionHeading className="text-[22px] !text-white">FET &amp; valid Matric</SectionHeading>
-              <p className="mt-3 text-sm leading-relaxed text-white/90">Will my child receive a valid matric certificate at the end of Grade 12? <strong>Yes.</strong> Our FET phase (Grades 10-12) aligns with SACCAI requirements, SBAs, practical tasks, and required study hours, so matriculants sit for accredited final national examinations and graduate with a universally recognised <strong>NSC</strong> Matric certificate.</p>
+              <SectionHeading className="text-[22px] !text-white">FET &amp; Cambridge final exams</SectionHeading>
+              <p className="mt-3 text-sm leading-relaxed text-white/90">Will my child be ready for their final exams at the end of Grade 12? <strong>Yes.</strong> Our FET phase (Grades 10-12) follows Cambridge syllabuses with structured study, practical tasks, and comprehensive mock exams — so learners sit their Cambridge International final examinations at local exam centres with confidence.</p>
               <Link to="/admissions#fees" className="inline-flex mt-4 bg-[var(--color-t4c-yellow)] text-[var(--color-t4c-black)] px-5 py-2.5 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest">See FET fees</Link>
             </div>
             <div className="bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
               <p className="text-xs font-mono uppercase tracking-widest text-neutral-500">FET at a glance</p>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-neutral-700">
                 <li className="flex gap-2"><span className="text-[var(--color-t4c-green)]">·</span>All required subjects + exam preparation</li>
-                <li className="flex gap-2"><span className="text-[var(--color-t4c-green)]">·</span>School-based assessments (SBAs) and practical tasks</li>
-                <li className="flex gap-2"><span className="text-[var(--color-t4c-green)]">·</span>SACCAI-registered final examinations</li>
-                <li className="flex gap-2"><span className="text-[var(--color-t4c-green)]">·</span>Universally recognised NSC certificate</li>
+                <li className="flex gap-2"><span className="text-[var(--color-t4c-green)]">·</span>Cambridge IGCSE preparation in the FET years</li>
+                <li className="flex gap-2"><span className="text-[var(--color-t4c-green)]">·</span>Comprehensive mock exams before test day</li>
+                <li className="flex gap-2"><span className="text-[var(--color-t4c-green)]">·</span>Step-by-step registration at local exam centres</li>
               </ul>
             </div>
           </div>
@@ -95,8 +98,8 @@ export function CurriculumPage() {
             <h3 className="font-semibold">Curriculum FAQs</h3>
             <div className="mt-3 divide-y divide-black/10">
               {[
-                ['Is the FET certificate recognised internationally?','SACCAI NSC is recognised for university entrance and international transitions.'],
-                ['Do you use CAPS?','We integrate CAPS benchmarks with international frameworks, the blended model.'],
+                ['Are Cambridge qualifications recognised internationally?','Cambridge qualifications are recognised by universities and employers worldwide, and our pathway prepares learners for Cambridge IGCSE and final Grade 12 examinations.'],
+                ['Which curriculum do you follow?','We follow the Cambridge curriculum from Grade R through to final exams, with core subjects and regional languages including Afrikaans, Kiswahili and isiZulu.'],
                 ['What subjects are offered?','All required subjects per phase, see Admissions for fees & features.'],
               ].map(([q,a])=>(
                 <details key={q} className="py-3 group"><summary className="list-none flex justify-between gap-4 cursor-pointer text-sm font-medium">{q}<ArrowRight size={14} className="shrink-0 group-open:rotate-90 transition-transform text-[var(--color-t4c-green)]" /></summary><p className="mt-1 text-sm text-neutral-600">{a}</p></details>

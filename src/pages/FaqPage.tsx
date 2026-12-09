@@ -10,7 +10,7 @@ const GROUPS: { title: string; items: { q: string; a: string; href: string }[] }
     { q:'What do teachers gain?', a:'Focused workloads, 16 students, 4 lessons/day, and a 5th day for prep and upskilling.', href:'/how-it-works' },
   ]},
   { title: 'Blended Model', items: [
-    { q:'What is the blended model?', a:'CAPS plus international benchmarks, rigorous standards with self-paced digital resources. Learning is complete when four hours are done.', href:'/curriculum' },
+    { q:'What is the Cambridge pathway?', a:'We follow the Cambridge curriculum from Grade R through to final exams: live classes, core subjects and regional languages, with mock exams before test day.', href:'/curriculum' },
   ]},
   { title: 'Why 4 Days / 4 Hours / 4 Lessons / 16 Students', items: [
     { q:'Why 4 days?', a:'Morale, burnout prevention, growth opportunities, and lower operational costs.', href:'/how-it-works' },
@@ -20,12 +20,12 @@ const GROUPS: { title: string; items: { q: string; a: string; href: string }[] }
   ]},
   { title: 'T4C Model & Schedule', items: [
     { q:'How do you cover the full curriculum in 4 hours?', a:'We eliminate dead time, crowd control, assemblies, transitions, so four hours are pure high-impact instruction.', href:'/how-it-works' },
-    { q:'Is there homework?', a:'Yes, targeted, manageable independent study that fulfils SACCAI benchmarks without busywork.', href:'/how-it-works' },
+    { q:'Is there homework?', a:'Yes, targeted, manageable independent study that keeps learners on track for Cambridge exam readiness without busywork.', href:'/how-it-works' },
   ]},
   { title: 'Curriculum & Academics', items: [
-    { q:'Is this international as well as South African?', a:'Yes, a dual approach preparing learners for SACCAI Matric and international transitions.', href:'/curriculum' },
+    { q:'Is this international as well as South African?', a:'Yes — we follow the Cambridge curriculum from Grade R to final exams, preparing learners for Cambridge IGCSE and Grade 12 examinations anywhere in the world.', href:'/curriculum' },
     { q:'How do you handle Grade R-3 online?', a:'Highly active, sensory, playful lessons, props, songs, interactive tools, minimal screen fatigue.', href:'/curriculum' },
-    { q:'Is the Matric valid?', a:'Yes, FET (10-12) aligns with SACCAI; SBAs and study hours lead to a recognised NSC certificate.', href:'/curriculum' },
+    { q:'Are final exams covered?', a:'Yes — FET (10-12) follows Cambridge syllabuses with comprehensive mock exams and step-by-step guidance to register at local exam centres for the final examinations.', href:'/curriculum' },
   ]},
   { title: 'Class Environment & Support', items: [
     { q:'Are lessons live or recorded?', a:'All 4 daily lessons are 100% live. Recordings are provided for review and self-paced catch-up.', href:'/how-it-works' },

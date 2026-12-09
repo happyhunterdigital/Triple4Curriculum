@@ -50,7 +50,7 @@ export const LandingHero: React.FC = () => {
         </motion.div>
       </div>
 
-      <p className="absolute bottom-3 left-4 sm:left-8 text-[11px] font-mono text-neutral-600 bg-white/90 backdrop-blur rounded-full px-3 py-1.5 border border-black/10">SACCAI-track · CAPS + International · 16 per class</p>
+      <p className="absolute bottom-3 left-4 sm:left-8 text-[11px] font-mono text-neutral-600 bg-white/90 backdrop-blur rounded-full px-3 py-1.5 border border-black/10">Cambridge Pathway · Grade R-12 · 16 per class</p>
 
     </section>
   );

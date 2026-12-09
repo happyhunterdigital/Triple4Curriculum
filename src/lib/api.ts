@@ -614,7 +614,7 @@ export async function markAttendance(
 const PRIVACY_NOTICE = {
   title: 'Privacy Policy (POPIA Act 4 of 2013)',
   summary:
-    'Full school-compliant policy at /privacy: POPIA, Children’s Act 38/2005, DBE/SACCAI record-keeping, GDPR, COPPA (under-13 guardian consent), FERPA-style education records. Consent captured at registration; access/erasure via privacy@triple4c.com. Network identifiers in logs are hashed; raw IPs never shown to clients.',
+    'Full school-compliant policy at /privacy: POPIA, Children’s Act 38/2005, applicable education record-keeping, GDPR, COPPA (under-13 guardian consent), FERPA-style education records. Consent captured at registration; access/erasure via privacy@triple4c.com. Network identifiers in logs are hashed; raw IPs never shown to clients.',
   contact: 'privacy@triple4c.com',
 };
 
