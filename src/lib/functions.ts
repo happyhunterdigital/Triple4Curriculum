@@ -144,6 +144,43 @@ export async function removeTeacher(payload: TeacherRemovalPayload): Promise<Tea
   }
 }
 
+// ── Student removal (full-admin-only, mandatory reason) ─────────────────────
+
+export interface StudentRemovalPayload {
+  uid: string;
+  category: string;
+  detail: string;
+  confirmation: string;
+}
+
+export interface StudentRemovalResult {
+  success: boolean;
+  uid: string;
+  auditId: string;
+  signInDisabled: boolean;
+  detailLength: number;
+}
+
+/** Same honest-failure contract as removeTeacher: never fake success. */
+export async function removeStudent(payload: StudentRemovalPayload): Promise<StudentRemovalResult> {
+  const fn = await callable<StudentRemovalPayload, StudentRemovalResult>("removeStudent");
+  try {
+    const res = await fn(payload);
+    if (!res.data?.success) throw new Error("The student could not be removed. Please retry.");
+    return res.data;
+  } catch (e) {
+    const raw = e instanceof Error ? e.message : "";
+    const cleaned = raw
+      .replace(/^FirebaseError:\s*/i, "")
+      .replace(
+        /^(cancelled|unknown|invalid-argument|deadline-exceeded|not-found|already-exists|permission-denied|resource-exhausted|failed-precondition|aborted|out-of-range|unimplemented|internal|unavailable|data-loss|unauthenticated)\/?:\s*/i,
+        "",
+      )
+      .trim();
+    throw new Error(cleaned || "The student could not be removed. Please retry.");
+  }
+}
+
 
 // ── EFT payment verification (staff-only) ───────────────────────────────────
 

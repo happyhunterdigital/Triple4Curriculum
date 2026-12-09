@@ -7,12 +7,15 @@ import {
 } from '../types';
 import { auth as fbAuth } from './firebase';
 import { firestore } from './firestore';
-import { resolveClaimRole } from './claims';
+import { resolveAdminViewOnly, resolveClaimRole } from './claims';
 import { buildRegistrationRows, type RegistrationRow } from './registrations';
 import {
   removeTeacher as removeTeacherCallable,
+  removeStudent as removeStudentCallable,
   type TeacherRemovalPayload,
   type TeacherRemovalResult,
+  type StudentRemovalPayload,
+  type StudentRemovalResult,
 } from './functions';
 import {
   addDoc,
@@ -98,14 +101,15 @@ function uid(): string {
 }
 
 // Cached own-profile (role + display name) to avoid a read per call.
-let profileCache: { uid: string; role: UserRole; name: string; email: string } | null = null;
+let profileCache: { uid: string; role: UserRole; adminViewOnly: boolean; name: string; email: string } | null = null;
 
-async function myProfile(): Promise<{ uid: string; role: UserRole; name: string; email: string }> {
+async function myProfile(): Promise<{ uid: string; role: UserRole; adminViewOnly: boolean; name: string; email: string }> {
   const u = fbAuth.currentUser;
   if (!u) throw new Error('Session expired or missing. Please sign in again.');
   if (profileCache && profileCache.uid === u.uid) return profileCache;
   // Claims are authoritative; the profile doc only supplies display fields.
   const role: UserRole = await resolveClaimRole(u);
+  const adminViewOnly = role === 'admin' ? await resolveAdminViewOnly(u) : false;
   let name = u.displayName || u.email?.split('@')[0] || 'Member';
   try {
     const snap = await getDoc(doc(db, C.users, u.uid));
@@ -116,7 +120,7 @@ async function myProfile(): Promise<{ uid: string; role: UserRole; name: string;
   } catch {
     // Fall through with defaults; rules surface denials at the query level.
   }
-  profileCache = { uid: u.uid, role, name, email: u.email || '' };
+  profileCache = { uid: u.uid, role, adminViewOnly, name, email: u.email || '' };
   return profileCache;
 }
 
@@ -332,6 +336,9 @@ export async function setTeacherApplicationStatus(
   applicantId: string,
   status: 'approved' | 'rejected',
 ): Promise<void> {
+  const me = await myProfile();
+  if (me.role !== 'admin') throw new Error('You do not have permission to perform this action.');
+  if (me.adminViewOnly) throw new Error('View-only admins cannot approve or reject applications. Only the full admin can do this.');
   try {
     await updateDoc(doc(db, 'teacher_applications', applicantId), {
       status,
@@ -1077,8 +1084,22 @@ export const api = {
   removeTeacher: async (payload: TeacherRemovalPayload): Promise<TeacherRemovalResult> => {
     const me = await myProfile();
     if (me.role !== 'admin') throw new Error('You do not have permission to perform this action.');
+    if (me.adminViewOnly) throw new Error('View-only admins cannot remove teachers. Only the full admin can do this.');
     if (payload.uid === me.uid) throw new Error('You cannot remove your own account.');
     return removeTeacherCallable(payload);
+  },
+  /**
+   * Remove a student/learner account (test, demo, duplicate or erroneous
+   * registrations). Server-side only, full admin only: the callable disables
+   * sign-in, deletes the `students/{uid}` registration, archives
+   * `users/{uid}` and writes the mandatory reason to `audit_logs`.
+   */
+  removeStudent: async (payload: StudentRemovalPayload): Promise<StudentRemovalResult> => {
+    const me = await myProfile();
+    if (me.role !== 'admin') throw new Error('You do not have permission to perform this action.');
+    if (me.adminViewOnly) throw new Error('View-only admins cannot remove students. Only the full admin can do this.');
+    if (payload.uid === me.uid) throw new Error('You cannot remove your own account.');
+    return removeStudentCallable(payload);
   },
   getBadges: () => readAll<Badge>(C.badges),
 

@@ -23,6 +23,30 @@ export function roleFromClaims(claims: Record<string, unknown> | undefined): Use
 }
 
 /**
+ * Admin tiers, encoded in claims:
+ *   full admin  { role: 'admin', admin: true }                  — approves, edits, deletes (with reason)
+ *   view admin  { role: 'admin', admin: true, viewOnly: true }  — read-only /admin access
+ * Both tiers resolve to the 'admin' app role (so /admin routes open); only
+ * the full tier may mutate. Firestore rules + Cloud Functions enforce the
+ * same split server-side — this helper only drives what the UI offers.
+ */
+export function adminViewOnlyFromClaims(claims: Record<string, unknown> | undefined): boolean {
+  if (!claims) return false;
+  const isAdmin = claims.admin === true || claims.role === 'admin';
+  return isAdmin && claims.viewOnly === true;
+}
+
+/** Read the admin tier from the caller's ID token. Fails closed (view-only). */
+export async function resolveAdminViewOnly(user: User, forceRefresh = false): Promise<boolean> {
+  try {
+    const token = await getIdTokenResult(user, forceRefresh);
+    return adminViewOnlyFromClaims(token.claims as Record<string, unknown>);
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Read the current user's role from their ID token.
  * Pass `forceRefresh` after a role change so the new claim is picked up
  * without waiting for the token's natural one-hour refresh.

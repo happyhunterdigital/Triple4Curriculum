@@ -39,7 +39,7 @@ const fmtSize = (bytes: number) =>
 const fmtDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString('en-ZA') : '—');
 
 export const AdminApprovals: React.FC = () => {
-  const { triggerToast } = useAuth();
+  const { triggerToast, isFullAdmin } = useAuth();
   const [tab, setTab] = useState<Tab>('learners');
   const [learners, setLearners] = useState<LearnerRegistration[]>([]);
   const [teachers, setTeachers] = useState<TeacherApplication[]>([]);
@@ -285,7 +285,8 @@ export const AdminApprovals: React.FC = () => {
           </Link>
           <button
             onClick={exportCsv}
-            disabled={loading}
+            disabled={loading || !isFullAdmin}
+            title={isFullAdmin ? undefined : 'View-only admins cannot export records'}
             className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-yellow-300 text-xs font-black shadow-sm flex items-center gap-2 transition"
           >
             <Download className="w-4 h-4" />
@@ -293,6 +294,12 @@ export const AdminApprovals: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {!isFullAdmin && (
+        <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+          View-only admin access: you can review registrations and documents, but approvals, EFT verification, reminders and exports are reserved for the full admin.
+        </p>
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2">
@@ -436,7 +443,7 @@ export const AdminApprovals: React.FC = () => {
                     <td className="py-3 pr-4 whitespace-nowrap text-neutral-600">{fmtDate(r.createdAt)}</td>
                     <td className="py-3 text-right">
                       <div className="flex flex-wrap justify-end gap-1.5">
-                        {(r.paymentMethod || '').toLowerCase() === 'eft' && r.paymentStatus !== 'paid' && (
+                        {isFullAdmin && (r.paymentMethod || '').toLowerCase() === 'eft' && r.paymentStatus !== 'paid' && (
                           <button
                             onClick={() => void verifyEft(r)}
                             disabled={verifying === r.id}
@@ -449,7 +456,7 @@ export const AdminApprovals: React.FC = () => {
                             Verify EFT
                           </button>
                         )}
-                        {r.paymentStatus === 'invoice_pending' && (
+                        {isFullAdmin && r.paymentStatus === 'invoice_pending' && (
                           <button
                             onClick={() => sendPaymentReminder(r)}
                             disabled={reminding === r.id}
@@ -529,7 +536,7 @@ export const AdminApprovals: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3 text-right whitespace-nowrap">
-                      {(t.status || 'pending') === 'pending' ? (
+                      {(t.status || 'pending') === 'pending' && isFullAdmin ? (
                         <div className="inline-flex gap-1.5">
                           <button
                             onClick={() => review(t, 'approved')}
@@ -548,6 +555,8 @@ export const AdminApprovals: React.FC = () => {
                             Reject
                           </button>
                         </div>
+                      ) : (t.status || 'pending') === 'pending' ? (
+                        <span className="text-[10px] text-neutral-400 font-bold uppercase">View-only</span>
                       ) : (
                         <span className="text-[10px] text-neutral-400 font-bold uppercase">Reviewed</span>
                       )}

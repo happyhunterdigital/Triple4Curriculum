@@ -12,9 +12,14 @@ import {
   removalCategoryLabel,
   validateTeacherRemoval,
 } from '../../lib/teacherRemoval';
+import {
+  STUDENT_REMOVAL_CATEGORIES,
+  studentRemovalCategoryLabel,
+  validateStudentRemoval,
+} from '../../lib/studentRemoval';
 
 export const AdminUsers: React.FC = () => {
-  const { triggerToast, currentUser } = useAuth();
+  const { triggerToast, currentUser, isFullAdmin } = useAuth();
   const [searchParams] = useSearchParams();
   const [users, setUsers] = useState<User[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -29,6 +34,14 @@ export const AdminUsers: React.FC = () => {
   const [removalConfirmation, setRemovalConfirmation] = useState('');
   const [removalError, setRemovalError] = useState('');
   const [isRemoving, setIsRemoving] = useState(false);
+
+  // Student removal (full admin only; same mandatory-reason pattern)
+  const [studentRemovalTarget, setStudentRemovalTarget] = useState<User | null>(null);
+  const [studentRemovalCategory, setStudentRemovalCategory] = useState<string>('duplicate');
+  const [studentRemovalDetail, setStudentRemovalDetail] = useState('');
+  const [studentRemovalConfirmation, setStudentRemovalConfirmation] = useState('');
+  const [studentRemovalError, setStudentRemovalError] = useState('');
+  const [isRemovingStudent, setIsRemovingStudent] = useState(false);
   
   // New User Form State
   const [name, setName] = useState('');
@@ -174,6 +187,70 @@ export const AdminUsers: React.FC = () => {
     u.role.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const openStudentRemoval = (user: User) => {
+    setStudentRemovalTarget(user);
+    setStudentRemovalCategory('duplicate');
+    setStudentRemovalDetail('');
+    setStudentRemovalConfirmation('');
+    setStudentRemovalError('');
+  };
+
+  const closeStudentRemoval = () => {
+    if (isRemovingStudent) return;
+    setStudentRemovalTarget(null);
+    setStudentRemovalError('');
+  };
+
+  const handleRemoveStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!studentRemovalTarget) return;
+
+    const check = validateStudentRemoval({
+      category: studentRemovalCategory,
+      detail: studentRemovalDetail,
+      confirmation: studentRemovalConfirmation,
+    });
+    if (!check.ok) {
+      setStudentRemovalError(check.error);
+      return;
+    }
+
+    setIsRemovingStudent(true);
+    setStudentRemovalError('');
+    const removed = studentRemovalTarget;
+    try {
+      const result = await api.removeStudent({
+        uid: removed.id,
+        category: check.category,
+        detail: check.detail,
+        confirmation: REMOVAL_CONFIRMATION_PHRASE,
+      });
+
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === removed.id
+            ? { ...u, status: 'removed', removalCategory: check.category }
+            : u,
+        ),
+      );
+      setStudentRemovalTarget(null);
+
+      triggerToast({
+        id: `toast_${Date.now()}`,
+        title: '🚫 Student account removed',
+        message: `${removed.name} no longer has sign-in access and the registration is deleted. Reason recorded in the audit trail (ref ${result.auditId.slice(0, 8)}).`,
+        category: 'urgent',
+        timestamp: 'Just now',
+        read: false,
+        priority: 'high',
+      });
+    } catch (err) {
+      setStudentRemovalError(err instanceof Error ? err.message : 'The student could not be removed.');
+    } finally {
+      setIsRemovingStudent(false);
+    }
+  };
+
   return (
     <div className="space-y-6 pb-12">
       
@@ -196,15 +273,23 @@ export const AdminUsers: React.FC = () => {
           </p>
         </div>
 
-        <button
-          id="btn-open-create-user"
-          onClick={() => setModalOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-yellow-300 text-xs font-black shadow-sm flex items-center gap-2 transition"
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>Provision New Account</span>
-        </button>
+        {isFullAdmin && (
+          <button
+            id="btn-open-create-user"
+            onClick={() => setModalOpen(true)}
+            className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-yellow-300 text-xs font-black shadow-sm flex items-center gap-2 transition"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>Provision New Account</span>
+          </button>
+        )}
       </div>
+
+      {!isFullAdmin && (
+        <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+          View-only admin access: you can browse users and records, but creating accounts and removing teachers/students is reserved for the full admin.
+        </p>
+      )}
 
       {/* User Table */}
       <div className="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-xs space-y-4">
@@ -275,7 +360,7 @@ export const AdminUsers: React.FC = () => {
                     )}
                   </td>
                   <td className="py-3 text-right">
-                    {user.role === 'lecturer' && user.status !== 'removed' ? (
+                    {isFullAdmin && user.role === 'lecturer' && user.status !== 'removed' ? (
                       <button
                         type="button"
                         onClick={() => openRemoval(user)}
@@ -290,12 +375,37 @@ export const AdminUsers: React.FC = () => {
                         <Trash2 className="w-3 h-3" />
                         Remove
                       </button>
+                    ) : isFullAdmin && user.role === 'student' && user.status !== 'removed' ? (
+                      <button
+                        type="button"
+                        onClick={() => openStudentRemoval(user)}
+                        disabled={currentUser?.id === user.id}
+                        title={
+                          currentUser?.id === user.id
+                            ? 'You cannot remove your own account'
+                            : `Remove ${user.name} (test/demo/duplicate cleanup)`
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 font-bold text-[10px] hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        Remove
+                      </button>
                     ) : user.status === 'removed' ? (
                       <span
                         className="inline-block max-w-[150px] truncate align-middle text-[10px] font-semibold text-neutral-400"
-                        title={user.removalCategory ? removalCategoryLabel(user.removalCategory) : 'Archived'}
+                        title={
+                          user.removalCategory
+                            ? (user.role === 'lecturer'
+                                ? removalCategoryLabel(user.removalCategory)
+                                : studentRemovalCategoryLabel(user.removalCategory))
+                            : 'Archived'
+                        }
                       >
-                        {user.removalCategory ? removalCategoryLabel(user.removalCategory) : 'Archived'}
+                        {user.removalCategory
+                          ? (user.role === 'lecturer'
+                              ? removalCategoryLabel(user.removalCategory)
+                              : studentRemovalCategoryLabel(user.removalCategory))
+                          : 'Archived'}
                       </span>
                     ) : (
                       <span className="text-[10px] text-neutral-300">—</span>
@@ -309,7 +419,7 @@ export const AdminUsers: React.FC = () => {
       </div>
 
       {/* Account Creation Modal */}
-      {modalOpen && (
+      {isFullAdmin && modalOpen && (
         <div className="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-emerald-700 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
@@ -414,7 +524,7 @@ export const AdminUsers: React.FC = () => {
       )}
 
       {/* Teacher removal modal — reason is mandatory, signed into the audit log */}
-      {removalTarget && (
+      {isFullAdmin && removalTarget && (
         <div className="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border-2 border-rose-600 animate-in zoom-in-95 duration-200">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-neutral-100">
@@ -529,6 +639,128 @@ export const AdminUsers: React.FC = () => {
                   className="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-black text-xs shadow-md transition disabled:opacity-60"
                 >
                   {isRemoving ? 'Removing...' : 'Record reason & remove teacher'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Student removal modal — full admin only, reason mandatory, audit-logged */}
+      {isFullAdmin && studentRemovalTarget && (
+        <div className="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border-2 border-rose-600 animate-in zoom-in-95 duration-200">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-neutral-100">
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+                  <AlertTriangle className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="text-base font-black text-neutral-900">Remove Student Account</h3>
+                  <p className="text-[11px] text-neutral-500">
+                    For test, demo, duplicate or erroneous accounts. The reason below is stored permanently in the audit trail.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeStudentRemoval}
+                disabled={isRemovingStudent}
+                className="text-neutral-400 hover:text-neutral-700 font-bold disabled:opacity-40"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-neutral-200 bg-[#fbfcf8] p-3">
+              <p className="text-xs font-black text-neutral-900">{studentRemovalTarget.name}</p>
+              <p className="text-[11px] font-mono text-neutral-600">{studentRemovalTarget.email}</p>
+              <p className="text-[11px] text-neutral-500">
+                {studentRemovalTarget.departmentName || 'Computer Science'}
+                {studentRemovalTarget.studentId ? ` · ${studentRemovalTarget.studentId}` : ''}
+              </p>
+            </div>
+
+            <ul className="mt-3 space-y-1 text-[11px] text-neutral-600">
+              <li>• The learner registration record is deleted and sign-in is disabled.</li>
+              <li>• The account is archived as “removed” so older academic references stay resolvable.</li>
+              <li>• You cannot undo this from the app; a Firebase admin can restore the account.</li>
+            </ul>
+
+            <form onSubmit={handleRemoveStudent} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">
+                  Reason Category <span className="text-rose-600">*</span>
+                </label>
+                <select
+                  value={studentRemovalCategory}
+                  onChange={(e) => setStudentRemovalCategory(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-neutral-300 bg-white"
+                >
+                  {STUDENT_REMOVAL_CATEGORIES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">
+                  What happened? <span className="text-rose-600">*</span>
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={studentRemovalDetail}
+                  onChange={(e) => setStudentRemovalDetail(e.target.value)}
+                  placeholder="e.g. Duplicate test sign-up created during QA on 3 Dec 2026; the real account uses a different email."
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-neutral-300 bg-[#fbfcf8] focus:ring-2 focus:ring-rose-500 focus:outline-hidden resize-y"
+                />
+                <div className="mt-1 flex items-center justify-between text-[10px]">
+                  <span className={studentRemovalDetail.trim().length < MIN_REMOVAL_DETAIL ? 'text-neutral-500' : 'text-emerald-700 font-bold'}>
+                    {studentRemovalDetail.trim().length}/{MIN_REMOVAL_DETAIL} characters minimum
+                  </span>
+                  <span className="text-neutral-400">Stored in audit_logs · admin-only</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">
+                  Type <span className="font-mono text-rose-700">{REMOVAL_CONFIRMATION_PHRASE}</span> to confirm
+                </label>
+                <input
+                  type="text"
+                  required
+                  autoComplete="off"
+                  value={studentRemovalConfirmation}
+                  onChange={(e) => setStudentRemovalConfirmation(e.target.value)}
+                  placeholder={REMOVAL_CONFIRMATION_PHRASE}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-neutral-300 bg-white font-mono tracking-widest focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
+                />
+              </div>
+
+              {studentRemovalError && (
+                <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-800">
+                  {studentRemovalError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
+                <button
+                  type="button"
+                  onClick={closeStudentRemoval}
+                  disabled={isRemovingStudent}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-neutral-600 hover:bg-neutral-100 disabled:opacity-40"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isRemovingStudent}
+                  className="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-black text-xs shadow-md transition disabled:opacity-60"
+                >
+                  {isRemovingStudent ? 'Removing...' : 'Record reason & remove student'}
                 </button>
               </div>
             </form>

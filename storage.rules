@@ -13,6 +13,14 @@ service firebase.storage {
       );
     }
 
+    // Full admin tier only (view-only admins may read documents, never write).
+    function isFullAdmin() {
+      return request.auth != null && (
+        request.auth.token.role == 'admin' ||
+        request.auth.token.admin == true
+      ) && request.auth.token.viewOnly != true;
+    }
+
     function validMeta() {
       return request.resource.size > 0
         && request.resource.size < 10 * 1024 * 1024
@@ -47,7 +55,7 @@ service firebase.storage {
     // Certificates: admin-issued, owner or admin read
     match /certificates/{uid}/{file} {
       allow read: if isOwner(uid) || isAdmin();
-      allow write: if isAdmin();
+      allow write: if isFullAdmin();
     }
 
     // Legacy/other paths: deny all

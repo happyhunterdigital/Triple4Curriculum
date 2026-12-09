@@ -11,7 +11,7 @@ import {
   updateProfile,
   type User as FirebaseUser,
 } from 'firebase/auth';
-import { resolveClaimRole } from './claims';
+import { resolveAdminViewOnly, resolveClaimRole } from './claims';
 
 /**
  * Firestore is code-split out of the boot bundle, so profile reads pull it in
@@ -25,6 +25,10 @@ async function firestoreApi() {
 interface AuthContextType {
   currentUser: User | null;
   currentRole: UserRole;
+  /** True when signed in as a view-only admin (/admin read-only). */
+  adminViewOnly: boolean;
+  /** True only for the full admin tier (may approve, edit, delete with reason). */
+  isFullAdmin: boolean;
   token: string | null;
   loading: boolean;
   authError: string | null;
@@ -52,6 +56,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
  */
 async function resolveUser(fbUser: FirebaseUser, forceRefresh = false): Promise<User | null> {
   const role = await resolveClaimRole(fbUser, forceRefresh);
+  const adminViewOnly = role === 'admin' ? await resolveAdminViewOnly(fbUser, forceRefresh) : false;
   const uid = fbUser.uid;
   const email = fbUser.email;
   const displayName = fbUser.displayName;
@@ -68,6 +73,7 @@ async function resolveUser(fbUser: FirebaseUser, forceRefresh = false): Promise<
           name: (d.name as string) || displayName || email?.split('@')[0] || 'Learner',
           email: (d.email as string) || email || '',
           role,
+          adminViewOnly,
           avatarUrl: (d.avatarUrl as string | undefined) || (d.photoURL as string | undefined) || fbUser.photoURL || undefined,
           departmentId: d.department as string | undefined ?? (d.departmentId as string | undefined),
           departmentName: d.departmentName as string | undefined,
@@ -222,6 +228,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       value={{
         currentUser,
         currentRole: currentUser?.role || 'student',
+        adminViewOnly: currentUser?.role === 'admin' && currentUser.adminViewOnly === true,
+        isFullAdmin: currentUser?.role === 'admin' && currentUser.adminViewOnly !== true,
         token,
         loading,
         authError,

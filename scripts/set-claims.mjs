@@ -57,14 +57,25 @@ for (const doc of snap.docs) {
   }
   try {
     const user = await auth.getUser(uid);
+    // Preserve the view-only tier: syncing from the users doc must never
+    // silently promote a view-only admin back to full admin.
+    const effectiveClaim = claim.role === 'admin' && user.customClaims?.viewOnly === true
+      ? { ...claim, viewOnly: true }
+      : claim;
+    const nextClaims = { ...(user.customClaims || {}) };
+    if (!effectiveClaim.viewOnly) delete nextClaims.viewOnly;
+    Object.assign(nextClaims, effectiveClaim);
     const current = user.customClaims?.role;
-    if (current === claim.role && (claim.admin === undefined || user.customClaims.admin === true)) {
-      console.log(`- ${uid}: already ${claim.role} — unchanged`);
+    const viewMatches = effectiveClaim.viewOnly
+      ? user.customClaims?.viewOnly === true
+      : user.customClaims?.viewOnly !== true;
+    if (current === effectiveClaim.role && viewMatches && (effectiveClaim.admin === undefined || user.customClaims.admin === true)) {
+      console.log(`- ${uid}: already ${effectiveClaim.role} — unchanged`);
       skipped++;
       continue;
     }
-    await auth.setCustomUserClaims(uid, { ...(user.customClaims || {}), ...claim });
-    console.log(`- ${uid}: set ${JSON.stringify(claim)}`);
+    await auth.setCustomUserClaims(uid, nextClaims);
+    console.log(`- ${uid}: set ${JSON.stringify(effectiveClaim)}`);
     setCount++;
   } catch (e) {
     console.error(`- ${uid}: FAILED — ${e.message}`);

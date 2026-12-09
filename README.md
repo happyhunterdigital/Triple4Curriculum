@@ -1,6 +1,6 @@
 ﻿# Triple 4 Curriculum Online School (T4C)
 
-React 19 + TypeScript + Vite + Firebase. Demo LMS build, statically hosted on
+React 19 + TypeScript + Vite + Firebase. LMS, statically hosted on
 Firebase Hosting (`triple4c.com`), data live in Cloud Firestore.
 
 > **Status: Hardened pilot -- real learner data allowed for the capped pilot
@@ -26,19 +26,18 @@ bun run build    # tsc + vite build -> dist/
 ```
 
 Seed the catalog (departments, courses, lectures, timetable, assignments,
-badges, announcements) plus demo accounts - one click, no local keys needed:
+badges, announcements) — one click, no local keys needed:
 
 - GitHub: Actions tab > "Seed Firestore (manual)" > Run workflow
   (uses the repo's `FIREBASE_SERVICE_ACCOUNT` secret; catalog skips
   collections that already have data).
 
-Demo account addresses and passwords are **delivered privately** (seed
-workflow `demo_password` input / team channel) - never committed here.
-Rotate via that workflow input or delete them in Firebase Console >
-Authentication.
+There are **no demo login accounts**. Access is granted to real people
+only, via Firebase custom claims — see `docs/ADMIN-ACCESS.md` for the
+admin tiers (full vs view-only) and the one-command bootstrap
+(`scripts/bootstrap-admins.mjs`, or Actions > "Bootstrap admins").
 
 Or seed locally: `FIREBASE_SERVICE_ACCOUNT_JSON='{...}' bun run seed`
-(`DEMO_PASSWORD='...' bun scripts/seed-users.mjs` for the accounts).
 
 After seeding, set custom claims once (claims-only rules require them):
 `FIREBASE_SERVICE_ACCOUNT_JSON='{...}' bun run set-claims`

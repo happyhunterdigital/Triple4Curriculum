@@ -5,7 +5,7 @@ import { useAuth } from '../../lib/authContext';
 import { api } from '../../lib/api';
 
 export const AdminAnnouncements: React.FC = () => {
-  const { triggerToast } = useAuth();
+  const { triggerToast, isFullAdmin } = useAuth();
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [category, setCategory] = useState<'announcement' | 'urgent' | 'streak'>('announcement');
@@ -92,7 +92,8 @@ export const AdminAnnouncements: React.FC = () => {
       {/* 2-Column Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
-        {/* Left: Broadcast Form */}
+        {/* Left: Broadcast Form (full admin only — view-only admins can read history) */}
+        {isFullAdmin ? (
         <form onSubmit={handleBroadcast} className="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-xs space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-neutral-100">
             <Megaphone className="w-5 h-5 text-emerald-800" />
@@ -167,6 +168,13 @@ export const AdminAnnouncements: React.FC = () => {
             </button>
           </div>
         </form>
+        ) : (
+          <div className="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-xs">
+            <p className="text-xs font-semibold text-amber-900 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
+              View-only admin access: broadcasts can only be sent by the full admin. Announcement history remains visible.
+            </p>
+          </div>
+        )}
 
         {/* Right: Broadcast Stream Log */}
         <div className="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-xs space-y-4">

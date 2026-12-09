@@ -14,7 +14,7 @@ on:
         description: Account email (must already exist in Firebase Auth)
         required: true
       role:
-        description: learner | teacher | admin
+        description: learner | teacher | admin (full) | admin-viewer (read-only)
         required: true
         default: teacher
       dry_run:

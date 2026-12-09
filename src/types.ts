@@ -31,6 +31,8 @@ export interface User {
   provider?: string;
   /** 'active' | 'provisioned' | 'removed'. Removed staff keep an archived stub. */
   status?: string;
+  /** True only for view-only admins (claim viewOnly:true): /admin is read-only. */
+  adminViewOnly?: boolean;
   /** Reason category recorded when a teacher was removed (detail stays in audit_logs). */
   removalCategory?: string;
 }

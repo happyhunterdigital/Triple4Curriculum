@@ -1,0 +1,147 @@
+/**
+ * Bootstrap the real admin tiers and strip demo accounts.
+ *
+ * Tiers (Firebase custom claims — the only authority firestore.rules,
+ * Storage rules and Cloud Functions trust):
+ *   FULL admin   { role: 'admin', admin: true }                  admins@triple4c.com
+ *   VIEW admin   { role: 'admin', admin: true, viewOnly: true }  the two Gmails
+ *
+ * Running this also:
+ *   - demotes every OTHER account holding an admin claim to view-only, and
+ *   - deletes the legacy *@triple4c.demo Auth accounts (the demo seed
+ *     script that created them has been removed from the repo).
+ *
+ * Accounts must already exist in Firebase Auth. If one is missing the
+ * script reports it and continues — register that email at
+ * https://triple4c.com/onboarding first, then re-run.
+ *
+ * Usage:
+ *   DRY_RUN=1 FIREBASE_SERVICE_ACCOUNT_JSON='{...}' node scripts/bootstrap-admins.mjs
+ *   FIREBASE_SERVICE_ACCOUNT_JSON='{...}' node scripts/bootstrap-admins.mjs
+ * or via Actions: "Bootstrap admins" workflow (dry-run by default).
+ */
+import admin from 'firebase-admin';
+
+const FULL_ADMIN_EMAILS = ['admins@triple4c.com'];
+const VIEW_ONLY_ADMIN_EMAILS = [
+  'circlebackk22@gmail.com',
+  'happyhunterdigital@gmail.com',
+];
+const DEMO_EMAILS = [
+  'student@triple4c.demo',
+  'lecturer@triple4c.demo',
+  'admin@triple4c.demo',
+];
+
+const svcJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+if (svcJson) {
+  admin.initializeApp({ credential: admin.credential.cert(JSON.parse(svcJson)) });
+} else {
+  admin.initializeApp();
+}
+
+const auth = admin.auth();
+const db = admin.firestore();
+const dryRun = process.env.DRY_RUN === '1';
+const ts = admin.firestore.FieldValue.serverTimestamp;
+
+let missing = 0;
+let failed = 0;
+
+function claimsForTier(tier, existing = {}) {
+  const next = { ...(existing || {}) };
+  delete next.role;
+  delete next.admin;
+  delete next.viewOnly;
+  return tier === 'full'
+    ? { ...next, role: 'admin', admin: true }
+    : { ...next, role: 'admin', admin: true, viewOnly: true };
+}
+
+async function grantTier(email, tier) {
+  let user;
+  try {
+    user = await auth.getUserByEmail(email);
+  } catch (e) {
+    if (e.code === 'auth/user-not-found') {
+      console.log(`- ${email}: MISSING in Firebase Auth — register at https://triple4c.com/onboarding first, then re-run.`);
+      missing += 1;
+      return;
+    }
+    throw e;
+  }
+  const claims = claimsForTier(tier, user.customClaims);
+  if (dryRun) {
+    console.log(`- ${email} (${user.uid}): would set ${JSON.stringify(claims)}`);
+    return;
+  }
+  await auth.setCustomUserClaims(user.uid, claims);
+  await db.collection('users').doc(user.uid).set(
+    { role: 'admin', adminTier: tier, updatedAt: ts() },
+    { merge: true },
+  );
+  console.log(`- ${email} (${user.uid}): set ${JSON.stringify(claims)}`);
+}
+
+async function demoteOtherAdmins() {
+  const keep = new Set([...FULL_ADMIN_EMAILS, ...VIEW_ONLY_ADMIN_EMAILS, ...DEMO_EMAILS]);
+  let pageToken;
+  do {
+    const page = await auth.listUsers(1000, pageToken);
+    pageToken = page.pageToken;
+    for (const user of page.users) {
+      const claims = user.customClaims || {};
+      const isAdmin = claims.role === 'admin' || claims.admin === true;
+      if (!isAdmin) continue;
+      const email = (user.email || '').toLowerCase();
+      if (keep.has(email)) continue;
+      if (dryRun) {
+        console.log(`- ${email || user.uid}: would demote admin -> view-only`);
+        continue;
+      }
+      await auth.setCustomUserClaims(user.uid, { ...claims, role: 'admin', admin: true, viewOnly: true });
+      await db.collection('users').doc(user.uid).set(
+        { role: 'admin', adminTier: 'view', updatedAt: ts() },
+        { merge: true },
+      );
+      console.log(`- ${email || user.uid}: demoted admin -> view-only`);
+    }
+  } while (pageToken);
+}
+
+async function stripDemoAccounts() {
+  for (const email of DEMO_EMAILS) {
+    let user;
+    try {
+      user = await auth.getUserByEmail(email);
+    } catch (e) {
+      if (e.code === 'auth/user-not-found') continue;
+      throw e;
+    }
+    if (dryRun) {
+      console.log(`- ${email} (${user.uid}): would DELETE demo Auth account + users doc`);
+      continue;
+    }
+    await auth.deleteUser(user.uid);
+    await db.collection('users').doc(user.uid).delete();
+    console.log(`- ${email} (${user.uid}): demo account deleted`);
+  }
+}
+
+try {
+  console.log(`Bootstrap admins (${dryRun ? 'DRY RUN' : 'APPLY'})`);
+  for (const email of FULL_ADMIN_EMAILS) await grantTier(email, 'full');
+  for (const email of VIEW_ONLY_ADMIN_EMAILS) await grantTier(email, 'view');
+  await demoteOtherAdmins();
+  await stripDemoAccounts();
+} catch (e) {
+  console.error(`FAILED — ${e.message}`);
+  failed += 1;
+}
+
+console.log(`\nDone. missing=${missing} failed=${failed}${dryRun ? ' (dry run)' : ''}`);
+if (missing > 0) {
+  console.log('Register the missing account(s) at https://triple4c.com/onboarding, then re-run this bootstrap.');
+}
+console.log('Admins must sign out/in (or wait for token refresh) to pick up new claims.');
+process.exit(failed > 0 || missing > 0 ? 1 : 0);

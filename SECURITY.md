@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Demo project - `main` only. Security fixes land on `main` and deploy via
+Production project - `main` only. Security fixes land on `main` and deploy via
 Firebase Hosting (`triple4c.com`).
 
 ## Reporting a vulnerability

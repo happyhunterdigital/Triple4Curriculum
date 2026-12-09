@@ -6,7 +6,7 @@ import { api } from '../../lib/api';
 import { TimetableSlot, Course } from '../../types';
 
 export const AdminTimetable: React.FC = () => {
-  const { triggerToast } = useAuth();
+  const { triggerToast, isFullAdmin } = useAuth();
   const [slots, setSlots] = useState<TimetableSlot[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -65,7 +65,7 @@ export const AdminTimetable: React.FC = () => {
 
       triggerToast({
         id: `toast_${Date.now()}`,
-        title: '�-�️ Class Scheduled',
+        title: 'ðŸ-“ï¸ Class Scheduled',
         message: `${newSlot.courseCode} booked in ${newSlot.room} on ${newSlot.dayOfWeek}. Zero clashes detected.`,
         category: 'academic',
         timestamp: 'Just now',
@@ -101,17 +101,19 @@ export const AdminTimetable: React.FC = () => {
           </p>
         </div>
 
-        <button
-          id="btn-schedule-class"
-          onClick={() => {
-            setClashError(null);
-            setModalOpen(true);
-          }}
-          className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-yellow-300 text-xs font-black shadow-sm flex items-center gap-2 transition"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Schedule Class Slot</span>
-        </button>
+        {isFullAdmin && (
+          <button
+            id="btn-schedule-class"
+            onClick={() => {
+              setClashError(null);
+              setModalOpen(true);
+            }}
+            className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-yellow-300 text-xs font-black shadow-sm flex items-center gap-2 transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Schedule Class Slot</span>
+          </button>
+        )}
       </div>
 
       {/* Timetable Table */}
@@ -154,7 +156,7 @@ export const AdminTimetable: React.FC = () => {
       </div>
 
       {/* Modal with Clash Detection */}
-      {modalOpen && (
+      {isFullAdmin && modalOpen && (
         <div className="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-emerald-700 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
@@ -165,7 +167,7 @@ export const AdminTimetable: React.FC = () => {
                 onClick={() => setModalOpen(false)}
                 className="text-neutral-400 hover:text-neutral-700 font-bold"
               >
-                ✕
+                âœ•
               </button>
             </div>
 

@@ -41,12 +41,41 @@ function requireAdmin(request: {
   return uid;
 }
 
+/**
+ * Admin tiers (claims): full admin {role:'admin'} may mutate; view-only
+ * admin {role:'admin', viewOnly:true} may read /admin surfaces but never
+ * write. Every mutating admin callable must use requireFullAdmin.
+ */
+function isViewOnlyAdminToken(t: Record<string, unknown> | undefined): boolean {
+  return !!t && (t.role === "admin" || t.admin === true) && t.viewOnly === true;
+}
+
+function requireFullAdmin(request: {
+  auth?: { uid: string; token?: Record<string, unknown> } | null;
+}): string {
+  const uid = requireAuthUid(request);
+  const t = request.auth?.token as Record<string, unknown> | undefined;
+  const isAdmin = t?.role === "admin" || t?.admin === true;
+  if (!isAdmin) throw new HttpsError("permission-denied", "Admin only.");
+  if (isViewOnlyAdminToken(t)) {
+    throw new HttpsError(
+      "permission-denied",
+      "View-only admin access cannot make changes. Only the full admin can do this.",
+    );
+  }
+  return uid;
+}
+
 function requireStaff(request: {
   auth?: { uid: string; token?: Record<string, unknown> } | null;
 }): string {
   const uid = requireAuthUid(request);
-  const role = tokenRole(request);
   const t = request.auth?.token as Record<string, unknown> | undefined;
+  // View-only admins are read-only everywhere: never "staff" for writes.
+  if (isViewOnlyAdminToken(t)) {
+    throw new HttpsError("permission-denied", "View-only admin access is read-only.");
+  }
+  const role = tokenRole(request);
   const ok = t?.role === "admin" || t?.admin === true || role === "teacher" || role === "lecturer";
   if (!ok) throw new HttpsError("permission-denied", "Staff only.");
   return uid;
@@ -76,7 +105,7 @@ const SetRoleSchema = z.object({
 });
 
 export const setCustomRole = onCall(async (request) => {
-  requireAdmin(request);
+  requireFullAdmin(request);
   const parsed = SetRoleSchema.safeParse(request.data);
   if (!parsed.success) throw new HttpsError("invalid-argument", "uid and role required.");
   const { uid, role } = parsed.data;
@@ -89,7 +118,7 @@ export const setCustomRole = onCall(async (request) => {
   return { success: true, uid, role: claimsRole };
 });
 
-// ── removeTeacher (admin-only, mandatory reason, audited) ───────────────────
+// ── removeTeacher (full-admin-only, mandatory reason, audited) ─────────────
 //
 // Removing a teacher is destructive, so it is never a bare delete:
 //   1. the caller must be an admin and must not be the target;
@@ -131,7 +160,7 @@ const TEACHER_REMOVAL_LABELS: Record<z.infer<typeof TeacherRemovalCategorySchema
 };
 
 export const removeTeacher = onCall(async (request) => {
-  const actorUid = requireAdmin(request);
+  const actorUid = requireFullAdmin(request);
   const parsed = RemoveTeacherSchema.safeParse(request.data);
   if (!parsed.success) {
     throw new HttpsError(
@@ -234,6 +263,173 @@ export const removeTeacher = onCall(async (request) => {
     resource: `/teachers/${targetUid}`,
     details: `Removed teacher ${targetName}${targetEmail ? ` (${targetEmail})` : ""}. Category: ${
       TEACHER_REMOVAL_LABELS[category]
+    }. Reason: ${reason}`,
+    ipAddress: "not-collected (callable)",
+    status: "SUCCESS",
+    popiaCompliant: true,
+    timestamp: stamp(),
+    createdAt: now,
+    targetUid,
+    targetEmail,
+    reasonCategory: category,
+    reasonDetail: reason,
+  });
+  await batch.commit();
+
+  return {
+    success: true,
+    uid: targetUid,
+    auditId: auditRef.id,
+    signInDisabled: Boolean(authUser),
+    detailLength: reason.length,
+  };
+});
+
+// ── removeStudent (full-admin-only, mandatory reason, audited) ─────────────
+//
+// Student/learner cleanup is for test, demo, duplicate or erroneous accounts:
+//   1. the caller must be a FULL admin (view-only admins are read-only) and
+//      must not be the target;
+//   2. a reason category plus >=20 characters of detail are required, and the
+//      caller must echo the word REMOVE (enforced again here, not just in UI);
+//   3. sign-in is disabled and refresh tokens are revoked;
+//   4. the `students/{uid}` registration record is deleted;
+//   5. `users/{uid}` is retained as an archived stub (status 'removed') so
+//      submissions/attendance references stay resolvable;
+//   6. the reason is written to the admin-only `audit_logs` collection.
+// The Auth account itself is disabled, not deleted, so the audit trail stays
+// resolvable and an admin can restore it in the console.
+
+const StudentRemovalCategorySchema = z.enum([
+  "test-account",
+  "demo-account",
+  "duplicate",
+  "erroneous-registration",
+  "withdrawn",
+  "safeguarding",
+  "other",
+]);
+
+const RemoveStudentSchema = z.object({
+  uid: z.string().min(1).max(128),
+  category: StudentRemovalCategorySchema,
+  detail: z.string().trim().min(20).max(1000),
+  confirmation: z.literal("REMOVE"),
+});
+
+const STUDENT_REMOVAL_LABELS: Record<z.infer<typeof StudentRemovalCategorySchema>, string> = {
+  "test-account": "Test account",
+  "demo-account": "Demo account",
+  duplicate: "Duplicate or erroneous account",
+  "erroneous-registration": "Registration submitted in error",
+  withdrawn: "Withdrawn by learner or guardian",
+  safeguarding: "Safeguarding concern",
+  other: "Other",
+};
+
+export const removeStudent = onCall(async (request) => {
+  const actorUid = requireFullAdmin(request);
+  const parsed = RemoveStudentSchema.safeParse(request.data);
+  if (!parsed.success) {
+    throw new HttpsError(
+      "invalid-argument",
+      "A reason category, at least 20 characters of detail and the REMOVE confirmation are required.",
+    );
+  }
+  const { uid: targetUid, category, detail } = parsed.data;
+  const reason = detail.replace(/\s+/g, " ").trim();
+  if (reason.length < 20) {
+    throw new HttpsError("invalid-argument", "The removal reason must be at least 20 characters.");
+  }
+  if (targetUid === actorUid) {
+    throw new HttpsError("failed-precondition", "You cannot remove your own account.");
+  }
+
+  const userRef = db.doc(`users/${targetUid}`);
+  const studentRef = db.doc(`students/${targetUid}`);
+  const teacherAppRef = db.doc(`teacher_applications/${targetUid}`);
+  const [userSnap, studentSnap, teacherAppSnap] = await Promise.all([
+    userRef.get(),
+    studentRef.get(),
+    teacherAppRef.get(),
+  ]);
+
+  let authUser: admin.auth.UserRecord | null = null;
+  try {
+    authUser = await auth.getUser(targetUid);
+  } catch (err) {
+    if ((err as { code?: string }).code !== "auth/user-not-found") throw err;
+  }
+
+  const claimRole = typeof authUser?.customClaims?.role === "string" ? authUser.customClaims.role : undefined;
+  const profileRole = String(userSnap.data()?.role ?? "");
+  const profileStatus = String(userSnap.data()?.status ?? "");
+
+  const wasStudent =
+    claimRole === "learner" ||
+    claimRole === "student" ||
+    profileRole === "learner" ||
+    profileRole === "student" ||
+    studentSnap.exists;
+
+  if (!wasStudent) {
+    throw new HttpsError("failed-precondition", "This account is not a student/learner.");
+  }
+  if (claimRole === "admin" || profileRole === "admin" || claimRole === "teacher" || claimRole === "lecturer" || teacherAppSnap.exists) {
+    throw new HttpsError(
+      "failed-precondition",
+      "This account is staff or an admin. Use the teacher removal flow instead.",
+    );
+  }
+  if (profileStatus === "removed" && !studentSnap.exists && !authUser) {
+    throw new HttpsError("failed-precondition", "This student has already been removed.");
+  }
+
+  const targetName =
+    authUser?.displayName ||
+    (userSnap.data()?.name as string | undefined) ||
+    (studentSnap.data()?.name as string | undefined) ||
+    authUser?.email ||
+    targetUid;
+  const targetEmail = authUser?.email || (userSnap.data()?.email as string | undefined) || "";
+
+  if (authUser) {
+    await auth.updateUser(targetUid, { disabled: true });
+    await auth.revokeRefreshTokens(targetUid);
+  }
+
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  const actorToken = request.auth?.token as Record<string, unknown> | undefined;
+  const actorDoc = await db.doc(`users/${actorUid}`).get().catch(() => null);
+  const actorName = String(
+    (actorDoc?.exists && actorDoc.data()?.name) ||
+      actorToken?.name ||
+      actorToken?.email ||
+      actorUid,
+  );
+
+  const auditRef = db.collection("audit_logs").doc();
+  const batch = db.batch();
+  if (studentSnap.exists) batch.delete(studentRef);
+  batch.set(
+    userRef,
+    {
+      status: "removed",
+      removedAt: now,
+      removedBy: actorUid,
+      removalCategory: category,
+      updatedAt: now,
+    },
+    { merge: true },
+  );
+  batch.set(auditRef, {
+    userId: actorUid,
+    userName: actorName,
+    userRole: "admin",
+    action: "REMOVE_STUDENT",
+    resource: `/students/${targetUid}`,
+    details: `Removed student ${targetName}${targetEmail ? ` (${targetEmail})` : ""}. Category: ${
+      STUDENT_REMOVAL_LABELS[category]
     }. Reason: ${reason}`,
     ipAddress: "not-collected (callable)",
     status: "SUCCESS",
@@ -387,11 +583,13 @@ export const completeLectureAndAwardXP = onCall(async (request) => {
   // Learners may only award XP to themselves; staff may pass studentId.
   let target = caller;
   const role = tokenRole(request);
+  const callerToken = request.auth?.token as Record<string, unknown> | undefined;
   const isStaffCaller =
-    (request.auth?.token as Record<string, unknown> | undefined)?.admin === true ||
-    role === "admin" ||
-    role === "teacher" ||
-    role === "lecturer";
+    !isViewOnlyAdminToken(callerToken) &&
+    (callerToken?.admin === true ||
+      role === "admin" ||
+      role === "teacher" ||
+      role === "lecturer");
   if (parsed.data.studentId && parsed.data.studentId !== caller) {
     if (!isStaffCaller) throw new HttpsError("permission-denied", "Cannot award XP to others.");
     target = parsed.data.studentId;
@@ -592,11 +790,13 @@ export const createCertificate = onCall(async (request) => {
   if (!parsed.success) throw new HttpsError("invalid-argument", "courseId required.");
 
   const role = tokenRole(request);
+  const callerToken = request.auth?.token as Record<string, unknown> | undefined;
   const isStaffCaller =
-    (request.auth?.token as Record<string, unknown> | undefined)?.admin === true ||
-    role === "admin" ||
-    role === "teacher" ||
-    role === "lecturer";
+    !isViewOnlyAdminToken(callerToken) &&
+    (callerToken?.admin === true ||
+      role === "admin" ||
+      role === "teacher" ||
+      role === "lecturer");
   const studentId = parsed.data.studentId ?? caller;
   if (studentId !== caller && !isStaffCaller) {
     throw new HttpsError("permission-denied", "Cannot issue certificates to others.");

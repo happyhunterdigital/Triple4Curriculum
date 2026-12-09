@@ -7,8 +7,10 @@
  *
  * Usage:
  *   ROLE=teacher EMAIL=teacher@example.com node scripts/grant-role.mjs
+ *   ROLE=admin EMAIL=admins@triple4c.com node scripts/grant-role.mjs        # full admin
+ *   ROLE=admin-viewer EMAIL=person@example.com node scripts/grant-role.mjs # view-only admin
  *   ROLE=learner EMAIL=someone@example.com node scripts/grant-role.mjs   # revoke staff
- *   DRY_RUN=1 ROLE=teacher EMAIL=... node scripts/grant-role.mjs
+ *   DRY_RUN=1 ROLE=admin EMAIL=... node scripts/grant-role.mjs
  *
  * Auth: GOOGLE_APPLICATION_CREDENTIALS (CI service account) or ADC.
  */
@@ -29,28 +31,41 @@ const role = (process.env.ROLE || '').trim();
 const dryRun = process.env.DRY_RUN === '1';
 
 if (!email) throw new Error('Set EMAIL=<address>');
-if (!['learner', 'teacher', 'admin'].includes(role)) {
-  throw new Error(`ROLE must be learner|teacher|admin (got "${role}")`);
+if (!['learner', 'teacher', 'admin', 'admin-viewer'].includes(role)) {
+  throw new Error(`ROLE must be learner|teacher|admin|admin-viewer (got "${role}")`);
 }
 
 const user = await auth.getUserByEmail(email);
 console.log(`${email} → ${user.uid}`);
 console.log(`before: claims=${JSON.stringify(user.customClaims || {})}`);
 
+// Claim shapes: full admin {role:'admin',admin:true}; view-only admin adds
+// viewOnly:true. Other existing claims are preserved; role/admin/viewOnly
+// are fully replaced so a demotion/promotion can never leave stale flags.
+function claimsForRole(wanted, existing = {}) {
+  const next = { ...(existing || {}) };
+  delete next.role;
+  delete next.admin;
+  delete next.viewOnly;
+  if (wanted === 'admin') return { ...next, role: 'admin', admin: true };
+  if (wanted === 'admin-viewer') return { ...next, role: 'admin', admin: true, viewOnly: true };
+  return { ...next, role: wanted };
+}
+const claims = claimsForRole(role, user.customClaims || {});
+const storedRole = role === 'admin-viewer' ? 'admin' : role;
+const adminTier = role === 'admin' ? 'full' : role === 'admin-viewer' ? 'view' : null;
+
 if (dryRun) {
-  console.log(`[dry] would set role=${role}`);
+  console.log(`[dry] would set claims=${JSON.stringify(claims)}`);
   process.exit(0);
 }
 
-// Claim shape matches what firestore.rules checks: role == 'teacher' | 'admin'.
-// Learners keep an explicit 'learner' claim so rules can tell provisioned
-// learners from unprovisioned accounts.
-await auth.setCustomUserClaims(user.uid, { role });
+await auth.setCustomUserClaims(user.uid, claims);
 await db.collection('users').doc(user.uid).set(
-  { role, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
+  { role: storedRole, adminTier, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
   { merge: true },
 );
 
-console.log(`after: role=${role} (users/${user.uid} updated)`);
+console.log(`after: claims=${JSON.stringify(claims)} (users/${user.uid} updated)`);
 console.log('The user must sign out and back in (or wait for the token refresh) for the claim to apply.');
 process.exit(0);
