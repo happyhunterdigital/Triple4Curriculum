@@ -2,7 +2,7 @@
 import { User, UserRole, PushNotification } from '../types';
 import { auth as fbAuth, getDb } from './firebase';
 import {
-  onAuthStateChanged,
+  onIdTokenChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -102,9 +102,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [latestToast, setLatestToast] = useState<PushNotification | null>(null);
 
   // Firebase-native session: persists across refresh via the Auth SDK.
+  // onIdTokenChanged (not onAuthStateChanged) so role/tier changes granted
+  // server-side — e.g. reinstate to full admin — apply on the next token
+  // refresh instead of leaving a stale view-only UI until sign-out.
   useEffect(() => {
     let cancelled = false;
-    const unsub = onAuthStateChanged(fbAuth, async (fbUser) => {
+    const unsub = onIdTokenChanged(fbAuth, async (fbUser) => {
       try {
         if (!fbUser) {
           if (!cancelled) {
