@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Phone, MessageCircle, Mail, Share2 } from 'lucide-react';
 import { PageShell, SectionEyebrow, SectionHeading, Body, RevealStagger } from '../components/site/Section';
+import { getDb } from '../lib/firebase';
 
 export function ContactPage() {
   useEffect(() => { document.title = 'Contact: Triple 4 Curriculum Online School'; }, []);
   const [sent, setSent] = useState(false);
   const [spamBlocked, setSpamBlocked] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   return (
     <div className="w-full bg-[var(--color-canvas-soft)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -64,11 +67,14 @@ export function ContactPage() {
               {spamBlocked && (
                 <div role="alert" className="mt-4 rounded-[12px] bg-rose-50 border border-rose-200 p-4 text-sm text-rose-900">Submission flagged as spam. Please email us directly instead.</div>
               )}
+              {submitError && (
+                <div role="alert" className="mt-4 rounded-[12px] bg-rose-50 border border-rose-200 p-4 text-sm text-rose-900">We couldn't send your message just now. Please email admissions@triple4c.com and we'll reply within one school day.</div>
+              )}
               {sent ? (
                 <div className="mt-6 rounded-[12px] bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900">Thanks, your message is queued. We'll reply within one school day.</div>
               ) : (
                 <form
-                  onSubmit={e => {
+                  onSubmit={async e => {
                     e.preventDefault();
                     const fd = new FormData(e.currentTarget);
                     // Honeypot anti-spam: hidden field must stay empty.
@@ -76,8 +82,31 @@ export function ContactPage() {
                     const last = Number(sessionStorage.getItem('t4c-contact-at') || 0);
                     // Lightweight client rate-limit: one message per 60s per browser.
                     if (Date.now() - last < 60_000) { setSpamBlocked(true); return; }
-                    sessionStorage.setItem('t4c-contact-at', String(Date.now()));
-                    setSent(true);
+                    setSending(true);
+                    setSubmitError(false);
+                    try {
+                      // Save as a CRM lead (enquiries) — rules validate the shape.
+                      const [{ addDoc, collection, serverTimestamp }, db] = await Promise.all([
+                        import('firebase/firestore'),
+                        getDb(),
+                      ]);
+                      await addDoc(collection(db, 'enquiries'), {
+                        name: String(fd.get('name') || '').trim(),
+                        email: String(fd.get('email') || '').trim(),
+                        phone: String(fd.get('phone') || '').trim(),
+                        message: String(fd.get('message') || '').trim(),
+                        source: 'website-contact',
+                        status: 'new',
+                        companyWebsite: '',
+                        createdAt: serverTimestamp(),
+                      });
+                      sessionStorage.setItem('t4c-contact-at', String(Date.now()));
+                      setSent(true);
+                    } catch {
+                      setSubmitError(true);
+                    } finally {
+                      setSending(false);
+                    }
                   }}
                   className="mt-5 grid gap-4"
                 >
@@ -91,7 +120,7 @@ export function ContactPage() {
                   <div aria-hidden="true" className="sr-only">
                     <label>Website (leave blank)<input type="text" tabIndex={-1} autoComplete="off" name="companyWebsite" /></label>
                   </div>
-                  <button type="submit" className="justify-self-start bg-[var(--color-t4c-black)] text-white px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[var(--color-t4c-green)] transition-colors">Send Message</button>
+                  <button type="submit" disabled={sending} className="justify-self-start bg-[var(--color-t4c-black)] text-white px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[var(--color-t4c-green)] transition-colors disabled:opacity-60">{sending ? 'Sending…' : 'Send Message'}</button>
                 </form>
               )}
             </div>

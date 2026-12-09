@@ -55,6 +55,7 @@ const AdminApplications = lazy(() => import('./components/admin/AdminApplication
 const AdminLearners = lazy(() => import('./components/admin/AdminLearners').then(m => ({ default: m.AdminLearners })));
 const AdminRegistrations = lazy(() => import('./components/admin/AdminRegistrations').then(m => ({ default: m.AdminRegistrations })));
 const AdminApprovals = lazy(() => import('./components/admin/AdminApprovals').then(m => ({ default: m.AdminApprovals })));
+const AdminCrm = lazy(() => import('./components/admin/AdminCrm').then(m => ({ default: m.AdminCrm })));
 const CertificatesRoute = lazy(() => import('./components/student/CertificatesView').then(m => ({ default: m.CertificatesView })));
 const ClassroomRoute = lazy(() => import('./components/learning/ClassroomWorkspace').then(m => ({ default: m.ClassroomWorkspace })));
 const LiveRoute = lazy(() => import('./components/learning/LiveClassroom').then(m => ({ default: m.LiveClassroom })));
@@ -144,6 +145,7 @@ function Shell() {
             <Route path="/admin/learners" element={<RequireAuth roles={['admin']}><AdminLearners /></RequireAuth>} />
             <Route path="/admin/registrations" element={<RequireAuth roles={['admin']}><AdminRegistrations /></RequireAuth>} />
             <Route path="/admin/approvals" element={<RequireAuth roles={['admin']}><AdminApprovals /></RequireAuth>} />
+            <Route path="/admin/crm" element={<RequireAuth roles={['admin']}><AdminCrm /></RequireAuth>} />
             <Route path="/teach" element={<RequireAuth roles={['lecturer', 'admin']}><TeachDashboardRoute /></RequireAuth>} />
             <Route path="/teach/grading" element={<RequireAuth roles={['lecturer', 'admin']}><TeachGrading /></RequireAuth>} />
             <Route path="/teach/classes" element={<RequireAuth roles={['lecturer', 'admin']}><TeachClasses /></RequireAuth>} />

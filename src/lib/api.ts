@@ -3,7 +3,7 @@ import {
   Assignment, AssignmentSubmission, AttendanceRecord,
   Badge, AuditLog, PushNotification, ChatMessage, SystemAnnouncement,
   LearnerCourseProgress, TeacherSummary, GeneratedQuiz, Enrollment,
-  LearnerRegistration, RegistrationDocument, TeacherApplication
+  LearnerRegistration, RegistrationDocument, TeacherApplication, EnquiryRecord
 } from '../types';
 import { auth as fbAuth } from './firebase';
 import { firestore } from './firestore';
@@ -60,6 +60,7 @@ const C = {
   badges: 'badges',
   enrollments: 'enrollments',
   students: 'students',
+  enquiries: 'enquiries',
 } as const;
 
 type StoredRole = 'learner' | 'teacher' | 'admin' | 'student' | 'lecturer';
@@ -350,6 +351,53 @@ export async function setTeacherApplicationStatus(
       action: status === 'approved' ? 'TEACHER_APPLICATION_APPROVED' : 'TEACHER_APPLICATION_REJECTED',
       resource: `/teacher_applications/${applicantId}`,
       details: `Educator application ${status} by admin.`,
+    });
+  } catch (e) {
+    friendly(e);
+  }
+}
+
+/**
+ * Website contact-form enquiries (CRM leads). Admin-only per rules for
+ * reads; the public create path is the contact form with a honeypot.
+ */
+export async function getEnquiries(limitN = 500): Promise<EnquiryRecord[]> {
+  try {
+    const snap = await getDocs(query(collection(db, C.enquiries), limit(limitN)));
+    const items = snap.docs.map((d) => {
+      const data = d.data() as Record<string, unknown>;
+      const created = data.createdAt as { toDate?: () => Date } | undefined;
+      const createdAt = typeof created?.toDate === 'function' ? created.toDate().toISOString() : '';
+      return withId<EnquiryRecord>(d.id, {
+        name: String(data.name ?? ''),
+        email: String(data.email ?? ''),
+        phone: String(data.phone ?? ''),
+        message: String(data.message ?? ''),
+        status: String(data.status ?? 'new'),
+        source: String(data.source ?? 'website-contact'),
+        createdAt,
+      });
+    });
+    return items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  } catch (e) {
+    return friendly(e);
+  }
+}
+
+/** Full-admin only (enforced by rules + UI gating): move a lead through the pipeline. */
+export async function updateEnquiryStatus(enquiryId: string, status: string): Promise<void> {
+  const me = await myProfile();
+  if (me.role !== 'admin') throw new Error('You do not have permission to perform this action.');
+  if (me.adminViewOnly) throw new Error('View-only admins cannot change lead status. Only the full admin can do this.');
+  try {
+    await updateDoc(doc(db, C.enquiries, enquiryId), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+    await logAudit({
+      action: 'CRM_ENQUIRY_STATUS',
+      resource: `/enquiries/${enquiryId}`,
+      details: `Enquiry marked ${status}.`,
     });
   } catch (e) {
     friendly(e);
@@ -1044,6 +1092,9 @@ export const api = {
   /** Combined learner + teacher website registrations, joined on email. */
   getWebsiteRegistrations: () => getWebsiteRegistrations(),
   getTeacherApplications: () => getTeacherApplications(),
+  getEnquiries: () => getEnquiries(),
+  updateEnquiryStatus: (enquiryId: string, status: string) =>
+    updateEnquiryStatus(enquiryId, status),
   setTeacherApplicationStatus: (applicantId: string, status: 'approved' | 'rejected') =>
     setTeacherApplicationStatus(applicantId, status),
   /** Provision a directory profile; activates when the person registers with the same email. */

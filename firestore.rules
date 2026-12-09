@@ -226,6 +226,29 @@ service cloud.firestore {
       allow delete: if isFullAdmin();
     }
 
+    // CRM leads from the public contact form: anyone may CREATE a validated
+    // enquiry (honeypot must be present and empty, status forced to 'new');
+    // admins read, full admins move leads through the pipeline.
+    match /enquiries/{id} {
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1
+                    && request.resource.data.name.size() <= 120
+                    && request.resource.data.email is string
+                    && request.resource.data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+$')
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() >= 10
+                    && request.resource.data.message.size() <= 2000
+                    && (!('phone' in request.resource.data)
+                        || (request.resource.data.phone is string
+                            && request.resource.data.phone.size() <= 40))
+                    && 'companyWebsite' in request.resource.data
+                    && request.resource.data.companyWebsite == ''
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.source == 'website-contact';
+      allow read: if isAdmin();
+      allow update, delete: if isFullAdmin();
+    }
+
     // Audit trail: admins read; signed-in clients may append small entries.
     // NOTE (Phase 1): move audit writes to Cloud Functions (server timestamps,
     // IP hashing, per-IP quotas) and tighten this to functions-only.

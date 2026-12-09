@@ -417,3 +417,16 @@ export interface TeacherApplication {
   provider?: string;
 }
 
+/** A website contact-form enquiry (CRM lead), stored in enquiries/{id}. */
+export interface EnquiryRecord {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  /** 'new' | 'contacted' | 'converted' | 'archived' */
+  status: string;
+  source: string;
+  createdAt: string;
+}
+
