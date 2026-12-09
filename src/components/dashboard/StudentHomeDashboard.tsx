@@ -14,6 +14,7 @@ import { AccountSettingsModal } from '../modals/AccountSettingsModal';
 import { TuitionPaymentCard } from './TuitionPaymentCard';
 import { CompleteProfileCard } from './CompleteProfileCard';
 import { ChildrenManagerCard } from './ChildrenManagerCard';
+import { RegistrationStatusCard } from './RegistrationStatusCard';
 import { daysUntilTerm, hasTermStarted, TERM_LABEL, termStartLabel } from '../../lib/term';
 
 interface DashboardData {
@@ -238,6 +239,8 @@ export const StudentHomeDashboard: React.FC<{ onNavigate: (r: string) => void }>
         <BentoGrid>
 
           <TuitionPaymentCard />
+
+          <RegistrationStatusCard />
 
           <CompleteProfileCard />
 

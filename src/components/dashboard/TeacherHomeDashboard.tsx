@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BentoCard, BentoGrid, BentoPill } from '../ui/Bento';
 import { ChildrenManagerCard } from './ChildrenManagerCard';
+import { RegistrationStatusCard } from './RegistrationStatusCard';
 
 interface QueuedTask {
   id: string;
@@ -73,6 +74,8 @@ export const TeacherHomeDashboard: React.FC<{ onNavigate: (r: string) => void }>
 
       <div className="px-5 xs:px-7 sm:px-9 lg:px-10 py-4 sm:py-6">
         <BentoGrid>
+          <RegistrationStatusCard />
+
           <ChildrenManagerCard />
 
           {/* Hero: today's teaching day */}
