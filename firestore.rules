@@ -38,9 +38,13 @@ service cloud.firestore {
     // Role is NEVER client-writable. Clients create their own user doc with
     // role fixed to 'learner'; upgrades happen via custom claims / console.
     match /users/{userId} {
+      // Self sign-up fixes role='learner'; a guardian creating a child's own
+      // login may also create that child's users doc, stamped with parentUid.
       allow create: if signedIn()
-                    && request.auth.uid == userId
-                    && request.resource.data.role == 'learner';
+                    && request.resource.data.role == 'learner'
+                    && (request.auth.uid == userId
+                        || ('parentUid' in request.resource.data
+                            && request.resource.data.parentUid == request.auth.uid));
       allow read: if signedIn()
                     && (request.auth.uid == userId || isStaff());
       allow update: if signedIn()
@@ -62,14 +66,25 @@ service cloud.firestore {
       allow delete: if isFullAdmin();
     }
 
-    // Registration profiles written by onboarding flows.
+    // Registration profiles written by onboarding flows. A signed-in
+    // parent/teacher (guardian) may also create a child's profile under the
+    // child's own login uid, stamped with parentUid == their own uid; the
+    // guardian can then read/update (complete) that child's record.
     match /students/{studentId} {
       allow create: if signedIn()
-                    && request.auth.uid == studentId
-                    && request.resource.data.role == 'learner';
-      allow read: if signedIn() && (request.auth.uid == studentId || isStaff());
+                    && request.resource.data.role == 'learner'
+                    && (request.auth.uid == studentId
+                        || ('parentUid' in request.resource.data
+                            && request.resource.data.parentUid == request.auth.uid));
+      allow read: if signedIn() && (request.auth.uid == studentId
+                    || ('parentUid' in resource.data
+                        && request.auth.uid == resource.data.parentUid)
+                    || isStaff());
       allow update: if signedIn()
-                    && (request.auth.uid == studentId || isWriteStaff())
+                    && (request.auth.uid == studentId
+                        || ('parentUid' in resource.data
+                            && request.auth.uid == resource.data.parentUid)
+                        || isWriteStaff())
                     && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
                     // Payment status is a server-side decision: the PayFast webhook
                     // and the verifyEftPayment callable both write with Admin SDK

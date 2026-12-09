@@ -248,6 +248,7 @@ export async function getLearnerRegistrations(limitN = 500): Promise<LearnerRegi
       const paymentDocuments = mapDocs(payment.documents);
       const eftProofDocuments = mapDocs(eft.documents);
       return withId<LearnerRegistration>(d.id, {
+        parentUid: typeof data.parentUid === 'string' && data.parentUid ? data.parentUid : undefined,
         name: String(data.name ?? ''),
         email: String(data.email ?? ''),
         department: String(data.department ?? ''),

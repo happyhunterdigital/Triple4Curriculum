@@ -3,7 +3,7 @@ import { getDb } from '../lib/firebase';
 import {
   LayoutDashboard, BookOpen, Calendar, FileText,
   CheckSquare, MessageSquare, Bell, Settings,
-  LogOut, ChevronLeft, ChevronRight, Plus, FolderPlus, FilePlus, X, Video
+  LogOut, ChevronLeft, ChevronRight, Plus, FolderPlus, FilePlus, X, Video, Users
 } from 'lucide-react';
 import { useAuth } from '../lib/authContext';
 
@@ -99,6 +99,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ onNavigate, currentRoute
       ]
     },
     { id: 'timetable', label: "Class Timetable", icon: <Calendar size={20} strokeWidth={2.4} /> },
+    { id: 'register-child', label: "Register a Child", icon: <Users size={20} strokeWidth={2.4} /> },
     ...(isStaff ? [{ id: 'teach/schedule', label: 'Classes & Meet', icon: <Video size={20} strokeWidth={2.4} /> }] : []),
   ];
 

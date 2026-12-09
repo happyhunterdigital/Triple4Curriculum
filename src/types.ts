@@ -353,6 +353,8 @@ export interface UserProfileSettings {
 /** Flattened view of a students/{uid} registration profile for staff list views. */
 export interface LearnerRegistration {
   id: string;
+  /** Guardian (parent/teacher) account uid when registered by a signed-in adult. */
+  parentUid?: string;
   name: string;
   email: string;
   department: string;

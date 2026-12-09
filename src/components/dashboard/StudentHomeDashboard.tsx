@@ -13,6 +13,7 @@ import type {
 import { AccountSettingsModal } from '../modals/AccountSettingsModal';
 import { TuitionPaymentCard } from './TuitionPaymentCard';
 import { CompleteProfileCard } from './CompleteProfileCard';
+import { ChildrenManagerCard } from './ChildrenManagerCard';
 import { daysUntilTerm, hasTermStarted, TERM_LABEL, termStartLabel } from '../../lib/term';
 
 interface DashboardData {
@@ -239,6 +240,8 @@ export const StudentHomeDashboard: React.FC<{ onNavigate: (r: string) => void }>
           <TuitionPaymentCard />
 
           <CompleteProfileCard />
+
+          <ChildrenManagerCard />
 
           {/* ── Profile ── */}
           <BentoCard accent="dark" eyebrow="Profile" title="Your record" className="lg:col-span-2 lg:row-span-2">

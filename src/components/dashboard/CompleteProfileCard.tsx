@@ -26,8 +26,9 @@ const label = 'text-xs font-medium';
  * non-critical data, so anything deferred is collected here, in context,
  * with a prompt that disappears once the record is complete.
  * Renders nothing for complete records (or while loading).
+ * Pass `studentId` to complete a linked child's record as their guardian.
  */
-export const CompleteProfileCard: React.FC = () => {
+export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentId }) => {
   const { currentUser } = useAuth();
   const [record, setRecord] = useState<StudentRecord | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -42,14 +43,15 @@ export const CompleteProfileCard: React.FC = () => {
   const [done, setDone] = useState(false);
 
   const uid = currentUser?.id;
+  const targetId = studentId || uid;
 
   useEffect(() => {
     let cancelled = false;
-    if (!uid) return;
+    if (!targetId) return;
     (async () => {
       try {
         const db = await getDb();
-        const snap = await getDoc(doc(db, 'students', uid));
+        const snap = await getDoc(doc(db, 'students', targetId));
         if (cancelled) return;
         if (snap.exists()) {
           const data = snap.data() as StudentRecord;
@@ -65,7 +67,7 @@ export const CompleteProfileCard: React.FC = () => {
       }
     })();
     return () => { cancelled = true; };
-  }, [uid]);
+  }, [targetId]);
 
   const uploadNow = async (file: File): Promise<UploadedFileMeta> => {
     if (!uid) throw new Error('Please sign in again to upload documents.');
@@ -94,7 +96,7 @@ export const CompleteProfileCard: React.FC = () => {
   if (missingCount === 0) return null;
 
   const save = async () => {
-    if (!uid) return;
+    if (!targetId) return;
     setError(null);
     setSaving(true);
     try {
@@ -131,7 +133,7 @@ export const CompleteProfileCard: React.FC = () => {
       updates.missingItems = stillMissing;
       updates.profileComplete = stillMissing.length === 0;
 
-      await updateDoc(doc(db, 'students', uid), updates);
+      await updateDoc(doc(db, 'students', targetId), updates);
       setDone(true);
       setRecord({
         ...record,

@@ -31,6 +31,7 @@ const StudentMessages = lazy(() => import('./components/student/StudentMessages'
 const StudentNotifications = lazy(() => import('./components/student/StudentNotifications').then(m => ({ default: m.StudentNotifications })));
 const StudentLectures = lazy(() => import('./components/student/StudentLectures').then(m => ({ default: m.StudentLectures })));
 const OnboardingFlow = lazy(() => import('./components/onboarding/OnboardingFlow').then(m => ({ default: m.OnboardingFlow })));
+const RegisterChildPage = lazy(() => import('./pages/RegisterChildPage').then(m => ({ default: m.RegisterChildPage })));
 const StudentHomeDashboard = lazy(() => import('./components/dashboard/StudentHomeDashboard').then(m => ({ default: m.StudentHomeDashboard })));
 const TeacherHomeDashboard = lazy(() => import('./components/dashboard/TeacherHomeDashboard').then(m => ({ default: m.TeacherHomeDashboard })));
 const AdminHomeDashboard = lazy(() => import('./components/dashboard/AdminHomeDashboard').then(m => ({ default: m.AdminHomeDashboard })));
@@ -121,6 +122,7 @@ function Shell() {
             <Route path="/google-meet" element={<Navigate to="/classroom" replace />} />
             <Route path="/live-classes" element={<Navigate to="/classroom" replace />} />
             <Route path="/onboarding" element={<Card><OnboardingFlow /></Card>} />
+            <Route path="/register-child" element={<RequireAuth><Card><RegisterChildPage /></Card></RequireAuth>} />
             <Route path="/privacy" element={<LegalDoc />} />
             <Route path="/terms" element={<LegalDoc />} />
             <Route path="/terms-and-conditions" element={<LegalDoc />} />

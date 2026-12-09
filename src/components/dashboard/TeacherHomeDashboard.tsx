@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BentoCard, BentoGrid, BentoPill } from '../ui/Bento';
+import { ChildrenManagerCard } from './ChildrenManagerCard';
 
 interface QueuedTask {
   id: string;
@@ -72,6 +73,8 @@ export const TeacherHomeDashboard: React.FC<{ onNavigate: (r: string) => void }>
 
       <div className="px-5 xs:px-7 sm:px-9 lg:px-10 py-4 sm:py-6">
         <BentoGrid>
+          <ChildrenManagerCard />
+
           {/* Hero: today's teaching day */}
           <BentoCard
             accent="green"
@@ -246,7 +249,7 @@ export const TeacherHomeDashboard: React.FC<{ onNavigate: (r: string) => void }>
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold">
-                      {alert.name} <span className="font-normal text-[#64748B]">· {alert.metric}</span>
+                      {alert.name} <span className="font-normal text-[#64748B]">Â· {alert.metric}</span>
                     </p>
                     <p className="text-[11px] text-[#475569] mt-0.5 leading-relaxed">{alert.reason}</p>
                     <div className="mt-1.5">

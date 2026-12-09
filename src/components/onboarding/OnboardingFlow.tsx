@@ -707,6 +707,13 @@ export const OnboardingFlow: React.FC = () => {
               </div>
             )}
             <Button onClick={() => { window.location.href = '/dashboard'; }}>Go to {role === 'teacher' ? 'Dashboard' : 'Dashboard'} <ArrowRight size={16} className="ml-2" /></Button>
+            {role === 'learner' && (
+              <p className="text-xs text-neutral-600">
+                Registering siblings too? After this, use{' '}
+                <a href="/register-child" className="font-bold text-[var(--color-t4c-green)] underline underline-offset-2">Register a Child</a>{' '}
+                from your dashboard — each child gets their own login, managed from your one guardian account.
+              </p>
+            )}
           </motion.div>
         ) : (
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
