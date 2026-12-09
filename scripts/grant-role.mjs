@@ -7,7 +7,7 @@
  *
  * Usage:
  *   ROLE=teacher EMAIL=teacher@example.com node scripts/grant-role.mjs
- *   ROLE=admin EMAIL=admins@triple4c.com node scripts/grant-role.mjs        # full admin
+ *   ROLE=admin EMAIL=admissions@triple4c.com node scripts/grant-role.mjs        # full admin
  *   ROLE=admin-viewer EMAIL=person@example.com node scripts/grant-role.mjs # view-only admin
  *   ROLE=learner EMAIL=someone@example.com node scripts/grant-role.mjs   # revoke staff
  *   DRY_RUN=1 ROLE=admin EMAIL=... node scripts/grant-role.mjs

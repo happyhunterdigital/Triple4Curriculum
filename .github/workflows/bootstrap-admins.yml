@@ -1,7 +1,9 @@
 name: Bootstrap admins
 
 # Sets the real admin tiers (see scripts/bootstrap-admins.mjs):
-#   admins@triple4c.com          -> full admin (delete with reason, approvals)
+#   admissions@ / info@ / support@triple4c.com,
+#   beauck26@gmail.com, triple4curriculum@gmail.com
+#                                -> full admin (delete with reason, approvals)
 #   circlebackk22@gmail.com      -> view-only admin
 #   happyhunterdigital@gmail.com -> view-only admin
 # Also demotes any other admin-claim holder to view-only and deletes the

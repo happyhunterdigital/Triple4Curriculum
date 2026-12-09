@@ -3,7 +3,10 @@
  *
  * Tiers (Firebase custom claims — the only authority firestore.rules,
  * Storage rules and Cloud Functions trust):
- *   FULL admin   { role: 'admin', admin: true }                  admins@triple4c.com
+ *   FULL admin   { role: 'admin', admin: true }                  admissions@, info@,
+ *                                                              support@triple4c.com,
+ *                                                              beauck26@gmail.com,
+ *                                                              triple4curriculum@gmail.com
  *   VIEW admin   { role: 'admin', admin: true, viewOnly: true }  the two Gmails
  *
  * Running this also:
@@ -22,7 +25,13 @@
  */
 import admin from 'firebase-admin';
 
-const FULL_ADMIN_EMAILS = ['admins@triple4c.com'];
+const FULL_ADMIN_EMAILS = [
+  'admissions@triple4c.com',
+  'info@triple4c.com',
+  'support@triple4c.com',
+  'beauck26@gmail.com',
+  'triple4curriculum@gmail.com',
+];
 const VIEW_ONLY_ADMIN_EMAILS = [
   'circlebackk22@gmail.com',
   'happyhunterdigital@gmail.com',

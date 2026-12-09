@@ -12,7 +12,7 @@ and, if only checked in the UI, pure decoration.
 |---|---|---|---|
 | Learner | `{ role: 'learner' }` | everyone who registers | learner surfaces only |
 | Teacher | `{ role: 'teacher' }` | approved educators | `/teach/*`, staff writes |
-| **Full admin** | `{ role: 'admin', admin: true }` | `admins@triple4c.com` | everything in `/admin`, **including deleting teachers/students (reason mandatory)** and granting roles |
+| **Full admin** | `{ role: 'admin', admin: true }` | `admissions@triple4c.com`, `info@triple4c.com`, `support@triple4c.com`, `beauck26@gmail.com`, `triple4curriculum@gmail.com` | everything in `/admin`, **including deleting teachers/students (reason mandatory)** and granting roles |
 | **View-only admin** | `{ role: 'admin', admin: true, viewOnly: true }` | `circlebackk22@gmail.com`, `happyhunterdigital@gmail.com` | read everything in `/admin`; **cannot** approve, edit, export, grant roles, or delete |
 
 Enforcement is layered and must agree:
