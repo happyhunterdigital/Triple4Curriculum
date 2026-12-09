@@ -6,8 +6,9 @@
  *   FULL admin   { role: 'admin', admin: true }                  admissions@, info@,
  *                                                              support@triple4c.com,
  *                                                              beauck26@gmail.com,
- *                                                              triple4curriculum@gmail.com
- *   VIEW admin   { role: 'admin', admin: true, viewOnly: true }  the two Gmails
+ *                                                              triple4curriculum@gmail.com,
+ *                                                              happyhunterdigital@gmail.com
+ *   VIEW admin   { role: 'admin', admin: true, viewOnly: true }  circlebackk22@gmail.com
  *
  * Running this also:
  *   - demotes every OTHER account holding an admin claim to view-only, and
@@ -31,11 +32,9 @@ const FULL_ADMIN_EMAILS = [
   'support@triple4c.com',
   'beauck26@gmail.com',
   'triple4curriculum@gmail.com',
-];
-const VIEW_ONLY_ADMIN_EMAILS = [
-  'circlebackk22@gmail.com',
   'happyhunterdigital@gmail.com',
 ];
+const VIEW_ONLY_ADMIN_EMAILS = ['circlebackk22@gmail.com'];
 const DEMO_EMAILS = [
   'student@triple4c.demo',
   'lecturer@triple4c.demo',
