@@ -37,6 +37,7 @@ if (!['learner', 'teacher', 'admin', 'admin-viewer'].includes(role)) {
 
 const user = await auth.getUserByEmail(email);
 console.log(`${email} → ${user.uid}`);
+console.log(`providers: ${JSON.stringify((user.providerData || []).map((p) => p.providerId))}`);
 console.log(`before: claims=${JSON.stringify(user.customClaims || {})}`);
 
 // Claim shapes: full admin {role:'admin',admin:true}; view-only admin adds
