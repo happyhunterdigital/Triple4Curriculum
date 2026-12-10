@@ -64,7 +64,7 @@ export function FaqPage() {
         ))}
         <RevealStagger>
           <div className="rounded-[16px] bg-[var(--color-t4c-black)] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div><h3 className="font-display text-[18px] font-semibold">Need a human?</h3><p className="text-sm text-white/70">SA or UK, we reply within one school day.</p></div>
+            <div><h3 className="font-display text-[18px] font-semibold">Need a human?</h3><p className="text-sm text-white/70">Wherever you are in the world, we reply within one school day.</p></div>
             <Link to="/contact" className="shrink-0 bg-[var(--color-t4c-yellow)] text-[var(--color-t4c-black)] px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest">Contact us</Link>
           </div>
         </RevealStagger>

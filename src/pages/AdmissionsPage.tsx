@@ -120,7 +120,7 @@ export function AdmissionsPage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/onboarding" className="inline-flex bg-[var(--color-t4c-black)] text-white px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest">Start Application</Link>
               <a href="mailto:admissions@triple4c.com" className="inline-flex border border-black/10 px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:border-[var(--color-t4c-yellow)]">Email admissions@triple4c.com</a>
-              <a href="https://wa.me/447577924174" target="_blank" rel="noreferrer" className="inline-flex border border-black/10 px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:border-[var(--color-t4c-yellow)]">WhatsApp UK</a>
+              <a href="https://wa.me/447577924174" target="_blank" rel="noreferrer" className="inline-flex border border-black/10 px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:border-[var(--color-t4c-yellow)]">WhatsApp us</a>
             </div>
             <p className="mt-4 text-xs text-neutral-500">Prefer to talk? Call or WhatsApp +27 (0) 71 000 8159, or see <Link to="/contact" className="underline">Contact</Link>.</p>
           </div>

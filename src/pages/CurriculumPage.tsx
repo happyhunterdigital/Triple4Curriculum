@@ -11,7 +11,7 @@ export function CurriculumPage() {
         <div className="rounded-[16px] bg-white border border-black/10 p-6 sm:p-8 lg:p-10">
           <SectionEyebrow>Academics</SectionEyebrow>
           <h1 className="mt-2 font-display text-[30px] sm:text-[42px] font-semibold tracking-tight leading-[0.95]">From first steps<br />to final Cambridge exams.</h1>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[60ch]">We follow the Cambridge curriculum from Grade R right through to final exams — structured, flexible online schooling across South Africa and around the globe.</p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[60ch]">We follow the Cambridge curriculum from Grade R right through to final exams — structured, flexible online schooling for learners around the globe.</p>
           <Link to="/admissions#docs" className="inline-flex mt-5 bg-[var(--color-t4c-black)] text-white px-5 py-2.5 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest">Check eligibility</Link>
         </div>
       </div>
@@ -42,7 +42,7 @@ export function CurriculumPage() {
         <RevealStagger>
           <div className="bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
             <SectionHeading className="text-[22px]">Complete online curriculum &amp; exam pathway</SectionHeading>
-            <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[75ch]">World-class online schooling: structured, flexible education for students across South Africa and around the globe. Every stage covered — guided academic support from a child&apos;s first steps in foundational learning right through to their final school-leaving qualifications.</p>
+            <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[75ch]">World-class online schooling: structured, flexible education for students around the globe. Every stage covered — guided academic support from a child&apos;s first steps in foundational learning right through to their final school-leaving qualifications.</p>
             <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
                 { icon: Globe, t:'Internationally recognised curriculum', d:'Full adherence to Cambridge syllabuses, expertly preparing learners for Cambridge IGCSE exams.' },

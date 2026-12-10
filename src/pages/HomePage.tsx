@@ -77,6 +77,20 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      {/* Christmas special — replaces the old Black Friday offer, runs until 26 Dec 2026 */}
+      <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="relative overflow-hidden rounded-[24px] bg-[var(--color-t4c-green)] text-white px-6 py-8 sm:px-10 sm:py-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--color-t4c-yellow)] font-bold">Christmas special · until 26 December 2026</p>
+            <h2 className="mt-2 font-display text-[28px] sm:text-[36px] font-semibold tracking-tight leading-[1.05]">10% off all terms for new registrations</h2>
+            <p className="mt-2 text-sm text-white/80 max-w-[55ch]">Use code <strong className="text-white">CHRISTMAS10</strong> when you apply. 100% online, live classes from anywhere in the world.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link to="/admissions" className="inline-flex items-center gap-2 bg-[var(--color-t4c-yellow)] text-[var(--color-t4c-black)] px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:brightness-105">Enrol now <ArrowRight size={14} /></Link>
+            <a href="https://wa.me/27710008159" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-white/10 border border-white/25 px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white/20">WhatsApp +27 71 000 8159</a>
+          </div>
+        </div>
+      </section>
       <PageShell>
         {/* Triple-Benefits Bento, PDF: FAQ Triple-Benefits */}
         <RevealStagger>
@@ -189,7 +203,7 @@ export function HomePage() {
           <div className="rounded-[16px] bg-[var(--color-t4c-black)] text-white p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h3 className="font-display text-[20px] sm:text-[24px] font-semibold tracking-tight">Keep childhood fresh. Keep learning elite.</h3>
-              <p className="text-sm text-white/70 mt-1">Talk to a real teacher, SA or UK, within one school day.</p>
+              <p className="text-sm text-white/70 mt-1">Talk to a real teacher, wherever you are in the world, within one school day.</p>
             </div>
             <Link to="/contact" className="shrink-0 bg-[var(--color-t4c-yellow)] text-[var(--color-t4c-black)] px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white transition-colors">Book a discovery call</Link>
           </div>

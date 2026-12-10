@@ -64,7 +64,7 @@ export function AboutPage() {
           <div className="grid lg:grid-cols-2 gap-6">
             <div className="bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
               <SectionHeading className="text-[22px]">About Us</SectionHeading>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-700">Welcome to Triple 4 Curriculum Online School (T4C), an innovative online academy redefining modern education. Built on the 4-4-4 model, 4 days a week, 4 hours a day, 4 lessons a day, with fully certified teachers guiding every class of exactly 16 students, we combine small-group efficiency with digital flexibility.</p>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-700">Welcome to Triple 4 Curriculum Online School (T4C), an innovative online academy redefining modern education. Built on the 4-4-4 model, 4 days a week, 4 hours a day, 4 lessons a day, with professional, certified teachers from around the world guiding every class of exactly 16 students, we combine small-group efficiency with digital flexibility.</p>
               <p className="mt-3 text-sm leading-relaxed text-neutral-700">We believe academic excellence should never cost health, happiness, or personal passion. Friday homework and skill blocks offer real-world apprenticeships, coding, web design, sewing, project management, business studies, and more.</p>
               <p className="mt-3 text-sm leading-relaxed text-neutral-700">We eliminate classroom inefficiencies to protect our community from screen fatigue and deliver a premium, high-impact experience.</p>
             </div>

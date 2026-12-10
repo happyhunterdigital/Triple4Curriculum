@@ -15,7 +15,7 @@ export function ContactPage() {
         <div className="rounded-[16px] bg-white border border-black/10 p-6 sm:p-8 lg:p-10">
           <SectionEyebrow>Contact</SectionEyebrow>
           <h1 className="mt-2 font-display text-[30px] sm:text-[42px] font-semibold tracking-tight leading-[0.95]">Talk to a real teacher.</h1>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[60ch]">South Africa or UK, we reply within one school day. Mon-Thu live teaching, Fri admin &amp; support.</p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-700 max-w-[60ch]">Wherever you are in the world, we reply within one school day. Mon-Thu live teaching, Fri admin &amp; support.</p>
           <a href="https://wa.me/447577924174" target="_blank" rel="noreferrer" className="inline-flex mt-5 bg-[var(--color-t4c-black)] text-white px-6 py-3 min-h-11 rounded-full text-xs font-bold uppercase tracking-widest">Send WhatsApp → +44 757-7924-174</a>
         </div>
       </div>
@@ -25,7 +25,7 @@ export function ContactPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-black/10 rounded-[16px] p-6">
               <Phone size={18} className="text-[var(--color-t4c-green)]" />
-              <h3 className="mt-2 font-semibold text-sm">SA Call &amp; WhatsApp</h3>
+              <h3 className="mt-2 font-semibold text-sm">Call &amp; WhatsApp</h3>
               <p className="text-sm text-neutral-700 mt-1">
                 <a href="tel:+27710008159" className="hover:underline">+27 (0) 71 000 8159</a>
               </p>
@@ -39,7 +39,7 @@ export function ContactPage() {
             </div>
             <a href="https://wa.me/447577924174" target="_blank" rel="noreferrer" className="bg-white border border-black/10 rounded-[16px] p-6 hover:border-[var(--color-t4c-yellow)] transition-colors">
               <MessageCircle size={18} className="text-[var(--color-t4c-green)]" />
-              <h3 className="mt-2 font-semibold text-sm">UK WhatsApp</h3>
+              <h3 className="mt-2 font-semibold text-sm">International WhatsApp</h3>
               <p className="text-sm text-neutral-700 mt-1">+44 757-7924-174</p>
               <p className="text-xs text-neutral-500 mt-1">Tap to open WhatsApp</p>
             </a>
@@ -129,8 +129,8 @@ export function ContactPage() {
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-neutral-700">
                 <li>• Mon-Thu: live teaching, replies may be after lessons</li>
                 <li>• Friday: admin &amp; support, full response day</li>
-                <li>• Best time to call SA: 09:00-16:00 SAST</li>
-                <li>• WhatsApp UK monitored daily</li>
+                <li>• Best time to call: 09:00-16:00 SAST</li>
+                <li>• WhatsApp monitored daily, wherever you are</li>
               </ul>
               <div className="mt-6 rounded-[12px] bg-[var(--color-canvas-soft)] border border-black/10 p-4">
                 <p className="text-xs font-mono uppercase tracking-widest text-neutral-500">Admissions team</p>
@@ -149,7 +149,7 @@ export function ContactPage() {
           <div className="bg-white border border-black/10 rounded-[16px] p-6 sm:p-8">
             <h3 className="font-semibold">Contact FAQs</h3>
             <div className="mt-3 divide-y divide-black/10 text-sm">
-              <details className="py-3"><summary className="list-none cursor-pointer font-medium">Which number should I call?, South Africa or UK?</summary><p className="mt-1 text-neutral-600">ZA families call +27 numbers; international / UK families use WhatsApp +44 757-7924-174. All emails reach the same admissions team.</p></details>
+              <details className="py-3"><summary className="list-none cursor-pointer font-medium">Which number should I call?</summary><p className="mt-1 text-neutral-600">Call or WhatsApp +27 71 000 8159 from anywhere, or use our international WhatsApp on +44 757-7924-174. All emails reach the same admissions team.</p></details>
               <details className="py-3"><summary className="list-none cursor-pointer font-medium">Do you reply on weekends?</summary><p className="mt-1 text-neutral-600">Replies target one school day, weekend messages are answered Monday.</p></details>
             </div>
           </div>

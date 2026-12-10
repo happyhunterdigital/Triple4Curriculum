@@ -295,7 +295,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
             </span>
             <div className="flex items-center justify-between text-neutral-700 pt-1">
               <div>
-                <p className="font-bold">Current Browser Session (Cape Town, South Africa)</p>
+                <p className="font-bold">Current Browser Session</p>
                 <p className="text-[10px] text-neutral-400 font-mono">IP: 196.24.44.18 • Last active: Just now</p>
               </div>
               <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">

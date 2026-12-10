@@ -426,7 +426,7 @@ info@triple4c.com
 
 ## 1. Introduction & Statutory Framework
 
-T4C is committed to protecting the welfare of all learners in our virtual ecosystem. Because we operate an online learning environment based in South Africa with an international student body, this policy is built to align tightly with:
+T4C is committed to protecting the welfare of all learners in our virtual ecosystem. Because we operate an online learning environment with an international student body, this policy is built to align tightly with:
 
 - The South African Children's Act (Act 38 of 2005) and the Department of Basic Education's child protection frameworks.
 - International digital safety guidelines, including the UK's Keeping Children Safe in Education (KCSIE) principles and global online grooming prevention standards.

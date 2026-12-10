@@ -18,6 +18,8 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
 
   useEffect(() => {
     document.title = 'Sign in: Triple 4 Curriculum Online School';
@@ -71,23 +73,40 @@ export function LoginPage() {
   };
 
   const resetPassword = async () => {
-    if (!email.trim()) {
-      setError('Enter your email address first, then choose “Forgot password”.');
+    const target = email.trim();
+    if (!target) {
+      setError('Enter the email address you registered with, then send the reset link.');
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(target)) {
+      setError('That email address doesn’t look right. Check it and try again.');
       return;
     }
     setError('');
+    setResetBusy(true);
     try {
-      await sendPasswordResetEmail(auth, email.trim());
+      // Continue back to this site after resetting (custom domain is in
+      // Firebase authorized domains; SMTP sender is noreply@triple4c.com).
+      await sendPasswordResetEmail(auth, target, {
+        url: `${window.location.origin}/login`,
+        handleCodeInApp: false,
+      });
       setResetSent(true);
     } catch (e: unknown) {
       const code = (e as { code?: string })?.code || '';
-      if (code === 'auth/invalid-email') {
-        setError('That email address doesn’t look right. Check it and try again.');
-      } else if (code === 'auth/too-many-requests') {
+      if (code === 'auth/too-many-requests') {
         setError('Too many reset requests. Wait a few minutes and try again.');
+      } else if (['auth/user-not-found', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(code)) {
+        // Enumeration-safe: never reveal whether the account exists (or
+        // whether it is Google-only). The neutral "sent" message covers it.
+        setResetSent(true);
+      } else if (code === 'auth/invalid-email') {
+        setError('That email address doesn’t look right. Check it and try again.');
       } else {
-        setError('Could not send the reset email. Check the address and try again.');
+        setError('Could not send the reset email. Check the address and try again — or email info@triple4c.com and we’ll help.');
       }
+    } finally {
+      setResetBusy(false);
     }
   };
 
@@ -134,18 +153,19 @@ export function LoginPage() {
                 required
                 autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); setResetSent(false); }}
                 placeholder="you@example.com"
                 className="flex h-11 sm:h-10 w-full rounded-[6px] border border-[#E2E8F0] bg-white px-3 py-2 text-base sm:text-sm placeholder:text-neutral-400 focus:outline-none focus:border-[var(--color-t4c-green)] focus:ring-1 focus:ring-[var(--color-t4c-green)]"
               />
             </div>
 
+            {!resetMode && (
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="login-password" className="text-xs font-medium">Password</label>
                 <button
                   type="button"
-                  onClick={resetPassword}
+                  onClick={() => { setResetMode(true); setError(''); setResetSent(false); }}
                   className="text-[11px] font-semibold text-[var(--color-t4c-green)] underline underline-offset-2"
                 >
                   Forgot password?
@@ -173,21 +193,49 @@ export function LoginPage() {
                 </button>
               </div>
             </div>
+            )}
+
+            {resetMode && (
+              <div className="rounded-lg border border-black/10 bg-[var(--color-canvas-soft)] px-3 py-2.5 text-xs leading-relaxed text-neutral-600">
+                Enter the email you registered with and we’ll send a reset link. If you signed up with
+                <strong> Google</strong>, use “Continue with Google” above instead — Google accounts don’t use a T4C password.
+              </div>
+            )}
 
             {resetSent && (
               <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-                Password reset email sent. Check your inbox (and spam).
+                If an account exists for <strong>{email.trim()}</strong>, a password reset link is on its way. Check your inbox — and spam/promotions folders. The link can only be used once.
               </p>
             )}
             {error && <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>}
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-[8px] bg-[var(--color-t4c-green)] text-white text-sm font-bold uppercase tracking-widest hover:bg-[var(--color-t4c-black)] transition-colors disabled:opacity-50"
-            >
-              <LogIn size={16} /> {busy ? 'Signing in…' : 'Sign in'}
-            </button>
+            {!resetMode ? (
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-[8px] bg-[var(--color-t4c-green)] text-white text-sm font-bold uppercase tracking-widest hover:bg-[var(--color-t4c-black)] transition-colors disabled:opacity-50"
+              >
+                <LogIn size={16} /> {busy ? 'Signing in…' : 'Sign in'}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={resetPassword}
+                  disabled={resetBusy}
+                  className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-[8px] bg-[var(--color-t4c-green)] text-white text-sm font-bold uppercase tracking-widest hover:bg-[var(--color-t4c-black)] transition-colors disabled:opacity-50"
+                >
+                  {resetBusy ? 'Sending reset link…' : 'Send reset link'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setResetMode(false); setError(''); setResetSent(false); }}
+                  className="w-full text-center text-xs font-semibold text-[var(--color-t4c-green)] underline underline-offset-2"
+                >
+                  Back to sign in
+                </button>
+              </>
+            )}
           </form>
 
           <p className="mt-5 text-center text-xs text-neutral-600">
