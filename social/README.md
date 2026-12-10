@@ -12,6 +12,7 @@ LinkedIn and TikTok, built on the brand book palette and the positioning in
 | `tiles.html` | Six 1080x1080 feed tiles, typographic |
 | `photos.html` | Four 1080x1080 photo tiles, one 1080x1920 story and one 1600x900 link card |
 | `vertical.html` | Three 1080x1920 story and reel frames |
+| `whatsapp-stories-7day.html` | Seven-day WhatsApp story pack (1080x1920): Day 1 no school run, Day 2 less homework hassle, Day 3 the 4x4x4x16 formula, Day 4 extra skills Fridays, Day 5 Fridays build the future, Day 6 Cambridge pathway, Day 7 enrol-now CTA. Cambridge wording, WhatsApp +27 71 000 8159 |
 | `vertical-admissions-2027.html` | Previous 1080x1350 vertical post for the 2027 admissions campaign; retained for reference |
 | `vertical-admissions-2027-v5.html` | Previous 1080x1350 vertical post for the 2027 admissions campaign; retained for reference |
 | `vertical-admissions-2027-v6.html` | Current 1080x1350 vertical post for the 2027 admissions campaign, matching the v6 A5 flyer |
@@ -39,6 +40,14 @@ story-01-hook.png         1080x1920   story and reel cover
 story-02-model.png        1080x1920   story explainer
 story-03-cta.png          1080x1920   story close
 story-photo-family.png    1080x1920   photo story, "What if school fit your family?"
+wa-day1-no-school-run.png          1080x1920   WhatsApp 7-day pack, Day 1
+wa-day2-homework-hassle.png        1080x1920   WhatsApp 7-day pack, Day 2
+wa-day3-formula.png                1080x1920   WhatsApp 7-day pack, Day 3
+wa-day4-skills-fridays.png         1080x1920   WhatsApp 7-day pack, Day 4
+wa-day5-future-fridays.png         1080x1920   WhatsApp 7-day pack, Day 5
+wa-day6-cambridge-pathway.png      1080x1920   WhatsApp 7-day pack, Day 6
+wa-day7-dont-miss-out.png          1080x1920   WhatsApp 7-day pack, Day 7 CTA
+wa-7day-contact-sheet.png          1280x1138   QA contact sheet of the 7-day pack
 wide-x-1600x900.png       1600x900    X and link previews
 wide-li-1200x627.png      1200x627    LinkedIn and Facebook card
 wide-photo-school.png     1600x900    photo link card, "School that fits a childhood."

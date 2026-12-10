@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T4C WhatsApp stories, 7-day set (1080x1920)</title>
+<link rel="stylesheet" href="social.css">
+<style>
+  /* WhatsApp 7-day story pack. Scoped per board (.w1–.w7); every board also
+     carries the bare .wx scope class. Palette: Brunswick Green #0B3B2B,
+     Antique Gold #E2B026, Obsidian #1A1C1E + rotating support colours. */
+  .wx.story { padding: 150px 86px 150px; }
+  .wx.split { padding: 0; }
+  .wx .daypill {
+    display: inline-flex; align-items: center; align-self: flex-start;
+    font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 22px;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    border: 2px solid rgba(255,255,255,0.55); border-radius: 999px; padding: 10px 22px;
+  }
+  .wx .s-white-note { border-color: rgba(26,28,30,0.3); }
+  .wx .proof {
+    font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 26px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .wx .footline {
+    display: flex; align-items: center; justify-content: space-between; gap: 30px;
+    border-top: 3px solid rgba(226,176,38,0.55); padding-top: 30px;
+    font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 30px; letter-spacing: 0.01em;
+  }
+  .wx .footline small { display: block; font-family: "Inter", sans-serif; font-weight: 400; font-size: 23px; letter-spacing: 0.02em; opacity: 0.78; margin-top: 6px; }
+
+  /* D1 — full-bleed photo, headline bottom */
+  .w1 .wash2 {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(7,42,31,0.72) 0%, rgba(7,42,31,0.25) 32%, rgba(7,42,31,0.62) 60%, rgba(7,42,31,0.97) 100%);
+  }
+  .w1 .kicker { display: inline-block; background: rgba(7,42,31,0.82); padding: 14px 26px; border-radius: 999px; }
+  .w1 .topnote { text-shadow: 0 2px 14px rgba(7,42,31,0.9); }
+  .w1 .bottom { position: relative; }
+  .w1 h1 { font-size: 124px; }
+  .w1 .lede { color: rgba(255,255,255,0.92); margin-top: 30px; max-width: 16ch; }
+
+  /* D2 — cream typographic, pill rows */
+  .w2 { background:
+      radial-gradient(60% 40% at 95% 8%, rgba(181,201,60,0.35) 0%, rgba(181,201,60,0) 70%),
+      radial-gradient(50% 36% at 2% 96%, rgba(245,211,103,0.5) 0%, rgba(245,211,103,0) 70%),
+      var(--cream); }
+  .w2 h1 { color: var(--green); font-size: 118px; }
+  .w2 .pills { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+  .w2 .pill {
+    font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 27px; letter-spacing: 0.06em;
+    border: 3px solid var(--green); color: var(--green); border-radius: 999px; padding: 14px 26px; background: #FFFFFF;
+  }
+  .w2 .pill b { color: var(--gold-ink); }
+  .w2 .equation { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 44px; letter-spacing: 0.02em; color: var(--ink); }
+  .w2 .equation span { color: var(--gold-ink); }
+
+  /* D3 — deep forest equation hero */
+  .w3 { background:
+      radial-gradient(75% 45% at 88% 90%, rgba(23,117,90,0.55) 0%, rgba(23,117,90,0) 70%),
+      radial-gradient(60% 40% at 6% 4%, rgba(226,176,38,0.16) 0%, rgba(226,176,38,0) 70%),
+      linear-gradient(165deg, #072A1F 0%, #0B3B2B 55%, #111214 130%); color: #FFFFFF; }
+  .w3 .equation { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 168px; letter-spacing: -0.03em; line-height: 1.05; }
+  .w3 .equation .x { color: var(--gold); font-size: 120px; }
+  .w3 .rows .row { border-top-color: rgba(255,255,255,0.18); }
+  .w3 .rows .row:last-child { border-bottom-color: rgba(255,255,255,0.18); }
+
+  /* D4 — split photo / skills panel */
+  .w4 .panel { background: linear-gradient(180deg, #0B3B2B 0%, #072A1F 100%); }
+  .w4 .panel h1 { color: #FFFFFF; font-size: 92px; }
+  .w4 .skill {
+    display: flex; align-items: baseline; gap: 18px; padding: 28px 0;
+    border-bottom: 2px solid rgba(255,255,255,0.16);
+    font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 44px; color: #FFFFFF; letter-spacing: 0.01em;
+  }
+  .w4 .skill span { color: #B5C93C; font-size: 30px; font-family: "Inter", sans-serif; font-weight: 600; }
+  .w4 .infobox {
+    margin-top: 44px; background: rgba(181,201,60,0.14); border: 2px solid rgba(181,201,60,0.45);
+    border-radius: 20px; padding: 26px 30px; font-size: 28px; line-height: 1.45; color: rgba(255,255,255,0.92);
+  }
+  .w4 .infobox b { color: #B5C93C; }
+  .w4 .footline { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .w4 .footline > span:last-child { text-align: left !important; }
+
+  /* D5 — sage mist, arch photo */
+  .w5 { background:
+      radial-gradient(65% 42% at 50% 0%, rgba(220,232,225,0.9) 0%, rgba(220,232,225,0) 75%),
+      linear-gradient(180deg, #FAF9F5 0%, #DCE8E1 100%); }
+  .w5 h1 { color: var(--green); font-size: 104px; text-align: center; }
+  .w5 .arch {
+    width: 740px; height: 790px; margin: 36px auto 0; border-radius: 370px 370px 28px 28px;
+    overflow: hidden; border: 6px solid #FFFFFF; box-shadow: 0 30px 80px rgba(11,59,43,0.25);
+  }
+  .w5 .arch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+
+  /* D6 — pathway split */
+  .w6 .panel { background: var(--cream); }
+  .w6 .path { display: flex; flex-direction: column; }
+  .w6 .step { display: grid; grid-template-columns: 34px 1fr; gap: 22px; padding: 15px 0; border-top: 2px solid rgba(26,28,30,0.12); }
+  .w6 .step:last-child { border-bottom: 2px solid rgba(26,28,30,0.12); }
+  .w6 .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--gold); margin-top: 8px; box-shadow: 0 0 0 6px rgba(226,176,38,0.22); }
+  .w6 .step h3 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 31px; letter-spacing: -0.01em; margin: 0; color: var(--green); text-transform: uppercase; }
+  .w6 .step p { margin: 4px 0 0; font-size: 23px; line-height: 1.35; color: #4E5257; }
+  .w6 .side { width: 400px; flex: 0 0 auto; display: flex; flex-direction: column; }
+  .w6 .side .phimg { height: 660px; flex: 0 0 auto; overflow: hidden; }
+  .w6 .side .phimg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; display: block; }
+  .w6 .side .quote {
+    flex: 1 1 auto; background: var(--green); color: #FFFFFF; padding: 44px 40px;
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  }
+  .w6 .side .quote .q { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1.35; }
+  .w6 .side .quote .a { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+
+  /* D7 — gold CTA */
+  .w7 { background:
+      radial-gradient(70% 45% at 90% 6%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, #F5D367 0%, #E2B026 60%, #B8912E 100%); }
+  .w7 h1 { color: var(--green); font-size: 140px; text-align: center; }
+  .w7 .seal {
+    width: 300px; height: 300px; margin: 0 auto; border-radius: 50%;
+    background: var(--green); color: #FFFFFF; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; gap: 6px;
+    border: 6px solid rgba(255,255,255,0.75);
+  }
+  .w7 .seal .big { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 56px; letter-spacing: -0.02em; line-height: 1.1; }
+  .w7 .seal .small { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 21px; letter-spacing: 0.24em; color: var(--gold); text-transform: uppercase; }
+  .w7 .cta-band {
+    background: var(--green); color: #FFFFFF; border-radius: 28px; padding: 34px 40px;
+    display: flex; align-items: center; gap: 32px;
+  }
+  .w7 .cta-band .qr { width: 170px; height: 170px; background: #FFFFFF; border-radius: 18px; padding: 12px; flex: 0 0 auto; }
+  .w7 .cta-band .qr img { width: 100%; height: 100%; display: block; }
+  .w7 .cta-band .cta-k { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+  .w7 .cta-band .cta-num { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 52px; letter-spacing: -0.01em; margin-top: 6px; }
+  .w7 .cta-band .cta-url { font-size: 25px; color: rgba(255,255,255,0.82); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- Day 1 · No school run (full-bleed photo) -->
+<div class="art story ph wx w1">
+  <img src="assets/photos/classroom.jpg" alt="">
+  <div class="wash2"></div>
+  <div class="photo-inner">
+    <div class="toprow">
+      <span class="plate"><img src="assets/t4c-crest-transparent.png" alt=""></span>
+      <span class="topnote">Day 1 of 7<br><b>Triple 4 Curriculum</b></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="bottom">
+      <p class="kicker" style="margin:0 0 26px">No traffic · No rushing</p>
+      <h1>No school<br>run<span class="gold">.</span></h1>
+      <p class="lede">Live classes come to your child — no traffic, no rushing, no lost mornings.</p>
+      <p class="proof" style="margin-top:36px;color:var(--gold)">4 days · 4 hours · 4 lessons · 16 learners</p>
+      <div class="footline" style="margin-top:34px;color:#FFFFFF">
+        <span>WhatsApp us<small>+27 71 000 8159</small></span>
+        <span style="text-align:right">Apply now<small>triple4c.com/admissions</small></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Day 2 · Less homework hassle (cream typographic) -->
+<div class="art story wx w2">
+  <div class="brandline">
+    <img src="assets/t4c-crest-transparent.png" alt="">
+    <div class="name">Triple 4 Curriculum<small>Online School</small></div>
+  </div>
+  <p class="kicker" style="margin:84px 0 26px;color:var(--gold-ink)">Day 2 of 7 · Family time back</p>
+  <h1>Less<br>homework<br><span style="color:var(--gold-ink)">hassle.</span></h1>
+  <p class="body" style="margin-top:38px;color:#44484D;font-size:38px">School fits into four focused hours. Homework stays targeted and manageable — evenings belong to your family again.</p>
+  <div class="spacer"></div>
+  <div class="pills">
+    <span class="pill"><b>4</b> DAYS A WEEK</span>
+    <span class="pill"><b>4</b> HOURS A DAY</span>
+    <span class="pill"><b>4</b> LESSONS A DAY</span>
+    <span class="pill"><b>16</b> LEARNERS</span>
+  </div>
+  <p class="equation" style="margin-top:40px">4 <span>×</span> 4 <span>×</span> 4 <span>×</span> 16 <span style="font-size:30px;letter-spacing:0.14em">— TRIPLE 4C</span></p>
+  <div class="spacer"></div>
+  <div class="footline" style="border-top-color:rgba(138,106,16,0.45);color:var(--ink)">
+    <span>WhatsApp us<small>+27 71 000 8159</small></span>
+    <span style="text-align:right">Apply now<small>triple4c.com/admissions</small></span>
+  </div>
+</div>
+
+<!-- Day 3 · The Triple 4C formula (deep forest equation) -->
+<div class="art story wx w3">
+  <div class="brandline">
+    <img src="assets/t4c-crest-transparent.png" alt="">
+    <div class="name">Triple 4 Curriculum<small>Online School</small></div>
+  </div>
+  <p class="kicker" style="margin:84px 0 30px">Day 3 of 7 · The Triple 4C formula</p>
+  <p class="equation">4<span class="x">×</span>4<span class="x">×</span>4<span class="x">×</span>16</p>
+  <p class="body" style="margin-top:22px;color:rgba(255,255,255,0.85);font-size:36px">One formula. A calmer school week.</p>
+  <div class="spacer"></div>
+  <div class="rows">
+    <div class="row"><span class="num">4</span><div><h3>Days a week</h3><p>Monday to Thursday, with a three day weekend every week.</p></div></div>
+    <div class="row"><span class="num">4</span><div><h3>Hours a day</h3><p>Focused live blocks that fit a child's attention.</p></div></div>
+    <div class="row"><span class="num">4</span><div><h3>Lessons a day</h3><p>Four subjects taught properly, by a teacher on camera.</p></div></div>
+    <div class="row"><span class="num">16</span><div><h3>Learners max</h3><p>Every child seen, heard and known by name.</p></div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="footline" style="color:#FFFFFF">
+    <span>Follows Cambridge<small>until final exams</small></span>
+    <span style="text-align:right">WhatsApp<small>+27 71 000 8159</small></span>
+  </div>
+</div>
+
+<!-- Day 4 · Extra Skills Fridays (split photo/panel) -->
+<div class="art story split wx w4">
+  <div class="pic">
+    <img src="assets/photos/learner3.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block">
+  </div>
+  <div class="panel" style="color:#FFFFFF">
+    <span class="daypill" style="color:#FFFFFF">Day 4 of 7</span>
+    <p class="kicker" style="margin:52px 0 22px;color:#B5C93C">Fridays, reimagined</p>
+    <h1>Extra skills<br>Fridays</h1>
+    <p style="margin-top:26px;font-size:32px;line-height:1.42;color:rgba(255,255,255,0.85)">No sport drills, no busywork — real skills for the real world, every Friday.</p>
+    <div style="margin-top:44px">
+      <div class="skill"><span>01</span> Coding</div>
+      <div class="skill"><span>02</span> Website building</div>
+      <div class="skill"><span>03</span> And lots more</div>
+    </div>
+    <div class="infobox">Every Friday at Triple 4C — <b>build, code, create.</b> Skills your child keeps for life.</div>
+    <div class="spacer"></div>
+    <div class="footline" style="color:#FFFFFF">
+      <span>WhatsApp us<small>+27 71 000 8159</small></span>
+      <span style="text-align:right">Apply<small>triple4c.com/admissions</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- Day 5 · Fridays build the future (arch photo) -->
+<div class="art story wx w5">
+  <div class="brandline" style="justify-content:center">
+    <img src="assets/t4c-crest-transparent.png" alt="">
+    <div class="name">Triple 4 Curriculum<small>Online School</small></div>
+  </div>
+  <p class="kicker" style="margin:56px 0 24px;color:var(--gold-ink);text-align:center">Day 5 of 7 · More than lessons</p>
+  <h1>Fridays build<br>the future<span style="color:var(--gold-ink)">.</span></h1>
+  <p class="body" style="margin-top:28px;text-align:center;color:#44484D;font-size:36px">Creativity, coding, building and more — skills your child actually keeps.</p>
+  <div class="arch"><img src="assets/photos/violin.jpg" alt=""></div>
+  <div class="spacer"></div>
+  <div class="footline" style="border-top-color:rgba(138,106,16,0.45);color:var(--ink)">
+    <span>Follows Cambridge<small>until final exams</small></span>
+    <span style="text-align:right">WhatsApp<small>+27 71 000 8159</small></span>
+  </div>
+</div>
+
+<!-- Day 6 · Cambridge pathway (split panel/photo) -->
+<div class="art story split wx w6">
+  <div class="panel">
+    <span class="daypill s-white-note" style="color:var(--green)">Day 6 of 7</span>
+    <p class="kicker" style="margin:48px 0 20px;color:var(--gold-ink)">The pathway</p>
+    <h1 style="color:var(--green);font-size:72px">Cambridge curriculum.<br>Until final exams.</h1>
+    <div class="path" style="margin-top:36px">
+      <div class="step"><span class="dot"></span><div><h3>Grade R — first steps</h3><p>Playful, guided foundational learning.</p></div></div>
+      <div class="step"><span class="dot"></span><div><h3>Core subjects &amp; languages</h3><p>Afrikaans, Kiswahili and isiZulu alongside core subjects.</p></div></div>
+      <div class="step"><span class="dot"></span><div><h3>Cambridge IGCSE</h3><p>Expert preparation with mock exams before test day.</p></div></div>
+      <div class="step"><span class="dot"></span><div><h3>Grade 12 final exams</h3><p>Step-by-step help registering at local exam centres.</p></div></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="footline" style="border-top-color:rgba(138,106,16,0.45);color:var(--ink)">
+      <span>WhatsApp us<small>+27 71 000 8159</small></span>
+      <span style="text-align:right">Apply<small>triple4c.com/admissions</small></span>
+    </div>
+  </div>
+  <div class="side">
+    <div class="phimg"><img src="assets/photos/lungile.jpg" alt=""></div>
+    <div class="quote">
+      <p class="q" style="margin:0">Guided support at every stage — from first steps to final exams.</p>
+      <p class="a" style="margin:0">Triple 4C · Online School</p>
+    </div>
+  </div>
+</div>
+
+<!-- Day 7 · CTA (gold) -->
+<div class="art story wx w7">
+  <div class="brandline" style="justify-content:center">
+    <img src="assets/t4c-crest-transparent.png" alt="">
+    <div class="name">Triple 4 Curriculum<small>Online School</small></div>
+  </div>
+  <p class="kicker" style="margin:52px 0 22px;color:rgba(26,28,30,0.62);text-align:center">Day 7 of 7 · Enrolment open</p>
+  <h1>Don&apos;t miss<br>out<span style="color:#FFFFFF">!</span></h1>
+  <p style="text-align:center;margin-top:26px">
+    <span style="display:inline-block;background:var(--green);color:#FFFFFF;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:36px;letter-spacing:0.08em;border-radius:999px;padding:20px 44px">LIMITED SPACES — ENROL NOW</span>
+  </p>
+  <div class="spacer"></div>
+  <div class="seal">
+    <span class="big">4×4×4×16</span>
+    <span class="small">Triple 4C</span>
+  </div>
+  <p class="body" style="margin-top:36px;text-align:center;color:rgba(26,28,30,0.85);font-size:34px">16 learners per class · Follows the Cambridge curriculum until final exams</p>
+  <div class="spacer"></div>
+  <div class="cta-band">
+    <div class="qr"><img src="assets/qr-admissions.png" alt=""></div>
+    <div>
+      <p class="cta-k" style="margin:0">WhatsApp to enrol</p>
+      <p class="cta-num" style="margin:0">+27 71 000 8159</p>
+      <p class="cta-url" style="margin:0">triple4c.com/admissions</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (!q.has("export") && window.self === window.top) return;
+    document.documentElement.classList.add("export");
+    const p = parseInt(q.get("p") || "1", 10);
+    if (p > 1) {
+      const t = document.querySelectorAll(".art")[p - 1];
+      if (t) requestAnimationFrame(() => scrollTo(0, t.offsetTop));
+    }
+  })();
+</script>
+</body>
+</html>
