@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T4C Rebrand 2027 social kit, 13 boards</title>
+<link rel="stylesheet" href="design.css">
+<style>
+  /* per-board composition (each board carries its bare scope class) */
+  .r-f1 .mid { display: flex; gap: 56px; align-items: stretch; margin-top: 64px; flex: 1 1 auto; }
+  .r-f1 .copy { display: flex; flex-direction: column; justify-content: center; }
+  .r-f1 h1 { font-size: 128px; margin-top: 30px; }
+  .r-f1 .serif-accent { font-size: 44px; color: var(--gold); margin-top: 30px; display: block; }
+  .r-f1 .arch { width: 400px; height: 620px; align-self: center; }
+  .r-f1 .arch img { object-position: 50% 50%; }
+  .r-f3 .ph img { object-position: 50% 12%; }
+  .r-f6 .pad { padding: 44px 72px; }
+  .r-f6 .brandline img.crest { width: 84px; height: 84px; }
+  .r-f6 h1 { font-size: 96px; margin-top: 22px; }
+  .r-f6 .seal { width: 180px; height: 180px; margin-top: 22px; }
+  .r-f6 .seal .big { font-size: 38px; }
+  .r-f6 .xmas { margin-top: 18px; font-size: 20px; padding: 13px 26px; }
+  .r-f6 .cta-band { padding: 18px 28px; }
+  .r-f6 .cta-band .qr { width: 118px; height: 118px; }
+  .r-v1 .circle-ph { position: relative; aspect-ratio: 1 / 1; flex: 0 0 212px; }
+  .r-v1 .circle-ph img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .r-f2 .formula { font-family: "Anton", sans-serif; font-size: 158px; line-height: 1; letter-spacing: 0.01em; margin: 54px 0 0; }
+  .r-f2 .formula .x { color: var(--gold); font-size: 108px; }
+  .r-f2 .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 58px; }
+  .r-f2 .card { background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 30px 32px; }
+  .r-f2 .card .n { font-family: "Anton", sans-serif; font-size: 64px; color: var(--gold); line-height: 1; }
+  .r-f2 .card h3 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 27px; letter-spacing: 0.06em; text-transform: uppercase; margin: 14px 0 8px; }
+  .r-f2 .card p { margin: 0; font-size: 24px; line-height: 1.4; color: rgba(255,255,255,0.78); }
+
+  .r-f3 .bottom { position: relative; }
+  .r-f3 h1 { font-size: 138px; margin-top: 26px; text-shadow: 0 6px 34px rgba(7,42,31,0.65); }
+  .r-f3 .lede { font-size: 42px; color: rgba(255,255,255,0.94); margin-top: 30px; max-width: 20ch; }
+
+  .r-f4 .mid { display: flex; gap: 52px; align-items: center; flex: 1 1 auto; margin-top: 40px; }
+  .r-f4 h1 { font-size: 96px; color: var(--green); margin-top: 26px; }
+  .r-f4 .arch { width: 390px; height: 640px; }
+  .r-f4 .arch img { object-position: 50% 20%; }
+  .r-f4 .skillrow { display: flex; align-items: baseline; gap: 18px; padding: 17px 0; border-bottom: 2px solid rgba(11,59,43,0.16); font-family: "Archivo", sans-serif; font-weight: 800; font-size: 36px; color: var(--ink); }
+  .r-f4 .skillrow span { color: var(--gold-ink); font-size: 24px; font-family: "Inter", sans-serif; font-weight: 600; }
+
+  .r-f5 .mid { display: flex; gap: 52px; margin-top: 44px; flex: 1 1 auto; }
+  .r-f5 h1 { font-size: 92px; color: var(--green); margin-top: 24px; }
+  .r-f5 .step { display: grid; grid-template-columns: 26px 1fr; gap: 20px; padding: 16px 0; border-top: 2px solid rgba(11,59,43,0.14); }
+  .r-f5 .step:last-child { border-bottom: 2px solid rgba(11,59,43,0.14); }
+  .r-f5 .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); margin-top: 9px; box-shadow: 0 0 0 6px rgba(226,176,38,0.22); }
+  .r-f5 .step h3 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 28px; letter-spacing: 0.03em; text-transform: uppercase; color: var(--green); margin: 0; }
+  .r-f5 .step p { margin: 5px 0 0; font-size: 23px; line-height: 1.38; color: #4E5257; }
+  .r-f5 .arch { width: 350px; height: 520px; align-self: center; }
+  .r-f5 .arch img { object-position: 50% 14%; }
+
+  .r-f6 { text-align: center; }
+  .r-f6 h1 { font-size: 96px; color: var(--green); margin-top: 22px; }
+  .r-f6 .seal { width: 180px; height: 180px; margin: 30px auto 0; }
+  .r-f6 .seal .big { font-size: 38px; }
+  .r-f6 .seal .small { font-size: 17px; margin-top: 8px; }
+  .r-f6 .xmas {
+    display: inline-block; margin-top: 22px; background: var(--green); color: #FFFFFF; border-radius: 999px;
+    font-family: "Archivo", sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; padding: 13px 26px;
+  }
+  .r-f6 .xmas b { color: var(--gold); }
+
+  .r-s1 .bottom { position: relative; }
+  .r-s1 h1 { font-size: 122px; margin-top: 28px; }
+  .r-s1 .lede { font-size: 44px; color: rgba(255,255,255,0.94); margin-top: 32px; max-width: 18ch; }
+
+  .r-s2 .formula { font-family: "Anton", sans-serif; font-size: 176px; line-height: 1; margin-top: 60px; }
+  .r-s2 .formula .x { color: var(--gold); font-size: 120px; }
+  .r-s2 .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 64px; }
+  .r-s2 .card { background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.16); border-radius: 24px; padding: 40px 36px; }
+  .r-s2 .card .n { font-family: "Anton", sans-serif; font-size: 92px; color: var(--gold); line-height: 1; }
+  .r-s2 .card h3 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 30px; letter-spacing: 0.06em; text-transform: uppercase; margin: 18px 0 10px; }
+  .r-s2 .card p { margin: 0; font-size: 26px; line-height: 1.42; color: rgba(255,255,255,0.8); }
+
+  .r-s3 .panel { background: linear-gradient(180deg, #0B3B2B 0%, #072A1F 100%); color: #FFFFFF; padding: 180px 64px 180px 56px; }
+  .r-s3 h1 { font-size: 96px; margin-top: 26px; }
+  .r-s3 .skillrow { display: flex; align-items: baseline; gap: 16px; padding: 22px 0; border-bottom: 2px solid rgba(255,255,255,0.16); font-family: "Archivo", sans-serif; font-weight: 800; font-size: 38px; }
+  .r-s3 .skillrow span { color: var(--chartreuse); font-size: 26px; font-family: "Inter", sans-serif; font-weight: 600; }
+  .r-s3 .infobox { margin-top: 40px; background: rgba(181,201,60,0.14); border: 2px solid rgba(181,201,60,0.45); border-radius: 20px; padding: 26px 30px; font-size: 28px; line-height: 1.45; color: rgba(255,255,255,0.92); }
+  .r-s3 .infobox b { color: var(--chartreuse); }
+  .r-s3 .footline { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .r-s3 .footline .right { text-align: left; }
+
+  .r-s4 .seal { width: 340px; height: 340px; margin: 56px auto 0; }
+  .r-s4 .seal .big { font-size: 62px; }
+  .r-s4 .seal .small { font-size: 22px; margin-top: 12px; }
+  .r-s4 h1 { font-size: 158px; color: var(--green); margin-top: 36px; text-align: center; }
+  .r-s4 .cta-band .qr { width: 190px; height: 190px; }
+  .r-s4 .cta-band .cta-num { font-size: 54px; }
+
+  .r-w1 .panel { background: linear-gradient(160deg, #072A1F 0%, #0B3B2B 70%, #17755A 140%); color: #FFFFFF; padding: 64px 72px; }
+  .r-w1 h1 { font-size: 92px; margin-top: 30px; }
+  .r-w1 .serif-accent { font-size: 36px; color: var(--gold); display: block; margin-top: 22px; }
+
+  .r-w2 .row { display: flex; gap: 48px; align-items: center; flex: 1 1 auto; }
+  .r-w2 h1 { font-size: 66px; }
+  .r-w2 .plate { width: 120px; height: 120px; padding: 12px; }
+  .r-w2 .plate img { width: 96px; height: 96px; }
+  .r-v1 .circles { display: flex; gap: 28px; justify-content: center; margin-top: 44px; }
+  .r-v1 .circle-ph { width: 212px; height: 212px; }
+  .r-v1 .circle-ph img { width: 212px; height: 212px; }
+
+  .r-v1 .circles { display: flex; gap: 28px; justify-content: center; margin-top: 44px; }
+  .r-v1 .circle-ph { width: 212px; height: 212px; }
+  .r-v1 .fees { background: #FFFFFF; border-radius: 24px; padding: 30px 36px; margin-top: 40px; color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,0.35); position: relative; }
+  .r-v1 .fees .frow { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 2px dashed rgba(11,59,43,0.18); font-size: 26px; }
+  .r-v1 .fees .frow:last-of-type { border-bottom: none; }
+  .r-v1 .fees .frow b { font-family: "Archivo", sans-serif; font-weight: 800; color: var(--green); }
+  .r-v1 .fees .frow .price { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 30px; color: var(--ink); }
+  .r-v1 .fees .fnote { font-size: 20px; color: #6B7076; margin-top: 14px; }
+  .r-v1 .sticker { position: absolute; top: -26px; right: 36px; }
+</style>
+</head>
+<body>
+
+<!-- F1 · Launch hero (1080x1080) -->
+<div class="art sq aurora-deep on-dark r-f1">
+  <div class="pad">
+    <div class="brandline">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <div class="mid">
+      <div class="copy">
+        <p class="kicker">Grade R to 12 · Worldwide</p>
+        <h1 class="display">School,<br>reimagined<span class="gold">.</span></h1>
+        <span class="serif-accent">Live classes, from anywhere in the world.</span>
+        <div class="chiprow" style="margin-top:38px">
+          <span class="chip chip-solid">100% live</span>
+          <span class="chip chip-line">Max 16 per class</span>
+        </div>
+      </div>
+      <div class="arch"><img src="assets/hero-collage.jpg" alt="" style="object-position:45% 45%"></div>
+    </div>
+    <div class="footline">
+      <span>WhatsApp us<small>+27 71 000 8159</small></span>
+      <span class="right">Apply now<small>triple4c.com/admissions</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- F2 · The formula (1080x1080) -->
+<div class="art sq aurora-ink on-dark r-f2">
+  <div class="pad">
+    <div class="brandline">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <p class="kicker" style="margin-top:64px">The Triple 4C formula</p>
+    <p class="formula">4<span class="x">×</span>4<span class="x">×</span>4<span class="x">×</span>16</p>
+    <div class="grid4">
+      <div class="card"><div class="n">4</div><h3>Days a week</h3><p>Monday to Thursday, with a three day weekend every week.</p></div>
+      <div class="card"><div class="n">4</div><h3>Hours a day</h3><p>Focused live blocks that fit a child's attention.</p></div>
+      <div class="card"><div class="n">4</div><h3>Lessons a day</h3><p>Four subjects taught properly, by a teacher on camera.</p></div>
+      <div class="card"><div class="n">16</div><h3>Learners max</h3><p>Every child seen, heard and known by name.</p></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="footline">
+      <span>Follows Cambridge<small>until final exams</small></span>
+      <span class="right">WhatsApp<small>+27 71 000 8159</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- F3 · No school run (1080x1080 photo) -->
+<div class="art sq r-f3">
+  <div class="ph"><img src="assets/classroom.jpg" alt="" style="object-position:50% 12%"></div>
+  <div class="scrim-bottom"></div>
+  <div class="pad">
+    <div class="toprow">
+      <span class="plate" style="width:104px;height:104px"><img src="assets/t4c-crest-transparent.png" alt=""></span>
+      <span class="topnote">Triple 4 Curriculum<br><b>Online School</b></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="bottom">
+      <span class="sticker">No traffic · No rushing</span>
+      <h1 class="display" style="color:#FFFFFF">No school<br>run<span class="gold">.</span></h1>
+      <p class="lede serif-accent">Live classes come to your child at home. Calm mornings, ready learners, lessons that start on time.</p>
+      <div class="chiprow" style="margin-top:34px">
+        <span class="chip chip-solid">4 days a week</span>
+        <span class="chip chip-line">4 hours a day</span>
+        <span class="chip chip-line">16 learners max</span>
+      </div>
+      <div class="footline" style="margin-top:36px;color:#FFFFFF">
+        <span>WhatsApp us<small>+27 71 000 8159</small></span>
+        <span class="right">Apply now<small>triple4c.com/admissions</small></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- F4 · Extra skills Fridays (1080x1080) -->
+<div class="art sq aurora-cream on-light r-f4">
+  <div class="pad">
+    <div class="brandline">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <div class="mid">
+      <div style="flex:1 1 auto;min-width:0">
+        <p class="kicker" style="color:var(--gold-ink)">Extra skills Fridays</p>
+        <h1 class="display">Fridays<br>build real<br>skills<span style="color:var(--gold-ink)">.</span></h1>
+        <p class="body" style="margin-top:28px;color:#44484D;font-size:30px">No sport drills and no busywork. Fridays at Triple 4C are for creating.</p>
+        <div style="margin-top:30px">
+          <div class="skillrow"><span>01</span> Coding</div>
+          <div class="skillrow"><span>02</span> Website building</div>
+          <div class="skillrow" style="border-bottom:none"><span>03</span> And lots more</div>
+        </div>
+      </div>
+      <div class="arch"><img src="assets/violin.jpg" alt="" style="object-position:50% 20%"></div>
+    </div>
+    <div class="footline">
+      <span>WhatsApp us<small>+27 71 000 8159</small></span>
+      <span class="right">Apply now<small>triple4c.com/admissions</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- F5 · Cambridge pathway (1080x1080) -->
+<div class="art sq aurora-sage on-light r-f5">
+  <div class="pad">
+    <div class="brandline">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <div class="mid">
+      <div style="flex:1 1 auto;min-width:0">
+        <p class="kicker" style="color:var(--gold-ink)">The Cambridge pathway</p>
+        <h1 class="display">From first steps to final exams<span style="color:var(--gold-ink)">.</span></h1>
+        <div style="margin-top:34px">
+          <div class="step"><span class="dot"></span><div><h3>Grade R · First steps</h3><p>Playful, guided foundational learning.</p></div></div>
+          <div class="step"><span class="dot"></span><div><h3>Core subjects &amp; languages</h3><p>Afrikaans, Kiswahili and isiZulu alongside core subjects.</p></div></div>
+          <div class="step"><span class="dot"></span><div><h3>Cambridge IGCSE</h3><p>Expert preparation with mock exams before test day.</p></div></div>
+          <div class="step"><span class="dot"></span><div><h3>Grade 12 final exams</h3><p>Step-by-step help registering at local exam centres.</p></div></div>
+        </div>
+      </div>
+      <div class="arch"><img src="assets/wonder.jpg" alt="" style="object-position:50% 12%"></div>
+    </div>
+    <p style="margin:0 0 26px;font-size:24px;color:#4E5257">Professional certified teachers, live in every lesson.</p>
+    <div class="footline">
+      <span>Follows Cambridge<small>until final exams</small></span>
+      <span class="right">WhatsApp<small>+27 71 000 8159</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- F6 · Enrol CTA (1080x1080) -->
+<div class="art sq aurora-gold on-light r-f6">
+  <div class="pad">
+    <div class="brandline" style="justify-content:center">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name" style="text-align:left">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <p class="kicker" style="margin-top:20px;color:rgba(26,28,30,0.62);text-align:center">Enrolment open · Term 1 2027</p>
+    <h1 class="display">Don&apos;t miss<br>out<span style="color:#FFFFFF">!</span></h1>
+    <div style="text-align:center;margin-top:20px"><span class="sticker sticker-green" style="transform:rotate(-3deg)">Limited spaces · Enrol now</span></div>
+    <div class="seal"><span class="big">4×4×4×16</span><span class="small">Triple 4C</span></div>
+    <p class="body" style="margin-top:18px;text-align:center;color:rgba(26,28,30,0.85);font-size:28px">16 learners per class · Follows the Cambridge curriculum until final exams</p>
+    <p style="text-align:center;margin:0"><span class="xmas">Christmas special: <b>10% off all terms</b> · Code CHRISTMAS10 · Until 26 Dec 2026</span></p>
+    <div class="spacer"></div>
+    <div class="cta-band">
+      <div class="qr"><img src="assets/qr-admissions-2027.png" alt=""></div>
+      <div>
+        <p class="cta-k">WhatsApp to enrol</p>
+        <p class="cta-num">+27 71 000 8159</p>
+        <p class="cta-url">triple4c.com/admissions</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S1 · Story hook (1080x1920 photo) -->
+<div class="art story r-s1">
+  <div class="ph"><img src="assets/learner3.jpg" alt="" style="object-position:50% 22%"></div>
+  <div class="scrim-bottom"></div>
+  <div class="pad">
+    <div class="toprow">
+      <span class="plate" style="width:120px;height:120px"><img src="assets/t4c-crest-transparent.png" alt=""></span>
+      <span class="topnote">Admissions open<br><b>Term 1 2027</b></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="bottom">
+      <span class="sticker">Grade R to 12 · Worldwide</span>
+      <h1 class="display" style="color:#FFFFFF">What if school<br>came to<br>you<span class="gold">?</span></h1>
+      <p class="lede serif-accent">Live teaching, capped at sixteen learners, from anywhere in the world.</p>
+      <div class="chiprow" style="margin-top:36px">
+        <span class="chip chip-solid">100% live</span>
+        <span class="chip chip-line">Cambridge pathway</span>
+      </div>
+      <div class="footline" style="margin-top:38px;color:#FFFFFF">
+        <span>WhatsApp us<small>+27 71 000 8159</small></span>
+        <span class="right">Apply now<small>triple4c.com/admissions</small></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S2 · Story formula (1080x1920) -->
+<div class="art story aurora-ink on-dark r-s2">
+  <div class="pad">
+    <div class="brandline">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <p class="kicker" style="margin-top:72px">The Triple 4C formula</p>
+    <p class="formula">4<span class="x">×</span>4<span class="x">×</span>4<span class="x">×</span>16</p>
+    <p class="body" style="margin-top:26px;color:rgba(255,255,255,0.85);font-size:36px">One formula. A calmer school week.</p>
+    <div class="grid4">
+      <div class="card"><div class="n">4</div><h3>Days a week</h3><p>Monday to Thursday, with a three day weekend every week.</p></div>
+      <div class="card"><div class="n">4</div><h3>Hours a day</h3><p>Focused live blocks that fit a child's attention.</p></div>
+      <div class="card"><div class="n">4</div><h3>Lessons a day</h3><p>Four subjects taught properly, by a teacher on camera.</p></div>
+      <div class="card"><div class="n">16</div><h3>Learners max</h3><p>Every child seen, heard and known by name.</p></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="hair" style="margin-bottom:32px"></div>
+    <div class="footline">
+      <span>Follows Cambridge<small>until final exams</small></span>
+      <span class="right">WhatsApp<small>+27 71 000 8159</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- S3 · Story skills Fridays (1080x1920 split) -->
+<div class="art story split r-s3">
+  <div class="pic" style="width:430px">
+    <img src="assets/violin.jpg" alt="" style="object-position:50% 18%">
+  </div>
+  <div class="panel">
+    <span class="daypill" style="display:inline-flex;align-self:flex-start;border:2px solid rgba(255,255,255,0.55);border-radius:999px;padding:10px 22px;font-family:'Archivo',sans-serif;font-weight:800;font-size:22px;letter-spacing:0.22em;text-transform:uppercase;color:#FFFFFF">Skills Fridays</span>
+    <h1 class="display" style="color:#FFFFFF">Extra<br>skills<br><span style="color:var(--chartreuse)">Fridays</span></h1>
+    <p style="margin-top:28px;font-size:32px;line-height:1.42;color:rgba(255,255,255,0.85)">No sport drills, no busywork. Real skills for the real world, every Friday.</p>
+    <div style="margin-top:36px">
+      <div class="skillrow"><span>01</span> Coding</div>
+      <div class="skillrow"><span>02</span> Website building</div>
+      <div class="skillrow"><span>03</span> And lots more</div>
+    </div>
+    <div class="infobox">Every Friday at Triple 4C — <b>build, code, create.</b> Skills your child keeps for life.</div>
+    <div class="spacer"></div>
+    <div class="footline" style="color:#FFFFFF">
+      <span>WhatsApp us<small>+27 71 000 8159</small></span>
+      <span class="right">Apply<small>triple4c.com/admissions</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- S4 · Story CTA (1080x1920) -->
+<div class="art story aurora-gold on-light r-s4">
+  <div class="pad">
+    <div class="brandline" style="justify-content:center">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name" style="text-align:left">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <p class="kicker" style="margin-top:52px;color:rgba(26,28,30,0.62);text-align:center">Enrolment open · Term 1 2027</p>
+    <h1 class="display">Don&apos;t miss<br>out<span style="color:#FFFFFF">!</span></h1>
+    <div class="seal"><span class="big">4×4×4×16</span><span class="small">Triple 4C</span></div>
+    <p class="body" style="margin-top:40px;text-align:center;color:rgba(26,28,30,0.85);font-size:36px">16 learners per class<br>Follows the Cambridge curriculum until final exams</p>
+    <div class="spacer"></div>
+    <div class="cta-band">
+      <div class="qr"><img src="assets/qr-admissions-2027.png" alt=""></div>
+      <div>
+        <p class="cta-k">WhatsApp to enrol</p>
+        <p class="cta-num">+27 71 000 8159</p>
+        <p class="cta-url">triple4c.com/admissions</p>
+      </div>
+    </div>
+    <div class="footline" style="margin-top:34px;border-top-color:rgba(26,28,30,0.35);color:var(--ink)">
+      <span>Christmas special<small>10% off · code CHRISTMAS10 · until 26 Dec 2026</small></span>
+      <span class="right">Grade R to 12<small>100% live · worldwide</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- W1 · X wide (1600x900 split) -->
+<div class="art wide-x split r-w1">
+  <div class="panel">
+    <div class="brandline">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <p class="kicker" style="margin-top:56px">Grade R to 12 · Worldwide</p>
+    <h1 class="display">School,<br>reimagined<span class="gold">.</span></h1>
+    <span class="serif-accent">Live classes, capped at sixteen.</span>
+    <div class="chiprow" style="margin-top:36px">
+      <span class="chip chip-solid">4 days a week</span>
+      <span class="chip chip-line">Cambridge pathway</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="footline" style="color:#FFFFFF">
+      <span>WhatsApp<small>+27 71 000 8159</small></span>
+      <span class="right">triple4c.com/admissions<small>Enrolment open</small></span>
+    </div>
+  </div>
+  <div class="pic" style="width:720px">
+    <img src="assets/hero-collage.jpg" alt="" style="object-position:55% 40%">
+  </div>
+</div>
+
+<!-- W2 · LinkedIn/Facebook card (1200x627) -->
+<div class="art wide-li aurora-deep on-dark r-w2">
+  <div class="pad">
+    <div class="row">
+      <span class="plate"><img src="assets/t4c-crest-transparent.png" alt=""></span>
+      <div>
+        <h1 class="display">Live classes.<br>Small classes.<br><span class="gold">Big futures.</span></h1>
+        <div class="chiprow" style="margin-top:26px">
+          <span class="chip chip-solid" style="font-size:19px;padding:10px 20px">4 days a week</span>
+          <span class="chip chip-line" style="font-size:19px;padding:10px 20px">Cambridge pathway</span>
+          <span class="chip chip-line" style="font-size:19px;padding:10px 20px">Max 16 per class</span>
+        </div>
+      </div>
+    </div>
+    <div class="footline" style="font-size:24px">
+      <span>Triple 4 Curriculum Online School<small>Grade R to 12 · 100% live</small></span>
+      <span class="right">triple4c.com/admissions<small>WhatsApp +27 71 000 8159</small></span>
+    </div>
+  </div>
+</div>
+
+<!-- V1 · Admissions poster (1080x1350) -->
+<div class="art vert aurora-deep on-dark r-v1">
+  <div class="pad">
+    <div class="brandline" style="justify-content:center">
+      <img class="crest" src="assets/t4c-crest-transparent.png" alt="">
+      <p class="name" style="text-align:left">Triple 4 Curriculum<small>Online School</small></p>
+    </div>
+    <p class="kicker" style="margin-top:40px;text-align:center">Admissions open</p>
+    <h1 class="display" style="font-size:118px;text-align:center;margin-top:22px">Term 1 2027<span class="gold">.</span></h1>
+    <p class="serif-accent" style="text-align:center;font-size:34px;color:rgba(255,255,255,0.9);margin-top:18px">Live classes begin 11 January 2027, from anywhere in the world.</p>
+    <div class="circles">
+      <div class="circle-ph"><img src="assets/classroom.jpg" alt="" style="object-position:50% 25%"></div>
+      <div class="circle-ph"><img src="assets/wonder.jpg" alt="" style="object-position:50% 12%"></div>
+      <div class="circle-ph"><img src="assets/violin.jpg" alt="" style="object-position:50% 18%"></div>
+    </div>
+    <div class="fees">
+      <span class="sticker">Christmas special · 10% off</span>
+      <div class="frow"><b>Foundation · Grade R to 3</b><span class="price">R 1 500 / month</span></div>
+      <div class="frow"><b>Intermediate · Grade 4 to 6</b><span class="price">R 2 500 / month</span></div>
+      <div class="frow"><b>Senior · Grade 7 to 9</b><span class="price">R 3 500 / month</span></div>
+      <div class="frow"><b>FET · Grade 10 to 12</b><span class="price">R 4 500 / month</span></div>
+      <p class="fnote">Monthly tuition. Annual registration fee applies. Final exam fees excluded. Code CHRISTMAS10 until 26 December 2026.</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="cta-band">
+      <div class="qr"><img src="assets/qr-admissions-2027.png" alt=""></div>
+      <div>
+        <p class="cta-k">WhatsApp to enrol</p>
+        <p class="cta-num">+27 71 000 8159</p>
+        <p class="cta-url">triple4c.com/admissions · 16 per class · Cambridge pathway</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (!q.has("export") && window.self === window.top) return;
+    document.documentElement.classList.add("export");
+    const p = parseInt(q.get("p") || "1", 10);
+    if (p > 1) {
+      const t = document.querySelectorAll(".art")[p - 1];
+      if (t) requestAnimationFrame(() => scrollTo(0, t.offsetTop));
+    }
+  })();
+</script>
+</body>
+</html>
