@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Triple 4 Curriculum · Teacher Prospectus 2027</title>
+<style>
+  @font-face { font-family: "Anton"; src: url("assets/Anton-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Archivo"; src: url("assets/Archivo-Variable.ttf") format("truetype-variations"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Inter"; src: url("assets/inter-latin.woff2") format("woff2"); font-weight: 400 600; font-display: block; }
+
+  :root {
+    --paper: #FAF9F5; --ink: #1A1C1E; --green: #0B3B2B; --forest: #072A1F;
+    --gold: #E2B026; --gold-ink: #8A6A10; --brass: #B8912E; --sage: #DCE8E1;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", sans-serif; color: var(--ink); background: #2a2c2a; }
+  @page { size: A4 portrait; margin: 0; }
+  .page {
+    width: 210mm; height: 297mm; margin: 0 auto 10mm; position: relative; overflow: hidden;
+    background: var(--paper); page-break-after: always; break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* ---------- shared ---------- */
+  .pad { padding: 16mm 17mm 18mm; height: 100%; display: flex; flex-direction: column; }
+  .kicker { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 10.5pt; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-ink); }
+  .kicker-green { color: var(--green); }
+  h2.display { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 0.98; letter-spacing: 0.01em; color: var(--green); }
+  .lede { font-family: var(--serif); font-style: italic; font-size: 14.5pt; line-height: 1.45; color: #3d4148; }
+  .body { font-size: 11.5pt; line-height: 1.55; color: #33373d; }
+  .body b { color: var(--ink); }
+  .rule { height: 3px; background: var(--gold); flex: 0 0 auto; }
+  .rule-thin { height: 1.5px; background: rgba(26,28,30,0.16); flex: 0 0 auto; }
+  .ghostnum {
+    position: absolute; font-family: "Anton", sans-serif; color: transparent;
+    -webkit-text-stroke: 2px rgba(11,59,43,0.16); line-height: 1; pointer-events: none; user-select: none;
+  }
+  .pagefoot {
+    position: absolute; left: 17mm; right: 17mm; bottom: 10mm;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1.5px solid rgba(26,28,30,0.14); padding-top: 4mm;
+    font-family: "Archivo", sans-serif; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #7a7f86;
+  }
+  .pagefoot .pg { color: var(--gold-ink); font-weight: 800; }
+
+  .statstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .statstrip .stat { background: var(--green); color: #fff; border-radius: 4mm; padding: 5mm 5mm 4.5mm; }
+  .statstrip .stat .n { font-family: "Anton", sans-serif; font-size: 30pt; line-height: 1; color: var(--gold); }
+  .statstrip .stat .l { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; margin-top: 2.5mm; }
+  .statstrip .stat .d { font-size: 8.8pt; color: rgba(255,255,255,0.78); margin-top: 1.5mm; line-height: 1.4; }
+
+  .cardrow { display: grid; gap: 4mm; }
+  .card { background: #FFFFFF; border: 1.5px solid rgba(11,59,43,0.14); border-radius: 4mm; padding: 5mm 5.5mm; }
+  .card h3 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 12pt; letter-spacing: 0.04em; text-transform: uppercase; color: var(--green); margin-bottom: 2mm; }
+  .card p { font-size: 10.5pt; line-height: 1.5; color: #3d4148; }
+  .card p + p { margin-top: 2mm; }
+
+  .steps { display: flex; flex-direction: column; gap: 3.6mm; }
+  .step { display: grid; grid-template-columns: 11mm 1fr; gap: 4mm; align-items: start; }
+  .step .no {
+    width: 11mm; height: 11mm; border-radius: 50%; background: var(--gold); color: var(--forest);
+    font-family: "Archivo", sans-serif; font-weight: 800; font-size: 13pt;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .step h4 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 12pt; color: var(--ink); margin: 1mm 0 1.2mm; }
+  .step p { font-size: 10.8pt; line-height: 1.5; color: #3d4148; }
+  .step p b { color: var(--ink); }
+  .step code, .urlpill code { font-family: "Archivo", sans-serif; font-weight: 700; background: rgba(11,59,43,0.09); border-radius: 1.6mm; padding: 0.4mm 2mm; font-size: 9.8pt; color: var(--green); white-space: nowrap; }
+
+  /* screenshot frame with browser chrome */
+  .shot { background: #fff; border: 1.5px solid rgba(26,28,30,0.16); border-radius: 4mm; overflow: hidden; box-shadow: 0 10mm 24mm rgba(11,59,43,0.13); }
+  .shot .bar { display: flex; align-items: center; gap: 3mm; background: #EFEDE4; padding: 2.6mm 4mm; border-bottom: 1.5px solid rgba(26,28,30,0.1); }
+  .shot .dot { width: 3mm; height: 3mm; border-radius: 50%; }
+  .shot .urlpill { margin-left: 2mm; background: #fff; border: 1.5px solid rgba(26,28,30,0.12); border-radius: 999px; padding: 1.4mm 5mm; font-size: 9pt; font-weight: 600; color: #4a4f56; }
+  .shot img { width: 100%; display: block; }
+  .shot figcaption { padding: 3mm 5mm 3.6mm; font-size: 9.5pt; color: #5b6068; border-top: 1.5px solid rgba(26,28,30,0.08); }
+  .shot figcaption b { color: var(--green); }
+
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .imgcard { border-radius: 4mm; overflow: hidden; border: 1.5px solid rgba(26,28,30,0.12); }
+  .imgcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  table.fees { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  table.fees th { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; background: var(--green); padding: 3.2mm 4mm; text-align: left; }
+  table.fees th:last-child { text-align: right; }
+  table.fees td { padding: 3.2mm 4mm; border-bottom: 1.5px dashed rgba(11,59,43,0.2); color: #33373d; }
+  table.fees td:last-child { text-align: right; font-family: "Archivo", sans-serif; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  table.fees tr:nth-child(even) td { background: rgba(11,59,43,0.045); }
+
+  .notebox { background: var(--sage); border-radius: 4mm; padding: 5mm 6mm; }
+  .notebox h4 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 10.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 2mm; }
+  .notebox p { font-size: 10.5pt; line-height: 1.5; color: #33373d; }
+  .notebox p + p { margin-top: 2mm; }
+
+  .checklist { display: flex; flex-direction: column; }
+  .checklist .item { display: grid; grid-template-columns: 9mm 1fr; gap: 3.5mm; padding: 3.2mm 0; border-bottom: 1.5px solid rgba(26,28,30,0.1); align-items: start; }
+  .checklist .box { width: 6mm; height: 6mm; border: 2.5px solid var(--green); border-radius: 1.6mm; margin-top: 1mm; }
+  .checklist .item b { font-size: 11pt; color: var(--ink); }
+  .checklist .item p { font-size: 10.3pt; color: #4a4f56; line-height: 1.45; margin-top: 0.8mm; }
+
+  /* ---------- cover (editorial, cream) ---------- */
+  .cover .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cover .masthead { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 11pt; letter-spacing: 0.34em; text-transform: uppercase; color: var(--ink); text-align: right; line-height: 1.9; }
+  .cover .masthead span { display: block; color: var(--gold-ink); font-size: 9.5pt; }
+  .cover h1 { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 0.92; letter-spacing: 0.005em; color: var(--ink); font-size: 92pt; margin-top: 30mm; }
+  .cover h1 .hollow { color: transparent; -webkit-text-stroke: 2.5px var(--ink); }
+  .cover h1 .gold { color: var(--gold); -webkit-text-stroke: 0; }
+  .cover .sub { font-family: var(--serif); font-style: italic; font-size: 17pt; line-height: 1.4; color: #3d4148; margin-top: 9mm; max-width: 34ch; }
+  .cover .photostrip { position: absolute; left: 0; right: 0; bottom: 0; height: 74mm; display: grid; grid-template-columns: 1.25fr 1fr 1fr; }
+  .cover .photostrip .phimg { overflow: hidden; }
+  .cover .photostrip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover .edition {
+    position: absolute; left: 17mm; bottom: 79mm;
+    font-family: "Archivo", sans-serif; font-weight: 800; font-size: 10pt; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold-ink);
+  }
+
+  /* ---------- section divider ---------- */
+  .divider { background: var(--forest); color: #fff; }
+  .divider .ghostnum { -webkit-text-stroke-color: rgba(226,176,38,0.35); }
+  .divider h2 { font-size: 64pt; color: #fff; }
+  .divider .lede { color: rgba(255,255,255,0.85); }
+  .divider .pagefoot { border-top-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.55); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ COVER ══════════ -->
+<section class="page cover">
+  <div class="pad">
+    <div class="top">
+      <img src="assets/t4c-crest-transparent.png" alt="" style="width:26mm;height:26mm;display:block">
+      <p class="masthead">Triple 4 Curriculum<span>Online School · Est. for Grade R to 12</span></p>
+    </div>
+    <h1>Teach<span class="hollow">.</span><br>Live<span class="gold">.</span><br><span class="hollow">Inspire</span><span class="gold">.</span></h1>
+    <p class="sub">A professional prospectus for teachers joining an international online school built around small classes, live lessons and real-world skills.</p>
+    <p class="edition">Teacher Prospectus · 2027 Intake</p>
+  </div>
+  <div class="photostrip">
+    <div class="phimg"><img src="assets/hero-collage.jpg" alt="" style="object-position:50% 42%"></div>
+    <div class="phimg"><img src="assets/wonder.jpg" alt="" style="object-position:50% 12%"></div>
+    <div class="phimg"><img src="assets/violin.jpg" alt="" style="object-position:50% 20%"></div>
+  </div>
+</section>
+
+<!-- ══════════ CONTENTS ══════════ -->
+<section class="page">
+  <div class="pad">
+    <p class="kicker">Inside this prospectus</p>
+    <h2 class="display" style="font-size:44pt;margin-top:6mm">Start here</h2>
+    <div class="rule" style="margin:7mm 0 8mm"></div>
+    <div class="cardrow" style="grid-template-columns:1fr 1fr">
+      <div class="card"><h3>Section 1 · The school</h3><p>Our educational philosophy, the phase-by-phase curriculum, how a school day works, and admissions and fees for learners.</p></div>
+      <div class="card"><h3>Section 2 · Teach with us</h3><p>Step-by-step: apply to teach, upload your documents, register your own children, schedule your classes and publish learning material.</p></div>
+    </div>
+    <p class="lede" style="margin-top:9mm">This prospectus is for professional teachers who want calm mornings, small classes and lessons that matter. Everything inside is taken from how Triple 4 Curriculum works today at triple4c.com.</p>
+    <div class="spacer" style="flex:1 1 auto"></div>
+    <div class="statstrip">
+      <div class="stat"><div class="n">4·4·4·16</div><div class="l">The model</div><div class="d">Days a week, hours a day, lessons a day, learners maximum.</div></div>
+      <div class="stat"><div class="n">100%</div><div class="l">Live lessons</div><div class="d">Certified teachers on camera, every lesson.</div></div>
+      <div class="stat"><div class="n">R–12</div><div class="l">Grade range</div><div class="d">Cambridge curriculum through to final exams.</div></div>
+      <div class="stat"><div class="n">2027</div><div class="l">Term 1 starts</div><div class="d">Live classes begin 11 January 2027.</div></div>
+    </div>
+    <div style="margin-top:8mm" class="notebox">
+      <h4>How to use this prospectus</h4>
+      <p>Read Section 1 for the school itself. If you are ready to teach, go straight to Section 2 and follow the numbered steps with the screenshots. You will need a laptop or tablet, a stable internet connection, and your teaching documents ready.</p>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Triple 4 Curriculum · Teacher Prospectus 2027</span><span class="pg">02</span></div>
+</section>
+
+<!-- ══════════ 1.1 PHILOSOPHY ══════════ -->
+<section class="page">
+  <span class="ghostnum" style="font-size:120pt;top:6mm;right:10mm">01</span>
+  <div class="pad">
+    <p class="kicker">Section 1 · The school</p>
+    <h2 class="display" style="font-size:46pt;margin-top:5mm">Education that<br>protects childhood</h2>
+    <div class="rule" style="margin:5mm 0 6mm;width:38mm"></div>
+    <p class="body">Triple 4 Curriculum runs on a simple, deliberate rhythm: <b>four days a week, four hours a day, four lessons a day</b>. Live teaching happens Monday to Thursday. Friday belongs to skills, projects and catch-up. Classes are capped at <b>sixteen learners</b>, so every child is known by name and no one hides behind a muted microphone.</p>
+    <p class="body" style="margin-top:4mm">That rhythm is the philosophy. Young attention has a limit, and a full school day of screens works against it. Four focused hours protect concentration, prevent screen fatigue, and give learners time for sport, hobbies, family and rest — the things that make learning stick.</p>
+    <div class="twocol" style="margin-top:8mm">
+      <div class="imgcard" style="height:50mm"><img src="assets/classroom.jpg" alt="" style="object-position:50% 25%"></div>
+      <div>
+        <div class="card" style="height:100%">
+          <h3>Why four hours works</h3>
+          <p><b>No dead time.</b> With sixteen learners there is no crowd control and no long transitions. Four hours are pure live instruction.</p>
+          <p><b>Targeted homework.</b> Short, purposeful tasks keep learners exam-ready without busywork or burned evenings.</p>
+          <p><b>Real-world Fridays.</b> Coding, website building, design, business and creative projects: skills learners keep for life.</p>
+        </div>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:4mm">School should inspire children, not exhaust them. We moved online and capped classes at sixteen so the week fits around childhood instead of consuming it.</p>
+    <div class="cardrow" style="grid-template-columns:1fr 1fr 1fr;margin-top:4mm">
+      <div class="card"><h3>Calm mornings</h3><p>No school run, no traffic. Learners join live classes from home and are ready within minutes.</p></div>
+      <div class="card"><h3>Known by name</h3><p>Sixteen learners maximum. Every child is seen, heard and answered in every lesson.</p></div>
+      <div class="card"><h3>Real-world Fridays</h3><p>Coding, website building, design and enterprise projects. Skills learners keep for life.</p></div>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Section 1 · Educational philosophy</span><span class="pg">03</span></div>
+</section>
+
+<!-- ══════════ 1.2 PHASES ══════════ -->
+<section class="page">
+  <span class="ghostnum" style="font-size:120pt;top:6mm;right:10mm">02</span>
+  <div class="pad">
+    <p class="kicker">Section 1 · The school</p>
+    <h2 class="display" style="font-size:46pt;margin-top:5mm">Every stage,<br>covered</h2>
+    <div class="rule" style="margin:7mm 0 8mm;width:38mm"></div>
+    <p class="body">We follow the <b>Cambridge curriculum from Grade R through to final exams</b>, with guided academic support at every stage. Core subjects are taught live in every phase, alongside regional languages including Afrikaans, Kiswahili and isiZulu.</p>
+    <div class="cardrow" style="grid-template-columns:1fr 1fr;margin-top:8mm">
+      <div class="card"><h3>Foundation · Grade R to 3</h3><p>Playful, sensory early learning. Short, active segments, songs, props and movement keep young learners engaged with minimal screen fatigue. Parents help Foundation learners log in; beyond that, classrooms are teacher-led.</p></div>
+      <div class="card"><h3>Intermediate · Grade 4 to 6</h3><p>Core mastery and inquiry. Strong foundations in language, mathematics and the sciences, with structured homework and early study habits.</p></div>
+      <div class="card"><h3>Senior · Grade 7 to 9</h3><p>Depth and subject choice. Learners deepen subject knowledge and prepare for the IGCSE pathway with guided projects and assessments.</p></div>
+      <div class="card"><h3>FET · Grade 10 to 12</h3><p><b>Cambridge IGCSE</b> preparation in the FET years, comprehensive mock exams before test day, and step-by-step guidance to register at local exam centres for the <b>Grade 12 final examinations</b>.</p></div>
+    </div>
+    <div class="notebox" style="margin-top:8mm">
+      <h4>Assessment at every stage</h4>
+      <p>Formal term assessments and termly progress reports keep parents informed. Every live lesson is recorded for enrolled families, so a learner who is ill or travelling can catch up without falling behind.</p>
+    </div>
+    <div style="margin-top:8mm;background:#fff;border:1.5px solid rgba(11,59,43,0.16);border-radius:4mm;padding:6mm 7mm">
+      <p style="text-align:center;font-family:Archivo,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold-ink)">The journey, Grade R to finals</p>
+      <div style="display:flex;align-items:center;margin-top:5mm">
+        <div style="flex:1;text-align:center"><div style="font-family:Anton,sans-serif;font-size:20pt;color:var(--green)">R–3</div><div style="font-size:9pt;color:#5b6068;margin-top:1mm">Foundation</div></div>
+        <div style="flex:0 0 10mm;border-top:3px solid var(--gold)"></div>
+        <div style="flex:1;text-align:center"><div style="font-family:Anton,sans-serif;font-size:20pt;color:var(--green)">4–6</div><div style="font-size:9pt;color:#5b6068;margin-top:1mm">Intermediate</div></div>
+        <div style="flex:0 0 10mm;border-top:3px solid var(--gold)"></div>
+        <div style="flex:1;text-align:center"><div style="font-family:Anton,sans-serif;font-size:20pt;color:var(--green)">7–9</div><div style="font-size:9pt;color:#5b6068;margin-top:1mm">Senior</div></div>
+        <div style="flex:0 0 10mm;border-top:3px solid var(--gold)"></div>
+        <div style="flex:1;text-align:center"><div style="font-family:Anton,sans-serif;font-size:20pt;color:var(--green)">10–12</div><div style="font-size:9pt;color:#5b6068;margin-top:1mm">FET · IGCSE</div></div>
+        <div style="flex:0 0 10mm;border-top:3px solid var(--gold)"></div>
+        <div style="flex:1;text-align:center"><div style="font-family:Anton,sans-serif;font-size:20pt;color:var(--gold-ink)">FINALS</div><div style="font-size:9pt;color:#5b6068;margin-top:1mm">Grade 12 exams</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Section 1 · Phase breakdown</span><span class="pg">04</span></div>
+</section>
+
+<!-- ══════════ 1.3 A DAY AT T4C ══════════ -->
+<section class="page">
+  <span class="ghostnum" style="font-size:120pt;top:6mm;right:10mm">03</span>
+  <div class="pad">
+    <p class="kicker">Section 1 · The school</p>
+    <h2 class="display" style="font-size:46pt;margin-top:5mm">A day at<br>Triple 4C</h2>
+    <div class="rule" style="margin:7mm 0 8mm;width:38mm"></div>
+    <p class="body">Teaching runs <b>Monday to Thursday</b>. Each day has four live lessons inside a four hour window. Fridays are for skills, projects, catch-up and support.</p>
+    <div style="margin-top:8mm;background:#fff;border:1.5px solid rgba(11,59,43,0.16);border-radius:4mm;padding:6mm 7mm">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;text-align:center">
+        <div><div style="font-family:Archivo,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:0.16em;color:var(--gold-ink)">LESSON 1</div><div style="font-family:Anton,sans-serif;font-size:26pt;color:var(--green);margin-top:2mm">LIVE</div><div style="font-size:9.5pt;color:#5b6068;margin-top:1.5mm">Teacher on camera<br>16 learners</div></div>
+        <div><div style="font-family:Archivo,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:0.16em;color:var(--gold-ink)">LESSON 2</div><div style="font-family:Anton,sans-serif;font-size:26pt;color:var(--green);margin-top:2mm">LIVE</div><div style="font-size:9.5pt;color:#5b6068;margin-top:1.5mm">Questions answered<br>in real time</div></div>
+        <div><div style="font-family:Archivo,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:0.16em;color:var(--gold-ink)">LESSON 3</div><div style="font-family:Anton,sans-serif;font-size:26pt;color:var(--green);margin-top:2mm">LIVE</div><div style="font-size:9.5pt;color:#5b6068;margin-top:1.5mm">Four subjects<br>taught properly</div></div>
+        <div><div style="font-family:Archivo,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:0.16em;color:var(--gold-ink)">LESSON 4</div><div style="font-family:Anton,sans-serif;font-size:26pt;color:var(--green);margin-top:2mm">LIVE</div><div style="font-size:9.5pt;color:#5b6068;margin-top:1.5mm">Then the day<br>is done</div></div>
+      </div>
+      <div class="rule-thin" style="margin:5mm 0"></div>
+      <p style="text-align:center;font-size:10.5pt;color:#4a4f56">Every lesson is recorded for enrolled families · Mocks and assessments built into the term · Fridays for skills and projects</p>
+    </div>
+    <div class="twocol" style="margin-top:8mm">
+      <div class="card">
+        <h3>How delivery works</h3>
+        <p><b>Live first.</b> A certified professional teacher is on camera for the full lesson, teaching, facilitating and mentoring.</p>
+        <p><b>Recorded catch-up.</b> Lessons are recorded so illness or travel never means falling behind.</p>
+        <p><b>Assessed always.</b> Quizzes, assignments, mock exams and termly reports track every learner.</p>
+      </div>
+      <div class="card" style="background:var(--green);border-color:var(--green)">
+        <h3 style="color:var(--gold)">What you need</h3>
+        <p style="color:rgba(255,255,255,0.88)">A laptop or tablet with camera and microphone, a stable internet connection, and a browser such as Chrome, Edge or Safari. Headphones are recommended. A quiet, school-appropriate space helps every learner focus.</p>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:9mm">No school run. No queues, no bells, no lost mornings. Learners join from home and are in class within minutes.</p>
+  </div>
+  <div class="pagefoot"><span>Section 1 · Daily timetable &amp; delivery</span><span class="pg">05</span></div>
+</section>
+
+<!-- ══════════ 1.4 ADMISSIONS & FEES ══════════ -->
+<section class="page">
+  <span class="ghostnum" style="font-size:120pt;top:6mm;right:10mm">04</span>
+  <div class="pad">
+    <p class="kicker">Section 1 · The school</p>
+    <h2 class="display" style="font-size:46pt;margin-top:5mm">Admissions<br>&amp; fees</h2>
+    <div class="rule" style="margin:7mm 0 8mm;width:38mm"></div>
+    <div class="steps">
+      <div class="step"><span class="no">1</span><div><h4>Apply online</h4><p>Parents complete the application at <code>triple4c.com/onboarding</code> and choose the phase. Progress saves on the device, so families can stop and resume.</p></div></div>
+      <div class="step"><span class="no">2</span><div><h4>Submit documents</h4><p>Learner ID or passport, birth certificate, most recent report, and parent ID with proof of residence. Documents can be added later from the dashboard.</p></div></div>
+      <div class="step"><span class="no">3</span><div><h4>Choose how to pay</h4><p>Monthly or annual tuition by card through PayFast, by EFT bank transfer, or a scholarship application.</p></div></div>
+      <div class="step"><span class="no">4</span><div><h4>Confirm and timetable</h4><p>Admissions verifies records, confirms the place, and the learner appears on the class timetable for Term 1.</p></div></div>
+    </div>
+    <table class="fees" style="margin-top:9mm">
+      <tr><th>Phase</th><th>Grades</th><th>Monthly tuition</th></tr>
+      <tr><td>Foundation</td><td>Grade R to 3</td><td>R 1 500 / month</td></tr>
+      <tr><td>Intermediate</td><td>Grade 4 to 6</td><td>R 2 500 / month</td></tr>
+      <tr><td>Senior</td><td>Grade 7 to 9</td><td>R 3 500 / month</td></tr>
+      <tr><td>FET</td><td>Grade 10 to 12</td><td>R 4 500 / month</td></tr>
+    </table>
+    <div class="notebox" style="margin-top:7mm">
+      <h4>Good to know</h4>
+      <p>An annual registration and application fee applies. All fees are exclusive of final exam fees, including Cambridge International Grade 12 final exams and the yearly Cambridge International registration, which are invoiced separately. Payments can be made in ZAR, USD or GBP at the payment-date exchange rate.</p>
+      <p><b>Christmas special:</b> 10% off all terms for new registrations with code <b>CHRISTMAS10</b> until 26 December 2026.</p>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Section 1 · Admissions &amp; fees</span><span class="pg">06</span></div>
+</section>
+
+<!-- ══════════ SECTION 2 DIVIDER ══════════ -->
+<section class="page divider">
+  <span class="ghostnum" style="font-size:150pt;top:4mm;right:8mm">02</span>
+  <div class="pad">
+    <img class="plate" src="assets/t4c-crest-transparent.png" alt="" style="width:22mm;height:22mm;padding:2mm;align-self:flex-start">
+    <p class="kicker" style="color:var(--gold);margin-top:26mm">Section 2 · For teachers</p>
+    <h2 class="display" style="margin-top:8mm">Teach at<br>Triple 4C</h2>
+    <p class="lede" style="margin-top:8mm;max-width:30ch">Your application, your documents, your own children, your timetable, and your learning material. Step by step, with the real pages shown.</p>
+    <div class="spacer" style="flex:1 1 auto"></div>
+    <div class="photostrip" style="position:relative;height:62mm;display:grid;grid-template-columns:1fr 1.3fr;border-radius:4mm;overflow:hidden">
+      <div class="phimg" style="overflow:hidden"><img src="assets/lungile.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block"></div>
+      <div class="phimg" style="overflow:hidden"><img src="assets/hero-collage.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block"></div>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Section 2 · Teach with Triple 4 Curriculum</span><span class="pg">07</span></div>
+</section>
+
+<!-- ══════════ 2.1 APPLY: STEPS 1–3 ══════════ -->
+<section class="page">
+  <div class="pad">
+    <p class="kicker">Section 2 · Apply to teach</p>
+    <h2 class="display" style="font-size:42pt;margin-top:5mm">Apply in six steps</h2>
+    <div class="rule" style="margin:6mm 0 7mm;width:38mm"></div>
+    <div class="steps">
+      <div class="step"><span class="no">1</span><div><h4>Go to the application page and choose Teacher</h4><p>Open <code>triple4c.com/onboarding</code>. One tap on the <b>Teacher</b> card advances you. Your progress saves on the device after every step, so you can close the tab and resume later.</p></div></div>
+      <div class="step"><span class="no">2</span><div><h4>Pick the phase you will teach</h4><p>Foundation, Intermediate, Senior or FET. You can discuss changes with admissions later.</p></div></div>
+      <div class="step"><span class="no">3</span><div><h4>Create your account</h4><p>Continue with Google, or use your email and a password of at least six characters. Add a professional profile photo if you wish. Keep these login details safe: they become your teacher login.</p></div></div>
+    </div>
+    <figure class="shot" style="margin-top:8mm">
+      <div class="bar"><span class="dot" style="background:#e0655a"></span><span class="dot" style="background:#e2b026"></span><span class="dot" style="background:#3d9d74"></span><span class="urlpill">triple4c.com/onboarding</span></div>
+      <img src="assets/screenshots/shot-01-role.png" alt="Application step 1: choose Teacher">
+      <figcaption><b>Step 1 in action.</b> Choose <b>Teacher</b>. The teacher path covers identity verification, qualifications, background checks, history and payroll.</figcaption>
+    </figure>
+  </div>
+  <div class="pagefoot"><span>Section 2 · Applying to teach</span><span class="pg">08</span></div>
+</section>
+
+<!-- ══════════ 2.2 DOCUMENTS ══════════ -->
+<section class="page">
+  <div class="pad">
+    <p class="kicker">Section 2 · Apply to teach</p>
+    <h2 class="display" style="font-size:42pt;margin-top:5mm">Documents &amp; qualifications</h2>
+    <div class="rule" style="margin:6mm 0 7mm;width:38mm"></div>
+    <div class="steps">
+      <div class="step"><span class="no">4</span><div><h4>Verify your identity</h4><p>Enter your ID type and number (stored masked, last three digits only) and confirm your proof of address. Upload boxes accept <b>JPG, PNG, WebP or PDF, up to 10 MB</b> each. On a phone you can take a photo or pick from your gallery. Anything marked “optional now” can be added before approval when admissions prompts you.</p></div></div>
+      <div class="step"><span class="no">5</span><div><h4>Qualifications and background consent</h4><p>Highest degree, field of study, teaching certificate, and degree scans. Consent to a criminal record check is requested here for child-safety clearance. Certificates and consent are needed before approval.</p></div></div>
+      <div class="step"><span class="no">6</span><div><h4>Experience, reference and payroll</h4><p>Years of experience, a verified reference contact, and your resume. Tax and banking details are optional now and only needed at your first payout. Raw banking details are never stored in the app.</p></div></div>
+    </div>
+    <figure class="shot" style="margin-top:7mm">
+      <div class="bar"><span class="dot" style="background:#e0655a"></span><span class="dot" style="background:#e2b026"></span><span class="dot" style="background:#3d9d74"></span><span class="urlpill">triple4c.com/onboarding · Step 4 of 6</span></div>
+      <img src="assets/screenshots/shot-04-identity.png" alt="Application step 4: identity verification and document uploads">
+      <figcaption><b>Step 4 in action.</b> Drag and drop or browse to upload. Files must be JPG, PNG, WebP or PDF, max 10 MB. Everything uploads to private, POPIA-protected storage.</figcaption>
+    </figure>
+    <div class="notebox" style="margin-top:7mm">
+      <h4>After you submit</h4>
+      <p>Your application is logged as <b>pending</b>. An administrator verifies your documents and consent, then approves or rejects the application. Once approved and access is granted, <b>sign out and sign back in</b> so your teacher role loads, then open your dashboard. You can track your application status from the registration panel on your dashboard at any time.</p>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Section 2 · Documents &amp; review</span><span class="pg">09</span></div>
+</section>
+
+<!-- ══════════ 2.3 YOUR KIDS ══════════ -->
+<section class="page">
+  <div class="pad">
+    <p class="kicker">Section 2 · For teacher-parents</p>
+    <h2 class="display" style="font-size:42pt;margin-top:5mm">Register your<br>own children</h2>
+    <div class="rule" style="margin:6mm 0 7mm;width:38mm"></div>
+    <p class="body">Teachers can enrol their own children from their teacher account. <b>Every child gets their own login</b> for live classes, and you manage all of them from one guardian dashboard. Register as many children as you need, one at a time.</p>
+    <div class="steps" style="margin-top:7mm">
+      <div class="step"><span class="no">1</span><div><h4>Sign in as a teacher</h4><p>Use your teacher email, or Continue with Google if that is how you registered.</p></div></div>
+      <div class="step"><span class="no">2</span><div><h4>Open “My children” on your dashboard</h4><p>Find the <b>My children</b> card, or use <b>Register a Child</b> in the side menu. Then choose <b>Register a child</b>.</p></div></div>
+      <div class="step"><span class="no">3</span><div><h4>Create the child's own login</h4><p>Enter the child's full name, <b>their own login email</b> (each child needs a unique email address) and a password of at least six characters. You stay signed in as the teacher the whole time. Share the password securely, or remember it to switch accounts for your child.</p></div></div>
+      <div class="step"><span class="no">4</span><div><h4>Phase, details and documents</h4><p>Choose the phase, add date of birth and home address (both can be completed later), previous school, and optional transcripts. If the date of birth shows under 18, guardian details are required. Tick the agreements as guardian, then create the account.</p></div></div>
+      <div class="step"><span class="no">5</span><div><h4>Switch between children</h4><p>On <b>My children</b>, each child shows their phase and payment status. Tap <b>Switch to {child}</b>, enter the child's password, and you are signed in as them for live classes. Sign back in with your teacher login to return. Anything still outstanding shows as a completion prompt on their dashboard.</p></div></div>
+    </div>
+    <div class="notebox" style="margin-top:7mm">
+      <h4>Fees per child</h4>
+      <p>Tuition is invoiced per child and stays “invoice pending” until paid. Pay from the child's own dashboard after signing in as them, by card through PayFast or by EFT. No payment is taken during registration.</p>
+    </div>
+    <div class="twocol" style="margin-top:6mm">
+      <div class="card"><h3>One account, many children</h3><p>Register siblings one after another from the same dashboard. Each child keeps their own profile, timetable and progress.</p></div>
+      <div class="card"><h3>Switch in seconds</h3><p>Tap Switch on My children, enter that child's password, and you are in their account for live classes. Your teacher login stays saved for your next sign-in.</p></div>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Section 2 · Registering your children</span><span class="pg">10</span></div>
+</section>
+
+<!-- ══════════ 2.4 DELIVERING LESSONS ══════════ -->
+<section class="page">
+  <div class="pad">
+    <p class="kicker">Section 2 · In the classroom</p>
+    <h2 class="display" style="font-size:42pt;margin-top:5mm">Deliver your<br>first lesson</h2>
+    <div class="rule" style="margin:6mm 0 7mm;width:38mm"></div>
+    <p class="body" style="font-family:Archivo,sans-serif;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-ink);font-size:11pt">A · Get your slot on the timetable</p>
+    <div class="steps" style="margin-top:4mm">
+      <div class="step"><span class="no">1</span><div><h4>Open Classes &amp; Meet</h4><p>From your teacher dashboard go to <b>Classes &amp; Meet</b> (<code>/teach/schedule</code>). Scheduling is open before term starts; joining opens when classes begin.</p></div></div>
+      <div class="step"><span class="no">2</span><div><h4>Create your Google Meet room</h4><p>Go to <code>meet.google.com</code>, start a new meeting, and copy its link. It must look like <code>meet.google.com/abc-defg-hij</code>.</p></div></div>
+      <div class="step"><span class="no">3</span><div><h4>Book the slot</h4><p>Choose your course, day, start and end time and class type, paste the Meet link, and schedule. The class, time and Join button appear on learner timetables immediately. Need a different link later? Edit it on the same page, or copy it with the Copy button.</p></div></div>
+    </div>
+    <p class="body" style="font-family:Archivo,sans-serif;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-ink);font-size:11pt;margin-top:8mm">B · Publish learning material</p>
+    <div class="steps" style="margin-top:4mm">
+      <div class="step"><span class="no">4</span><div><h4>Open Authoring</h4><p>Go to <b>Authoring</b> (<code>/teach/authoring</code>) from your dashboard.</p></div></div>
+      <div class="step"><span class="no">5</span><div><h4>Build the lesson module</h4><p>Select the course, name the module and lecture, then add the video: upload it to the school's YouTube channel as <b>Unlisted</b> (never Public) and paste the link, or paste a direct MP4/HLS URL. Add a short pedagogical summary and your reading notes.</p></div></div>
+      <div class="step"><span class="no">6</span><div><h4>Add a checkpoint quiz (optional)</h4><p>Write your own question, or generate one with the AI assistant, then publish. Learners watch, read and quiz inside the module.</p></div></div>
+    </div>
+    <div class="notebox" style="margin-top:7mm">
+      <h4>On the day</h4>
+      <p>Open your Meet room a few minutes early. Learners join from their timetable with one tap, and attendance is recorded when they join from the platform. Lessons are recorded for enrolled families to catch up.</p>
+    </div>
+    <div style="margin-top:8mm;background:var(--green);border-radius:4mm;padding:6mm 7mm;display:flex;gap:6mm;align-items:center">
+      <img src="assets/wonder.jpg" alt="" style="width:26mm;height:26mm;border-radius:50%;object-fit:cover;object-position:50% 12%;display:block;flex:0 0 auto">
+      <div>
+        <p style="font-family:Archivo,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold)">Your teaching week</p>
+        <p style="font-size:11.5pt;line-height:1.5;color:rgba(255,255,255,0.9);margin-top:2mm">Teach live Monday to Thursday in classes of sixteen. Use Friday for preparation, marking, skills projects and upskilling — a sustainable week with energy left for every lesson.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Section 2 · Scheduling &amp; material</span><span class="pg">11</span></div>
+</section>
+
+<!-- ══════════ BACK PAGE ══════════ -->
+<section class="page">
+  <div class="pad">
+    <p class="kicker">Your first term checklist</p>
+    <h2 class="display" style="font-size:42pt;margin-top:5mm">Ready when<br>you are</h2>
+    <div class="rule" style="margin:6mm 0 7mm;width:38mm"></div>
+    <div class="checklist">
+      <div class="item"><span class="box"></span><div><b>Apply to teach</b><p>Teacher path at triple4c.com/onboarding: phase, account, identity, qualifications, experience. Nothing sensitive is stored in plain text.</p></div></div>
+      <div class="item"><span class="box"></span><div><b>Documents ready</b><p>Photo ID, proof of address (3 months or newer), degree scans, resume. JPG, PNG, WebP or PDF, up to 10 MB each.</p></div></div>
+      <div class="item"><span class="box"></span><div><b>Children registered</b><p>Each child with their own login from your dashboard's My children card. Switch accounts any time.</p></div></div>
+      <div class="item"><span class="box"></span><div><b>Classes scheduled</b><p>Meet links attached per slot in Classes &amp; Meet, so learners see Join buttons from day one.</p></div></div>
+      <div class="item"><span class="box"></span><div><b>Material published</b><p>Modules with unlisted video, notes and a checkpoint quiz in Authoring, ready for catch-up learners.</p></div></div>
+    </div>
+    <div style="margin-top:9mm;background:var(--green);border-radius:4mm;padding:6mm 7mm;display:flex;gap:6mm;align-items:center">
+      <div style="width:30mm;height:30mm;background:#fff;border-radius:3mm;padding:2mm;flex:0 0 auto"><img src="assets/qr-admissions-2027.png" alt="" style="width:100%;height:100%;display:block"></div>
+      <div style="color:#fff">
+        <p style="font-family:Archivo,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:0.24em;text-transform:uppercase;color:var(--gold)">Start today</p>
+        <p style="font-family:Archivo,sans-serif;font-weight:800;font-size:17pt;margin-top:2mm">WhatsApp +27 71 000 8159</p>
+        <p style="font-size:11pt;color:rgba(255,255,255,0.82);margin-top:1.5mm">admissions@triple4c.com · info@triple4c.com · triple4c.com/admissions</p>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:9mm">Small classes. Big futures. Preserving fresh minds globally.</p>
+    <div class="spacer" style="flex:1 1 auto"></div>
+    <div style="display:flex;justify-content:flex-end;align-items:flex-end">
+      <img src="assets/t4c-crest-transparent.png" alt="" style="width:18mm;height:18mm;display:block">
+    </div>
+  </div>
+  <div class="pagefoot"><span>Triple 4 Curriculum · Teacher Prospectus 2027</span><span class="pg">12</span></div>
+</section>
+
+</body>
+</html>
