@@ -47,23 +47,32 @@ export function HomePage() {
             decoding="async"
             className="block w-full h-auto sm:object-cover sm:object-[center_52%]"
           />
-          {/* Left navigation panel */}
-          <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-20 flex flex-col justify-start p-4 sm:p-6 border-r border-black/10">
-            <nav className="space-y-2 text-sm">
-              <a href="/admissions" className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-[var(--color-t4c-black)] hover:text-white transition-colors">
-                <div className="w-3 h-3 rounded-full bg-[var(--color-t4c-green)]"></div>
-                General
+          {/* Quick links card — frosted glass panel inset on the hero (desktop).
+              Hidden on mobile, where it only cramped the photograph; the navbar
+              and hero CTAs cover those links there. */}
+          <nav
+            aria-label="Quick links"
+            className="hidden sm:flex absolute left-5 top-5 z-20 w-60 flex-col gap-1 rounded-2xl border border-white/70 bg-white/80 p-3 shadow-[0_18px_45px_-18px_rgba(0,0,0,0.35)] backdrop-blur-md"
+          >
+            <p className="px-2 pt-1 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">
+              Quick links
+            </p>
+            {[
+              { label: 'General', href: '/admissions' },
+              { label: 'Admissions', href: '/admissions' },
+              { label: 'Help & Support', href: '/contact' },
+            ].map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-neutral-800 transition-colors hover:bg-[var(--color-t4c-black)] hover:text-white"
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-t4c-green)] transition-colors group-hover:bg-[var(--color-t4c-yellow)]" />
+                <span className="whitespace-nowrap">{item.label}</span>
+                <ArrowRight size={14} className="ml-auto shrink-0 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" />
               </a>
-              <a href="/admissions" className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-[var(--color-t4c-black)] hover:text-white transition-colors">
-                <div className="w-3 h-3 rounded-full bg-[var(--color-t4c-green)]"></div>
-                Admissions:
-              </a>
-              <a href="/contact" className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-[var(--color-t4c-black)] hover:text-white transition-colors">
-                <div className="w-3 h-3 rounded-full bg-[var(--color-t4c-green)]"></div>
-                Help and Support:
-              </a>
-            </nav>
-          </div>
+            ))}
+          </nav>
           {/* Text panel: glassmorphism at bottom of image, clear faces */}
           <div className="relative z-10 flex flex-col justify-end px-5 sm:px-8 lg:px-10 py-6 sm:py-8 max-w-[640px] sm:max-w-[560px] sm:ms-8 bottom-0 left-0 right-0 bg-white/10 backdrop-blur-sm border-t border-white/5">
             <SectionEyebrow>Preserving Fresh Minds Globally</SectionEyebrow>
