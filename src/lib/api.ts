@@ -1082,9 +1082,9 @@ export const api = {
   },
 
   // ── Users & badges ──
-  /** Paginated directory read (first 100). Use getUsersPaged() for cursors. */
+  /** Paginated directory read (first 500). Use getUsersPaged() for cursors. */
   getUsers: async () => {
-    const page = await getUsersPaged(100);
+    const page = await getUsersPaged(500);
     return page.items;
   },
   /** Learner registrations (students collection) for the admissions list view. */

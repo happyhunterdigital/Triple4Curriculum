@@ -140,7 +140,9 @@ export async function removeTeacher(payload: TeacherRemovalPayload): Promise<Tea
         "",
       )
       .trim();
-    throw new Error(cleaned || "The teacher could not be removed. Please retry.");
+    throw new Error(cleaned && !/^internal\b/i.test(cleaned)
+      ? cleaned
+      : "The removal service is unavailable right now (server error). Your account was NOT changed. Please try again later or contact support@triple4c.com.");
   }
 }
 
@@ -177,7 +179,9 @@ export async function removeStudent(payload: StudentRemovalPayload): Promise<Stu
         "",
       )
       .trim();
-    throw new Error(cleaned || "The student could not be removed. Please retry.");
+    throw new Error(cleaned && !/^internal\b/i.test(cleaned)
+      ? cleaned
+      : "The removal service is unavailable right now (server error). Your account was NOT changed. Please try again later or contact support@triple4c.com.");
   }
 }
 

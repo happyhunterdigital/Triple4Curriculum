@@ -1,0 +1,65 @@
+name: Remove teacher or learner (admin script)
+
+# Interim equivalent of the removeTeacher/removeStudent Cloud Functions,
+# for use while Cloud Functions are unavailable. Same safety gates:
+# reason category + >=20 char detail + typed REMOVE confirmation.
+# Writes the same audit_logs entry (actor = the workflow runner).
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: 'Account email to remove (must exist in Firebase Auth)'
+        required: true
+      category:
+        description: 'Reason category key'
+        required: true
+        type: choice
+        options:
+          - duplicate
+          - test-account
+          - demo-account
+          - erroneous-registration
+          - withdrawn
+          - resigned
+          - misconduct
+          - safeguarding
+          - nonperformance
+          - other
+      detail:
+        description: 'What happened? (min 20 characters, stored in audit log)'
+        required: true
+      confirmation:
+        description: 'Type REMOVE to confirm'
+        required: true
+        default: ''
+      dry_run:
+        description: Preview without writing
+        required: false
+        default: "true"
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install firebase-admin
+        run: npm install --no-save firebase-admin
+
+      - name: Remove user
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          EMAIL: ${{ inputs.email }}
+          CATEGORY: ${{ inputs.category }}
+          DETAIL: ${{ inputs.detail }}
+          CONFIRM_REMOVE: ${{ inputs.confirmation }}
+          DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
+        run: |
+          printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/gcp-key.json"
+          node scripts/remove-user.mjs
