@@ -81,21 +81,51 @@ try {
 } catch (err) {
   if (err?.code !== 'auth/user-not-found') throw err;
   // Exact-match misses case/whitespace variants (the admin UI search is a
-  // case-insensitive substring match), so scan directory profiles the same way.
-  const all = await db.collection('users').limit(5000).get();
+  // case-insensitive substring match), so scan account collections the same
+  // way. If the full address matches nothing, fall back to the alphabetic
+  // core of the local part (guards against a mistyped digit) and log every
+  // near-match so the operator can confirm the exact stored address.
+  const emailOf = (d) => String(d.email || d.personalEmail || d.contactEmail || '').trim();
   const needle = email.toLowerCase();
-  const hits = all.docs.filter(
-    (d) => String(d.data()?.email || '').trim().toLowerCase().includes(needle),
-  );
-  if (hits.length === 0) throw new Error(`No Auth account and no directory profile for ${email}.`);
-  if (hits.length > 1) {
+  const localCore = needle.split('@')[0].replace(/\d+$/, '');
+  const found = new Map(); // uid -> { collection, storedEmail }
+  for (const coll of ['users', 'teachers', 'students', 'teacher_applications']) {
+    const snap = await db.collection(coll).limit(5000).get();
+    for (const doc of snap.docs) {
+      const stored = emailOf(doc.data());
+      if (!stored) continue;
+      const low = stored.toLowerCase();
+      const exact = low === needle || low.includes(needle);
+      const near = !exact && localCore.length >= 6 && low.includes(localCore);
+      if (exact || near) {
+        const prev = found.get(doc.id);
+        found.set(doc.id, {
+          collection: prev?.collection || coll,
+          storedEmail: stored,
+          near: prev ? prev.near && near : near,
+        });
+      }
+    }
+  }
+  const exactHits = [...found.entries()].filter(([, v]) => !v.near);
+  const pool = exactHits.length ? exactHits : [...found.entries()];
+  if (pool.length === 0) throw new Error(`No Auth account and no directory profile for ${email}.`);
+  if (pool.length > 1) {
     throw new Error(
-      `Multiple directory profiles match "${email}": ${hits.map((h) => `${h.id} <${h.data()?.email}>`).join(', ')}. Refine the email.`,
+      `Multiple records match "${email}": ${pool.map(([id, v]) => `${id} <${v.storedEmail}> (${v.collection})`).join(', ')}. Refine the email.`,
     );
   }
-  const hit = hits[0];
-  uid = hit.id;
-  console.log(`${email} → ${uid}: no Auth login (directory profile only, stored email="${hit.data()?.email}")`);
+  const [hitId, hitInfo] = pool[0];
+  uid = hitId;
+  console.log(`${email} → ${uid}: no Auth login for typed address (found in ${hitInfo.collection}, stored email="${hitInfo.storedEmail}"${hitInfo.near ? ', near-match only' : ''})`);
+  // A login may exist under the stored address/uid even when the typed
+  // address missed — fetch it so removal disables the real account.
+  try {
+    user = await auth.getUser(uid);
+    console.log(`Auth login found for uid ${uid}: <${user.email}>`);
+  } catch (e) {
+    if (e?.code !== 'auth/user-not-found') throw e;
+  }
 }
 console.log(`${email} → ${uid} (claims=${JSON.stringify(user?.customClaims || {})})`);
 
