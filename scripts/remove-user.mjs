@@ -45,6 +45,11 @@ const category = (process.env.CATEGORY || '').trim();
 const detailRaw = String(process.env.DETAIL || '');
 const confirmation = (process.env.CONFIRM_REMOVE || '').trim();
 const dryRun = process.env.DRY_RUN === '1';
+const forceKindRaw = (process.env.KIND_OVERRIDE || 'auto').trim();
+if (!['auto', 'teacher', 'learner'].includes(forceKindRaw)) {
+  throw new Error(`KIND_OVERRIDE must be auto|teacher|learner (got "${forceKindRaw}")`);
+}
+const forced = forceKindRaw !== 'auto';
 const actor = process.env.GITHUB_ACTOR || 'admin-script';
 const actorId = `gh-action:${actor}`;
 
@@ -96,14 +101,24 @@ const isStudent =
   profileRole === 'learner' || profileRole === 'student' ||
   studentSnap.exists;
 
-if (isTeacher && teacherAppSnap.exists && claimRole !== 'teacher' && claimRole !== 'lecturer' && profileRole !== 'teacher' && profileRole !== 'lecturer' && !teacherSnap.exists) {
-  // Pending applicant with no staff grant yet: use Approvals reject instead.
-  throw new Error('This is a pending teacher APPLICATION with no staff access yet — reject it in /admin/approvals instead.');
-}
-
 let kind;
 let labels;
-if (isTeacher) {
+if (forced) {
+  // Operator explicitly chose the kind (e.g. a learner record on an account
+  // that also holds a test teacher application). All other guards above
+  // (admin refusal, already-removed, category/detail validation) still apply.
+  kind = forceKindRaw === 'teacher' ? 'teacher' : 'learner';
+  labels = kind === 'teacher' ? TEACHER_CATEGORIES : STUDENT_CATEGORIES;
+  if (kind === 'teacher' && !isTeacher) {
+    throw new Error('Forced kind=teacher but this account shows no teacher role/record.');
+  }
+  if (kind === 'learner' && !isStudent) {
+    throw new Error('Forced kind=learner but this account shows no learner role/record.');
+  }
+} else if (isTeacher && teacherAppSnap.exists && claimRole !== 'teacher' && claimRole !== 'lecturer' && profileRole !== 'teacher' && profileRole !== 'lecturer' && !teacherSnap.exists) {
+  // Pending applicant with no staff grant yet: use Approvals reject instead.
+  throw new Error('This is a pending teacher APPLICATION with no staff access yet — reject it in /admin/approvals instead.');
+} else if (isTeacher) {
   kind = 'teacher';
   labels = TEACHER_CATEGORIES;
 } else if (isStudent && !teacherAppSnap.exists) {
@@ -154,7 +169,7 @@ batch.set(auditRef, {
   userRole: 'admin',
   action: kind === 'teacher' ? 'REMOVE_TEACHER' : 'REMOVE_STUDENT',
   resource: kind === 'teacher' ? `/teachers/${uid}` : `/students/${uid}`,
-  details: `Removed ${kind} ${targetName} (${email}). Category: ${labels[category]}. Reason: ${detail}`,
+  details: `Removed ${kind} ${targetName} (${email}). Category: ${labels[category]}. Reason: ${detail}${forced ? ' [kind forced by operator]' : ''}`,
   ipAddress: 'not-collected (github actions)',
   status: 'SUCCESS',
   popiaCompliant: true,

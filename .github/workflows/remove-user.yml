@@ -37,6 +37,10 @@ on:
         description: Preview without writing
         required: false
         default: "true"
+      kind:
+        description: 'auto | teacher | learner (force only when account holds both record types)'
+        required: false
+        default: auto
 
 jobs:
   remove:
@@ -59,6 +63,7 @@ jobs:
           DETAIL: ${{ inputs.detail }}
           CONFIRM_REMOVE: ${{ inputs.confirmation }}
           DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
+          KIND_OVERRIDE: ${{ inputs.kind }}
         run: |
           printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-key.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/gcp-key.json"
