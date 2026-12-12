@@ -18,6 +18,13 @@ function filesOf(value: unknown): UploadedFileMeta[] {
   return Array.isArray(value) ? (value as UploadedFileMeta[]) : [];
 }
 
+function sameFiles(a: UploadedFileMeta[], b: UploadedFileMeta[]): boolean {
+  if (a.length !== b.length) return false;
+  const sig = (f: UploadedFileMeta) => `${f.path}|${f.name}|${f.size}`;
+  const bs = new Set(b.map(sig));
+  return a.every((f) => bs.has(sig(f)));
+}
+
 function computeMissing(d: DocData): string[] {
   const identity = d.identity || {};
   const qualifications = d.qualifications || {};
@@ -41,12 +48,15 @@ function computeMissing(d: DocData): string[] {
 }
 
 /**
- * Self-serve completion for a PENDING teacher application: the applicant
- * adds whatever was deferred at sign-up (documents, ID number, certificate,
- * background consent, tax/banking flags). Guarded by firestore.rules —
- * owners may update their own pending application but can never touch
- * status, verification or role. Renders nothing for approved/rejected/
- * complete applications or accounts without an application.
+ * Self-serve completion AND document re-submission for a PENDING teacher
+ * application: the applicant adds anything deferred at sign-up and can
+ * replace any previously uploaded document (wrong scan, clearer copy)
+ * before approval. Existing files are pre-loaded and removable; saving
+ * writes the current sets back. Guarded by firestore.rules — owners may
+ * update their own pending application but can never touch status,
+ * verification, role or background-check status. Removed files are
+ * unlinked from the application; their Storage objects are orphaned
+ * (same behaviour as learner completion) and cleaned up by retention.
  */
 export const TeacherApplicationCompletionCard: React.FC = () => {
   const { currentUser } = useAuth();
@@ -87,6 +97,18 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
     return () => { cancelled = true; };
   }, [uid]);
 
+  // Pre-load already-submitted documents so they can be kept, removed or
+  // replaced (re-submission) rather than only filling gaps.
+  useEffect(() => {
+    if (!data) return;
+    setIdFiles(filesOf((data.identity || {}).idDocuments));
+    setAddressFiles(filesOf((data.identity || {}).addressDocuments));
+    setDegreeFiles(filesOf((data.qualifications || {}).documents));
+    setResumeFiles(filesOf((data.professional || {}).documents));
+    // Only on first load of this application document.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?.identity, data?.qualifications, data?.professional]);
+
   const uploadNow = async (file: File): Promise<UploadedFileMeta> => {
     if (!uid) throw new Error('Please sign in again to upload documents.');
     const storage = await getStorageClient();
@@ -102,9 +124,8 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
   if (String(data.status || 'pending') !== 'pending') return null;
 
   const missing = computeMissing(data);
-  if (missing.length === 0 && !done) return null;
-
   const needs = (key: string) => missing.includes(key);
+  const isComplete = missing.length === 0;
 
   const save = async () => {
     if (!uid) return;
@@ -116,30 +137,29 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
       const professional = data.professional || {};
       const payroll = data.payroll || {};
 
-      const nextIdDocs = [...filesOf(identity.idDocuments), ...idFiles];
-      const nextAddrDocs = [...filesOf(identity.addressDocuments), ...addressFiles];
-      const nextDegreeDocs = [...filesOf(qualifications.documents), ...degreeFiles];
-      const nextResumeDocs = [...filesOf(professional.documents), ...resumeFiles];
-
       const updates: Record<string, unknown> = {};
+
+      // Document sets: write the current state (kept + added − removed).
+      // This is what makes re-submission/replacement work.
+      if (!sameFiles(idFiles, filesOf(identity.idDocuments))) updates['identity.idDocuments'] = idFiles;
+      if (!sameFiles(addressFiles, filesOf(identity.addressDocuments))) updates['identity.addressDocuments'] = addressFiles;
+      if (!sameFiles(degreeFiles, filesOf(qualifications.documents))) updates['qualifications.documents'] = degreeFiles;
+      if (!sameFiles(resumeFiles, filesOf(professional.documents))) {
+        updates['professional.documents'] = resumeFiles;
+        updates['professional.resumeProvided'] = resumeFiles.length > 0 || !!professional.resumeProvided;
+      }
+
       if (needs('id-number') && idNumber.trim()) updates['identity.idNumberMasked'] = maskSensitive(idNumber.trim());
-      if (idFiles.length) updates['identity.idDocuments'] = nextIdDocs;
-      if (addressFiles.length) updates['identity.addressDocuments'] = nextAddrDocs;
       if (needs('proof-of-address') && addressVerified) updates['identity.addressProofVerified'] = true;
       if (needs('teaching-certificate') && teachingCertificate.trim()) {
         updates['qualifications.teachingCertificate'] = teachingCertificate.trim();
       }
-      if (degreeFiles.length) updates['qualifications.documents'] = nextDegreeDocs;
       if (needs('background-check-consent') && backgroundConsent) updates['backgroundCheck.consented'] = true;
-      if (resumeFiles.length) {
-        updates['professional.documents'] = nextResumeDocs;
-        updates['professional.resumeProvided'] = true;
-      }
       if (needs('tax-id') && taxId.trim()) updates['payroll.taxIdMasked'] = maskSensitive(taxId.trim());
       if (needs('banking-details') && bankDetails.trim()) updates['payroll.bankProvided'] = true;
 
       if (Object.keys(updates).length === 0) {
-        setError('Add at least one detail or document, then save — or remind yourself later.');
+        setError('No changes to save yet — add a detail, or upload/remove a document first.');
         setBusy(false);
         return;
       }
@@ -153,10 +173,10 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
         taxId: String(updates['payroll.taxIdMasked'] || payroll.taxIdMasked || ''),
         bankDetails: updates['payroll.bankProvided'] || payroll.bankProvided ? 'provided' : '',
         uploadCounts: {
-          teacherIdDoc: nextIdDocs.length,
-          addressDoc: nextAddrDocs.length,
-          teacherDegreeDocs: nextDegreeDocs.length,
-          teacherResume: nextResumeDocs.length,
+          teacherIdDoc: idFiles.length,
+          addressDoc: addressFiles.length,
+          teacherDegreeDocs: degreeFiles.length,
+          teacherResume: resumeFiles.length,
         },
       });
       updates.missingItems = remaining;
@@ -166,7 +186,6 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
       const db = await getDb();
       await updateDoc(doc(db, 'teacher_applications', uid), updates);
       setDone(true);
-      setData((prev) => (prev ? { ...prev, missingItems: remaining } : prev));
     } catch {
       setError('Your details could not be saved. Check your connection and try again.');
     } finally {
@@ -197,11 +216,18 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
         </button>
       }
     >
-      <p className="text-xs leading-relaxed text-[#92400E]">
-        Your application is saved as pending. Add the {missing.length} outstanding item{missing.length === 1 ? '' : 's'} below
-        ({missing.map((k) => missingItemLabel('teacher', k)).join(', ')}) so admissions can verify and approve it.
-        Sensitive numbers are stored masked, and nothing here changes your application status.
-      </p>
+      {isComplete ? (
+        <p className="text-xs leading-relaxed text-[#92400E]">
+          All your documents are in. You can still replace any file below if you uploaded the wrong scan or a clearer copy —
+          remove the old file, upload the new one, then save. Nothing here changes your application status.
+        </p>
+      ) : (
+        <p className="text-xs leading-relaxed text-[#92400E]">
+          Your application is saved as pending. Add the {missing.length} outstanding item{missing.length === 1 ? '' : 's'} below
+          ({missing.map((k) => missingItemLabel('teacher', k)).join(', ')}) so admissions can verify and approve it.
+          You can also replace any document you already uploaded. Nothing here changes your application status.
+        </p>
+      )}
 
       <div className="mt-3 space-y-3">
         {needs('id-number') && (
@@ -211,45 +237,43 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
             <p className="text-[11px] text-neutral-500">Stored masked (**** + last 3) under POPIA.</p>
           </div>
         )}
-        {needs('photo-id-document') && (
-          <FileUpload
-            label="Government-issued photo ID"
-            hint="JPG, PNG, WebP or PDF, max 10 MB. On a phone you can take a photo or pick from your gallery."
-            uploaded={idFiles}
-            uploadFile={uploadNow}
-            onUploaded={setIdFiles}
-          />
-        )}
+
+        <FileUpload
+          label="Government-issued photo ID"
+          hint="JPG, PNG, WebP or PDF, max 10 MB. On a phone you can take a photo or pick from your gallery. Remove/replace any earlier upload below."
+          uploaded={idFiles}
+          uploadFile={uploadNow}
+          onUploaded={setIdFiles}
+        />
+
+        <FileUpload
+          label="Proof of address (utility bill / lease, ≤ 3 months)"
+          hint="Upload now, then confirm below if asked. Verification needs it before approval."
+          uploaded={addressFiles}
+          uploadFile={uploadNow}
+          onUploaded={setAddressFiles}
+        />
         {needs('proof-of-address') && (
-          <>
-            <FileUpload
-              label="Proof of address (utility bill / lease, ≤ 3 months)"
-              hint="Upload now, then confirm below. Verification needs it before approval."
-              uploaded={addressFiles}
-              uploadFile={uploadNow}
-              onUploaded={setAddressFiles}
+          <label className="flex items-start gap-2 text-xs font-medium cursor-pointer">
+            <input
+              type="checkbox"
+              checked={addressVerified}
+              onChange={(e) => setAddressVerified(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[var(--color-t4c-green)]"
             />
-            <label className="flex items-start gap-2 text-xs font-medium cursor-pointer">
-              <input
-                type="checkbox"
-                checked={addressVerified}
-                onChange={(e) => setAddressVerified(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[var(--color-t4c-green)]"
-              />
-              <span>I confirm proof of address (utility bill / lease, ≤ 3 months old) is provided</span>
-            </label>
-          </>
+            <span>I confirm proof of address (utility bill / lease, ≤ 3 months old) is provided</span>
+          </label>
         )}
-        {needs('degree-documents') && (
-          <FileUpload
-            label="Degree / certificate scans"
-            multiple
-            hint="JPG, PNG, WebP or PDF, max 10 MB each."
-            uploaded={degreeFiles}
-            uploadFile={uploadNow}
-            onUploaded={setDegreeFiles}
-          />
-        )}
+
+        <FileUpload
+          label="Degree / certificate scans"
+          multiple
+          hint="JPG, PNG, WebP or PDF, max 10 MB each. Remove/replace any earlier upload below."
+          uploaded={degreeFiles}
+          uploadFile={uploadNow}
+          onUploaded={setDegreeFiles}
+        />
+
         {needs('teaching-certificate') && (
           <div className="space-y-1.5">
             <label className={label} htmlFor="tc-cert">Teaching certificate / professional license</label>
@@ -267,15 +291,15 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
             <span>I consent to a <strong>criminal record / police check</strong> for child safety clearance</span>
           </label>
         )}
-        {needs('resume') && (
-          <FileUpload
-            label="Detailed resume / CV"
-            hint="JPG, PNG, WebP or PDF, max 10 MB."
-            uploaded={resumeFiles}
-            uploadFile={uploadNow}
-            onUploaded={setResumeFiles}
-          />
-        )}
+
+        <FileUpload
+          label="Detailed resume / CV"
+          hint="JPG, PNG, WebP or PDF, max 10 MB. Remove/replace any earlier upload below."
+          uploaded={resumeFiles}
+          uploadFile={uploadNow}
+          onUploaded={setResumeFiles}
+        />
+
         {needs('tax-id') && (
           <div className="space-y-1.5">
             <label className={label} htmlFor="tc-tax">Tax identification number <span className="font-normal text-neutral-500">(needed at first payout)</span></label>
@@ -303,7 +327,7 @@ export const TeacherApplicationCompletionCard: React.FC = () => {
         className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-t4c-black)] px-5 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:brightness-110 disabled:opacity-60"
       >
         {busy ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
-        {busy ? 'Saving…' : 'Save and continue application'}
+        {busy ? 'Saving…' : isComplete ? 'Save documents' : 'Save and continue application'}
       </button>
     </BentoCard>
   );
