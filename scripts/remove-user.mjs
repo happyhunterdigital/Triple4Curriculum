@@ -80,10 +80,15 @@ try {
   uid = user.uid;
 } catch (err) {
   if (err?.code !== 'auth/user-not-found') throw err;
-  const q = await db.collection('users').where('email', '==', email).limit(1).get();
-  if (q.empty) throw new Error(`No Auth account and no directory profile for ${email}.`);
-  uid = q.docs[0].id;
-  console.log(`${email} → ${uid}: no Auth login (directory profile only)`);
+  // Exact-match query misses case/whitespace variants (the admin UI search
+  // is case-insensitive), so scan directory profiles case-insensitively.
+  const all = await db.collection('users').limit(1000).get();
+  const hit = all.docs.find(
+    (d) => String(d.data()?.email || '').trim().toLowerCase() === email.toLowerCase(),
+  );
+  if (!hit) throw new Error(`No Auth account and no directory profile for ${email}.`);
+  uid = hit.id;
+  console.log(`${email} → ${uid}: no Auth login (directory profile only, stored email="${hit.data()?.email}")`);
 }
 console.log(`${email} → ${uid} (claims=${JSON.stringify(user?.customClaims || {})})`);
 
