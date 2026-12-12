@@ -206,7 +206,13 @@ export const AdminApprovals: React.FC = () => {
 
   const review = async (t: TeacherApplication, status: 'approved' | 'rejected') => {
     const verb = status === 'approved' ? 'approve' : 'reject';
-    if (!window.confirm(`${verb === 'approve' ? 'Approve' : 'Reject'} ${t.name}'s educator application?`)) return;
+    const missing = teacherMissing(t);
+    // Approval is deliberately NOT gated on documents or background
+    // clearance — admins may approve now and collect outstanding items later.
+    const prompt = status === 'approved' && missing.length > 0
+      ? `Approve ${t.name} even though these are still outstanding: ${missing.join(', ')}?\n\nYou can approve now and request them later.`
+      : `${verb === 'approve' ? 'Approve' : 'Reject'} ${t.name}'s educator application?`;
+    if (!window.confirm(prompt)) return;
     setReviewing(t.id);
     try {
       await api.setTeacherApplicationStatus(t.id, status);
@@ -214,7 +220,7 @@ export const AdminApprovals: React.FC = () => {
       toast(
         status === 'approved' ? 'Application approved' : 'Application rejected',
         status === 'approved'
-          ? `${t.name} marked approved. Grant staff claims via scripts/set-claims.mjs to complete provisioning.`
+          ? `${t.name} marked approved.${missing.length ? ` Still outstanding: ${missing.join(', ')} — request them later; recorded in the audit trail.` : ''} Grant staff claims via scripts/set-claims.mjs to complete provisioning.`
           : `${t.name} marked rejected.`,
       );
     } catch (e) {

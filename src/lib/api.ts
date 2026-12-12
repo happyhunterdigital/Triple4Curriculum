@@ -342,6 +342,25 @@ export async function setTeacherApplicationStatus(
   if (me.role !== 'admin') throw new Error('You do not have permission to perform this action.');
   if (me.adminViewOnly) throw new Error('View-only admins cannot approve or reject applications. Only the full admin can do this.');
   try {
+    // Record what was still outstanding at decision time. Approval is never
+    // gated on documents (or background clearance) — admins may approve now
+    // and collect the rest later; the audit entry keeps that honest.
+    const snap = await getDoc(doc(db, 'teacher_applications', applicantId)).catch(() => null);
+    const d = (snap?.exists() ? snap.data() : {}) as Record<string, any>;
+    const has = (arr: unknown) => Array.isArray(arr) && arr.length > 0;
+    const outstanding: string[] = [];
+    if (!has(d.identity?.idDocuments)) outstanding.push('ID document');
+    if (!has(d.identity?.addressDocuments)) outstanding.push('Address proof');
+    if (!has(d.qualifications?.documents)) outstanding.push('Qualification documents');
+    if (!has(d.professional?.documents)) outstanding.push('CV / resume');
+    if (Array.isArray(d.missingItems)) {
+      for (const k of d.missingItems as unknown[]) {
+        if (typeof k === 'string') {
+          const label = k.replace(/-/g, ' ');
+          if (!outstanding.some((o) => o.toLowerCase() === label)) outstanding.push(label);
+        }
+      }
+    }
     await updateDoc(doc(db, 'teacher_applications', applicantId), {
       status,
       reviewedAt: serverTimestamp(),
@@ -350,7 +369,7 @@ export async function setTeacherApplicationStatus(
     await logAudit({
       action: status === 'approved' ? 'TEACHER_APPLICATION_APPROVED' : 'TEACHER_APPLICATION_REJECTED',
       resource: `/teacher_applications/${applicantId}`,
-      details: `Educator application ${status} by admin.`,
+      details: `Educator application ${status} by admin.${outstanding.length ? ` Outstanding at ${status}: ${outstanding.join(', ')}.` : ' All documents on file.'}`,
     });
   } catch (e) {
     friendly(e);
