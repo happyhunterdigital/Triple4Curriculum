@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finish your teaching application · Triple 4 Curriculum</title>
+<style>
+  @font-face { font-family: "Anton"; src: url("assets/Anton-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Archivo"; src: url("assets/Archivo-Variable.ttf") format("truetype-variations"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Inter"; src: url("assets/inter-latin.woff2") format("woff2"); font-weight: 400 600; font-display: block; }
+
+  :root { --paper:#FAF9F5; --ink:#1A1C1E; --green:#0B3B2B; --forest:#072A1F; --gold:#E2B026; --gold-ink:#8A6A10; --sage:#DCE8E1; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", sans-serif; color: var(--ink); background: #2a2c2a; }
+  @page { size: A4 portrait; margin: 0; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto 10mm; position: relative; overflow: hidden; background: var(--paper); page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .pad { padding: 12mm 17mm 16mm; height: 100%; display: flex; flex-direction: column; }
+  .kicker { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 11pt; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-ink); }
+  h1.display { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.0; color: var(--green); font-size: 40pt; }
+  .intro { font-size: 13pt; line-height: 1.5; color: #33373d; }
+  .intro b { color: var(--ink); }
+  .rule { height: 3px; background: var(--gold); }
+  .partband { background: var(--green); color: #fff; border-radius: 4mm; padding: 4mm 7mm;
+    display: flex; align-items: center; gap: 6mm; flex: 0 0 auto;
+  }
+  .partband .pn { font-family: "Anton", sans-serif; font-size: 34pt; color: var(--gold); line-height: 1; }
+  .partband h2 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 17pt; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.15; }
+  .partband p { font-size: 11.5pt; color: rgba(255,255,255,0.82); margin-top: 2mm; line-height: 1.45; }
+
+  .steps { display: flex; flex-direction: column; gap: 2.4mm; }
+  .step { display: grid; grid-template-columns: 13mm 1fr; gap: 5mm; align-items: start; }
+  .step .no {
+    width: 13mm; height: 13mm; border-radius: 50%; background: var(--gold); color: var(--forest);
+    font-family: "Archivo", sans-serif; font-weight: 800; font-size: 16pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step h3 { font-size: 14.5pt; font-weight: 700; color: var(--ink); margin: 0.6mm 0 1mm; line-height: 1.3; }
+  .step p { font-size: 11.5pt; line-height: 1.48; color: #3d4148; }
+  .step p b { color: var(--ink); }
+  .step ul { margin: 2mm 0 0 5mm; font-size: 11.5pt; line-height: 1.48; color: #3d4148; }
+  .step li { margin-bottom: 1.2mm; }
+  code { font-family: "Archivo", sans-serif; font-weight: 800; background: rgba(11,59,43,0.1); border-radius: 1.6mm; padding: 0.4mm 2.2mm; font-size: 11pt; color: var(--green); white-space: nowrap; }
+
+  .tip { background: var(--sage); border-radius: 4mm; padding: 4.5mm 6mm; }
+  .tip h4 { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 12pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 3mm; }
+  .tip p, .tip li { font-size: 12pt; line-height: 1.45; color: #33373d; }
+  .tip ul { margin-left: 6mm; }
+  .tip li { margin-bottom: 1.6mm; }
+  .tip p + p { margin-top: 3mm; }
+
+  .helpbar {
+    background: var(--forest); color: #fff; border-radius: 4mm; padding: 5mm 7mm;
+    display: flex; align-items: center; gap: 7mm; flex: 0 0 auto;
+  }
+  .helpbar .qr { width: 20mm; height: 20mm; background: #fff; border-radius: 3mm; padding: 1.6mm; flex: 0 0 auto; }
+  .helpbar .qr img { width: 100%; height: 100%; display: block; }
+  .helpbar .hk { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 9.5pt; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+  .helpbar .big { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 17pt; margin-top: 2mm; line-height: 1.25; }
+  .helpbar .small { font-size: 11.5pt; color: rgba(255,255,255,0.82); margin-top: 2mm; line-height: 1.5; }
+
+  .pagefoot {
+    position: absolute; left: 17mm; right: 17mm; bottom: 9mm;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1.5px solid rgba(26,28,30,0.14); padding-top: 4mm;
+    font-family: "Archivo", sans-serif; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #7a7f86;
+  }
+  .pagefoot .pg { color: var(--gold-ink); font-weight: 800; }
+  .brandline { display: flex; align-items: center; gap: 5mm; }
+  .brandline img { width: 12mm; height: 12mm; display: block; }
+  .brandline .bn { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 12pt; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.3; }
+  .brandline .bn span { display: block; font-size: 8.5pt; letter-spacing: 0.3em; color: var(--gold-ink); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ PAGE 1 · PART 1 ══════════ -->
+<section class="page">
+  <div class="pad">
+    <div class="brandline">
+      <img src="assets/t4c-crest-transparent.png" alt="">
+      <p class="bn">Triple 4 Curriculum<span>Online School</span></p>
+    </div>
+    <h1 class="display" style="font-size:28pt;margin-top:5mm">Finish your<br>teaching application</h1>
+    <p class="intro" style="margin-top:4mm">Started your application but did not finish it? No problem. You can complete it any time. This page shows you how, step by step.</p>
+    <div class="rule" style="margin:5mm 0"></div>
+
+    <div class="steps">
+      <div class="step"><span class="no">1</span><div>
+        <h3>Sign in</h3>
+        <p>Go to <code>triple4c.com/login</code>. Type the <b>same email and password</b> you used when you applied.</p>
+        <p style="margin-top:2mm">Did you apply with Google? Tap <b>Continue with Google</b> and choose the same Google account.</p>
+        <p style="margin-top:2mm">Forgot your password? Type your email, tap <b>Forgot password?</b>, then <b>Send reset link</b>, and follow the link in the email (check spam too) to make a new password.</p>
+      </div></div>
+      <div class="step"><span class="no">2</span><div>
+        <h3>Find the yellow box on your dashboard</h3>
+        <p>After you sign in, you land on your dashboard. Look for the yellow box that says <b>“Complete your teaching application”</b>. It lists everything that is still missing.</p>
+      </div></div>
+      <div class="step"><span class="no">3</span><div>
+        <h3>Fill in what is missing</h3>
+        <p>The box only shows the things you still need to send. For example:</p>
+        <ul>
+          <li>your ID number</li>
+          <li>your teaching certificate number</li>
+          <li>a tick to agree to a criminal record check</li>
+          <li>your tax number and bank details (needed later, at your first pay-out)</li>
+        </ul>
+        <p style="margin-top:2mm">Your ID and tax numbers stay hidden. We only keep the last three digits.</p>
+      </div></div>
+      <div class="step"><span class="no">4</span><div>
+        <h3>Upload the documents that are missing</h3>
+        <p>Tap each upload box, choose your file, and wait for it to upload. Phone photos are fine.</p>
+      </div></div>
+      <div class="step"><span class="no">5</span><div>
+        <h3>Save</h3>
+        <p>Tap the black <b>Save</b> button at the bottom of the box. You do not have to finish everything at once. Save what you have, come back later, and finish the rest. The box will show what is left.</p>
+        <p style="margin-top:2mm"><b>What happens next?</b> Admissions checks your documents and decides. Sign out and in again to reach your teacher dashboard.</p>
+      </div></div>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Finish your application · Part 1 of 2</span><span class="pg">1</span></div>
+</section>
+
+<!-- ══════════ PAGE 2 · PART 2 ══════════ -->
+<section class="page">
+  <div class="pad">
+    <div class="brandline">
+      <img src="assets/t4c-crest-transparent.png" alt="">
+      <p class="bn">Triple 4 Curriculum<span>Online School</span></p>
+    </div>
+    <div class="partband" style="margin-top:6mm">
+      <span class="pn">2</span>
+      <div>
+        <h2>Replace a document<br>you already sent</h2>
+        <p>Sent the wrong file? Swap it while your application waits for review.</p>
+      </div>
+    </div>
+
+    <div class="steps" style="margin-top:6mm">
+      <div class="step"><span class="no">1</span><div>
+        <h3>Sign in, same as Part 1</h3>
+        <p>Open <code>triple4c.com/login</code> and sign in with the email and password from your application (or Continue with Google).</p>
+      </div></div>
+      <div class="step"><span class="no">2</span><div>
+        <h3>Open the yellow box</h3>
+        <p>On your dashboard, find <b>“Complete your teaching application”</b>. Your documents are already listed there, one box for each kind of document:</p>
+        <ul>
+          <li>your photo ID</li>
+          <li>proof of address (utility bill or lease, under 3 months old)</li>
+          <li>your degree and certificate scans, and your CV</li>
+        </ul>
+      </div></div>
+      <div class="step"><span class="no">3</span><div>
+        <h3>Remove the old file, add the new one</h3>
+        <p>Tap the <b>×</b> on the file you want to change. Tap the upload box and choose the new file. Phone photos are fine.</p>
+      </div></div>
+      <div class="step"><span class="no">4</span><div>
+        <h3>Save</h3>
+        <p>Tap <b>Save documents</b> at the bottom of the box. Admissions will now see the new file. You can do this as many times as you need, right up until your application is approved or declined.</p>
+      </div></div>
+    </div>
+
+    <div class="tip" style="margin-top:5mm">
+      <h4>Good files to upload</h4>
+      <ul>
+        <li>File types: <b>JPG, PNG or PDF</b> (WebP works). Degree scans may be several files</li>
+        <li>Size: up to <b>10 MB</b> per file. A phone photo is normally fine</li>
+        <li>Make sure the whole page is in the photo, words are readable, no glare</li>
+      </ul>
+      <p>After approval the boxes lock. If a document must change later, contact admissions.</p>
+    </div>
+
+    <div class="helpbar" style="margin-top:5mm">
+      <div class="qr"><img src="assets/qr-login.png" alt=""></div>
+      <div>
+        <p class="hk">Need help?</p>
+        <p class="big">WhatsApp +27 71 000 8159</p>
+        <p class="small">Scan the code to go to the sign-in page, or email admissions@triple4c.com. We reply within one school day.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pagefoot"><span>Replace a document · Part 2 of 2</span><span class="pg">2</span></div>
+</section>
+
+</body>
+</html>
