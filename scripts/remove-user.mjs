@@ -70,9 +70,22 @@ const auth = admin.auth();
 const db = admin.firestore();
 const ts = admin.firestore.FieldValue.serverTimestamp;
 
-const user = await auth.getUserByEmail(email);
-const uid = user.uid;
-console.log(`${email} → ${uid} (claims=${JSON.stringify(user.customClaims || {})})`);
+// The Auth account may not exist (provisioned directory profile that never
+// registered). Mirror removeTeacher: fall back to the users/{uid} profile
+// doc found by email, and skip Auth operations when there is no login.
+let user = null;
+let uid = '';
+try {
+  user = await auth.getUserByEmail(email);
+  uid = user.uid;
+} catch (err) {
+  if (err?.code !== 'auth/user-not-found') throw err;
+  const q = await db.collection('users').where('email', '==', email).limit(1).get();
+  if (q.empty) throw new Error(`No Auth account and no directory profile for ${email}.`);
+  uid = q.docs[0].id;
+  console.log(`${email} → ${uid}: no Auth login (directory profile only)`);
+}
+console.log(`${email} → ${uid} (claims=${JSON.stringify(user?.customClaims || {})})`);
 
 const [userSnap, teacherSnap, studentSnap, teacherAppSnap] = await Promise.all([
   db.collection('users').doc(uid).get(),
@@ -81,7 +94,7 @@ const [userSnap, teacherSnap, studentSnap, teacherAppSnap] = await Promise.all([
   db.collection('teacher_applications').doc(uid).get(),
 ]);
 
-const claimRole = typeof user.customClaims?.role === 'string' ? user.customClaims.role : undefined;
+const claimRole = typeof user?.customClaims?.role === 'string' ? user.customClaims.role : undefined;
 const profileRole = String(userSnap.data()?.role ?? '');
 const profileStatus = String(userSnap.data()?.status ?? '');
 
@@ -131,7 +144,7 @@ if (!(category in labels)) {
   throw new Error(`CATEGORY "${category}" is invalid for a ${kind}. Valid: ${Object.keys(labels).join(', ')}`);
 }
 
-const targetName = user.displayName || String(userSnap.data()?.name ?? '') || email;
+const targetName = user?.displayName || String(userSnap.data()?.name ?? '') || email;
 console.log(`kind=${kind} category=${category} dryRun=${dryRun}`);
 
 if (dryRun) {
@@ -139,11 +152,13 @@ if (dryRun) {
   process.exit(0);
 }
 
-if (kind === 'teacher') {
-  await auth.setCustomUserClaims(uid, { role: 'learner' });
+if (user) {
+  if (kind === 'teacher') {
+    await auth.setCustomUserClaims(uid, { role: 'learner' });
+  }
+  await auth.updateUser(uid, { disabled: true });
+  await auth.revokeRefreshTokens(uid);
 }
-await auth.updateUser(uid, { disabled: true });
-await auth.revokeRefreshTokens(uid);
 
 const now = ts();
 const auditRef = db.collection('audit_logs').doc();
