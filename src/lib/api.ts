@@ -101,16 +101,22 @@ function uid(): string {
   return u.uid;
 }
 
-// Cached own-profile (role + display name) to avoid a read per call.
-let profileCache: { uid: string; role: UserRole; adminViewOnly: boolean; name: string; email: string } | null = null;
+// Display-name cache only (keyed by uid). Role/tier are NEVER cached here:
+// they are resolved fresh from the ID token on every call, so a claim
+// change (grant/demote/reinstate) applies immediately. Caching them caused
+// a split-brain where the UI showed full-admin controls while this layer
+// still saw a previous token's claims and rejected the action.
+let profileCache: { uid: string; name: string; email: string } | null = null;
 
 async function myProfile(): Promise<{ uid: string; role: UserRole; adminViewOnly: boolean; name: string; email: string }> {
   const u = fbAuth.currentUser;
   if (!u) throw new Error('Session expired or missing. Please sign in again.');
-  if (profileCache && profileCache.uid === u.uid) return profileCache;
   // Claims are authoritative; the profile doc only supplies display fields.
   const role: UserRole = await resolveClaimRole(u);
   const adminViewOnly = role === 'admin' ? await resolveAdminViewOnly(u) : false;
+  if (profileCache && profileCache.uid === u.uid) {
+    return { uid: u.uid, role, adminViewOnly, name: profileCache.name, email: profileCache.email };
+  }
   let name = u.displayName || u.email?.split('@')[0] || 'Member';
   try {
     const snap = await getDoc(doc(db, C.users, u.uid));
@@ -121,8 +127,8 @@ async function myProfile(): Promise<{ uid: string; role: UserRole; adminViewOnly
   } catch {
     // Fall through with defaults; rules surface denials at the query level.
   }
-  profileCache = { uid: u.uid, role, adminViewOnly, name, email: u.email || '' };
-  return profileCache;
+  profileCache = { uid: u.uid, name, email: u.email || '' };
+  return { uid: u.uid, role, adminViewOnly, name, email: u.email || '' };
 }
 
 export function clearProfileCache() {

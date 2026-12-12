@@ -225,7 +225,7 @@ export const AdminApprovals: React.FC = () => {
       );
     } catch (e) {
       console.error(e);
-      toast('Update failed', 'The application status could not be updated.', 'urgent');
+      toast('Update failed', e instanceof Error ? e.message : 'The application status could not be updated.', 'urgent');
     } finally {
       setReviewing(null);
     }
