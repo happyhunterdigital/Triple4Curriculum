@@ -120,7 +120,28 @@ service cloud.firestore {
                     && request.resource.data.status == 'pending';
       allow read: if signedIn()
                     && (request.auth.uid == applicantId || isAdmin());
-      allow update, delete: if isFullAdmin();
+      // The applicant may complete their OWN pending application (missing
+      // documents/consent/payroll flags) but can never touch the review
+      // outcome: status, verificationStatus, background-check status, role
+      // and the review stamps stay server/admin-controlled.
+      allow update: if isFullAdmin()
+                    || (signedIn()
+                        && request.auth.uid == applicantId
+                        && resource.data.status == 'pending'
+                        && (!('status' in request.resource.data)
+                            || request.resource.data.status == resource.data.status)
+                        && (!('verificationStatus' in request.resource.data)
+                            || request.resource.data.verificationStatus == resource.data.verificationStatus)
+                        && (!('role' in request.resource.data)
+                            || request.resource.data.role == resource.data.role)
+                        && (!('backgroundCheck' in request.resource.data)
+                            || !('status' in request.resource.data.backgroundCheck)
+                            || request.resource.data.backgroundCheck.status == resource.data.backgroundCheck.status)
+                        && (!('reviewedAt' in request.resource.data)
+                            || request.resource.data.reviewedAt == resource.data.reviewedAt)
+                        && (!('reviewedBy' in request.resource.data)
+                            || request.resource.data.reviewedBy == resource.data.reviewedBy));
+      allow delete: if isFullAdmin();
     }
 
     // Catalog: signed-in reads; staff writes; admin deletes.

@@ -14,6 +14,7 @@ import {
 import { BentoCard, BentoGrid, BentoPill } from '../ui/Bento';
 import { ChildrenManagerCard } from './ChildrenManagerCard';
 import { RegistrationStatusCard } from './RegistrationStatusCard';
+import { TeacherApplicationCompletionCard } from './TeacherApplicationCompletionCard';
 
 interface QueuedTask {
   id: string;
@@ -75,6 +76,8 @@ export const TeacherHomeDashboard: React.FC<{ onNavigate: (r: string) => void }>
       <div className="px-5 xs:px-7 sm:px-9 lg:px-10 py-4 sm:py-6">
         <BentoGrid>
           <RegistrationStatusCard />
+
+          <TeacherApplicationCompletionCard />
 
           <ChildrenManagerCard />
 

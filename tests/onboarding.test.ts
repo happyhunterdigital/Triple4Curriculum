@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isMinorFromDob,
   learnerMissingItems,
+  maskSensitive,
   minutesLeft,
   sanitizeDraftValues,
   teacherMissingItems,
@@ -88,6 +89,18 @@ describe('teacherMissingItems', () => {
       bankDetails: 'Bank 123',
       uploadCounts: { teacherIdDoc: 1, addressDoc: 1, teacherDegreeDocs: 1, teacherResume: 1 },
     })).toEqual([]);
+  });
+});
+
+describe('maskSensitive', () => {
+  it('keeps only the last three characters', () => {
+    expect(maskSensitive('8801235111088')).toBe('****088');
+    expect(maskSensitive('1234567890')).toBe('****890');
+  });
+  it('returns short or empty values unchanged', () => {
+    expect(maskSensitive('12')).toBe('12');
+    expect(maskSensitive('')).toBe('');
+    expect(maskSensitive(undefined)).toBe('');
   });
 });
 

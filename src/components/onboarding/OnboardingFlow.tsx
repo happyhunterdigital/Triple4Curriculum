@@ -431,6 +431,18 @@ export const OnboardingFlow: React.FC = () => {
 
       if (!fbUser) throw new Error('Could not start your account. Please retry.');
 
+      // Returning applicant? Their record already exists — never overwrite it
+      // with a fresh application, and short-circuit BEFORE uploading anything
+      // (re-uploaded files would be orphaned). The dashboard completion
+      // prompts handle any missing items for learners and teachers alike.
+      const profileCollection = data.role === 'learner' ? 'students' : 'teacher_applications';
+      const existingProfile = await getDoc(doc(db, profileCollection, fbUser.uid));
+      if (existingProfile.exists()) {
+        clearDraft();
+        window.location.assign('/dashboard');
+        return;
+      }
+
       // Optional professional profile photo — uploaded after the account exists
       // so the path can be scoped to the uid (storage.rules: avatars/{uid}/...).
       let avatarUrl = fbUser.photoURL || googleUser?.photoURL || '';
@@ -466,16 +478,6 @@ export const OnboardingFlow: React.FC = () => {
       };
 
       const fileMetas = (key: string) => (resolvedUploads[key] || []).map(f => ({ path: f.path, name: f.name, size: f.size, type: f.type, downloadURL: (f as any).downloadURL || '' }));
-
-      // A returning applicant should never have their existing record
-      // overwritten by a fresh application. Send them to their dashboard.
-      const profileCollection = data.role === 'learner' ? 'students' : 'teacher_applications';
-      const existingProfile = await getDoc(doc(db, profileCollection, fbUser.uid));
-      if (existingProfile.exists()) {
-        clearDraft();
-        window.location.assign('/dashboard');
-        return;
-      }
 
       // Guardian status is derived from DOB — never from a self-declared tick.
       const learnerIsMinor = isMinorFromDob(data.dob) ?? false;

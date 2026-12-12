@@ -29,6 +29,12 @@ export function sanitizeDraftValues<T extends Record<string, unknown>>(values: T
   return out as Partial<T>;
 }
 
+/** Mask a sensitive identifier for storage: everything but the last 3 chars. */
+export function maskSensitive(value: string | undefined | null, keep = 3): string {
+  const v = String(value ?? '');
+  return v.length > keep ? '****' + v.slice(-keep) : v;
+}
+
 /**
  * True when the date of birth makes the applicant a minor (<18).
  * Returns null when no/invalid DOB was given — the caller treats that as
