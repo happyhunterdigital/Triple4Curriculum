@@ -80,13 +80,20 @@ try {
   uid = user.uid;
 } catch (err) {
   if (err?.code !== 'auth/user-not-found') throw err;
-  // Exact-match query misses case/whitespace variants (the admin UI search
-  // is case-insensitive), so scan directory profiles case-insensitively.
-  const all = await db.collection('users').limit(1000).get();
-  const hit = all.docs.find(
-    (d) => String(d.data()?.email || '').trim().toLowerCase() === email.toLowerCase(),
+  // Exact-match misses case/whitespace variants (the admin UI search is a
+  // case-insensitive substring match), so scan directory profiles the same way.
+  const all = await db.collection('users').limit(5000).get();
+  const needle = email.toLowerCase();
+  const hits = all.docs.filter(
+    (d) => String(d.data()?.email || '').trim().toLowerCase().includes(needle),
   );
-  if (!hit) throw new Error(`No Auth account and no directory profile for ${email}.`);
+  if (hits.length === 0) throw new Error(`No Auth account and no directory profile for ${email}.`);
+  if (hits.length > 1) {
+    throw new Error(
+      `Multiple directory profiles match "${email}": ${hits.map((h) => `${h.id} <${h.data()?.email}>`).join(', ')}. Refine the email.`,
+    );
+  }
+  const hit = hits[0];
   uid = hit.id;
   console.log(`${email} → ${uid}: no Auth login (directory profile only, stored email="${hit.data()?.email}")`);
 }
