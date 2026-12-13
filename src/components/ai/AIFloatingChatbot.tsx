@@ -1,11 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Award, X, Send, 
-  BookOpen, HelpCircle, RefreshCw,
-  CheckCircle2, Maximize2, Minimize2, Copy, Check
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  X, Send, RefreshCw, Maximize2, Minimize2,
+  Copy, Check, RotateCcw, ArrowUpRight,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useAuth } from '../../lib/authContext';
+import {
+  emptyMemory, replyTo,
+  type ChatLink, type ChatMemory, type ChatTurn,
+} from '../../lib/chatbotBrain';
 
 interface AIFloatingChatbotProps {
   initialOpen?: boolean;
@@ -16,43 +19,106 @@ interface Message {
   sender: 'ai' | 'user';
   text: string;
   timestamp: string;
-  sources?: string[];
-  quiz?: {
-    question: string;
-    options: string[];
-    correctIndex: number;
-    explanation: string;
-    xpReward: number;
+  link?: ChatLink;
+  suggestions?: string[];
+}
+
+const STORAGE_KEY = 't4c-chatbot-v2';
+const MAX_SAVED_MESSAGES = 40;
+const CHATBOT_ICON = 'https://res.cloudinary.com/dkyg07qvv/image/upload/f_auto,q_auto,w_128/T4C_chatbot_icon_ub695z.png';
+
+const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+function greetingMessage(firstName?: string): Message {
+  return {
+    id: 'msg_init',
+    sender: 'ai',
+    text: `${firstName ? `Hi ${firstName}` : 'Hi there'}! 👋 I'm the T4C assistant. Ask me anything about the school - fees, admissions, curriculum, classes or your account - and I'll keep up with the conversation.`,
+    timestamp: 'Just now',
+    suggestions: ['What are the fees?', 'How do I apply?', 'What is the 4-4-4 model?'],
   };
 }
 
+function loadSaved(): { messages: Message[]; memory: ChatMemory } | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { messages?: Message[]; memory?: ChatMemory };
+    if (!Array.isArray(parsed.messages) || parsed.messages.length === 0) return null;
+    return { messages: parsed.messages, memory: parsed.memory ?? emptyMemory() };
+  } catch {
+    return null;
+  }
+}
+
 export const AIFloatingChatbot: React.FC<AIFloatingChatbotProps> = ({ initialOpen = false }) => {
-  const { currentUser, triggerToast } = useAuth();
+  const { currentUser } = useAuth();
+  const firstName = currentUser?.name ? currentUser.name.split(' ')[0] : undefined;
+  const [saved] = useState(loadSaved);
   const [isOpen, setIsOpen] = useState(initialOpen);
   const [isExpanded, setIsExpanded] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [selectedQuizAnswers, setSelectedQuizAnswers] = useState<Record<string, number>>({});
+  const [messages, setMessages] = useState<Message[]>(() =>
+    saved?.messages?.length ? saved.messages : [greetingMessage(firstName)],
+  );
+  const memoryRef = useRef<ChatMemory>(saved?.memory ?? emptyMemory());
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const idRef = useRef(0);
 
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'msg_init',
-      sender: 'ai',
-      text: `Greetings ${currentUser?.name ? currentUser.name.split(' ')[0] : 'Scholar'}. I am your 444 AI Academic Copilot.
+  // ── Entrance animation on scroll + gentle scroll-reactive tilt ──
+  const [revealed, setRevealed] = useState(false);
+  const [tilt, setTilt] = useState(0);
+  const reducedMotionRef = useRef(false);
 
-I can explain accredited syllabus theorems, synthesize practice examinations, calibrate SpeedGrader™ rubrics, or inspect POPIA telemetry compliance. Enter your research inquiry.`,
-      timestamp: 'Just now',
-      sources: ['Triple 4C Curriculum Matrix', 'Senate Academic Registry']
+  useEffect(() => {
+    reducedMotionRef.current =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotionRef.current) {
+      setRevealed(true);
+      return;
     }
-  ]);
+    let raf = 0;
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y > 180) setRevealed(true);
+        const delta = y - lastY;
+        lastY = y;
+        setTilt(Math.max(-7, Math.min(7, delta * 0.3)));
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // Short pages may never scroll: reveal anyway after a moment.
+    const fallback = window.setTimeout(() => setRevealed(true), 1600);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+      window.clearTimeout(fallback);
+    };
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading, isOpen]);
 
-  // Global shortcut to toggle AI Tutor (Alt + /)
+  // Persist the conversation so reopening (or navigating) keeps the flow.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ messages: messages.slice(-MAX_SAVED_MESSAGES), memory: memoryRef.current }),
+      );
+    } catch {
+      /* private mode / storage full - conversation still works in memory */
+    }
+  }, [messages]);
+
+  // Global shortcut (Alt + / or Cmd/Ctrl + Shift + J).
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.altKey && e.key === '/') || (e.metaKey && e.shiftKey && e.key.toLowerCase() === 'j')) {
@@ -64,114 +130,63 @@ I can explain accredited syllabus theorems, synthesize practice examinations, ca
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleSend = async (customPrompt?: string) => {
-    const query = customPrompt || input.trim();
-    if (!query) return;
+  const nextId = (prefix: string) => {
+    idRef.current += 1;
+    return `${prefix}_${Date.now()}_${idRef.current}`;
+  };
+
+  const handleSend = useCallback(async (customPrompt?: string) => {
+    const query = (customPrompt ?? input).trim();
+    if (!query || loading) return;
 
     const userMsg: Message = {
-      id: `usr_${Date.now()}`,
+      id: nextId('usr'),
       sender: 'user',
       text: query,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      timestamp: now(),
     };
+    const history: ChatTurn[] = messages.map((m) => ({
+      role: m.sender === 'ai' ? 'assistant' : 'user',
+      text: m.text,
+    }));
 
     setMessages(prev => [...prev, userMsg]);
-    if (!customPrompt) setInput('');
+    setInput('');
     setLoading(true);
 
     try {
-      await new Promise(r => setTimeout(r, 600));
+      // Small human-feeling pause proportional to the question length.
+      await new Promise(r => setTimeout(r, 320 + Math.min(620, query.length * 6)));
+      const { reply, memory } = replyTo(query, history, memoryRef.current);
+      memoryRef.current = memory;
 
-      let aiResponseText = '';
-      let sources: string[] = ['Triple 4C Academic Repository'];
-      let quizData: Message['quiz'] = undefined;
-
-      const lower = query.toLowerCase();
-
-      if (lower.includes('quiz') || lower.includes('practice') || lower.includes('test me')) {
-        aiResponseText = `Syllabus diagnostic examination initialized for CSC-441 & AI-442:`;
-        quizData = {
-          question: 'In the Raft Distributed Consensus protocol, what condition triggers a Follower node to transition to the Candidate state and begin a Leader Election?',
-          options: [
-            'Receiving a client write request directly',
-            'Election timeout expires without receiving AppendEntries heartbeats',
-            'Node memory consumption exceeds 85%',
-            'Statutory POPIA audit entry is committed'
-          ],
-          correctIndex: 1,
-          explanation: 'In Raft, if a follower receives no heartbeat communication over a randomized election timeout period (150ms-300ms), it assumes no viable leader exists and transitions to candidate.',
-          xpReward: 50
-        };
-        sources = ['CSC-441 Distributed Systems Syllabus', 'Raft Protocol Reference v2.1'];
-      } else if (lower.includes('raft') || lower.includes('consensus') || lower.includes('distributed')) {
-        aiResponseText = `Distributed Consensus & Raft Architecture (CSC-441):
-
-1. Leader Election: 
-   - Followers transition to Candidates when randomized heartbeats (150-300ms) expire.
-   - Candidates increment the current term and request peer votes. A majority confirms leader appointment.
-
-2. Log Replication: 
-   - Leaders write client entries to local logs and synchronize them via \`AppendEntries\` RPCs.
-   - Entries committed on a majority of quorum nodes are executed on state machines.
-
-3. Safety Invariant: 
-   - A leader never overwrites or truncates committed log entries across terms.`;
-        sources = ['CSC-441 Distributed Systems Syllabus', 'Raft Protocol Paper'];
-      } else if (lower.includes('popia') || lower.includes('privacy') || lower.includes('ethics')) {
-        aiResponseText = `POPIA Act 4 of 2013 & Academic Telemetry:
-
-- Accountability: Researchers and academic staff are legally accountable for lawful handling of telemetry.
-- Processing Limitation: Data collection must proceed strictly with verifiable digital consent.
-- Purpose Specification: Academic records cannot be monetized or transferred to third-party ad networks.
-- Security Safeguards: All student data in transit and at rest requires AES-256 cryptographic standards.`;
-        sources = ['POPIA Act 4 of 2013 Guidelines', 'Senate AI Ethics Policy v4.2'];
-      } else {
-        aiResponseText = `Under the Triple 4 Curriculum Online School (444 Matrix) at NQF Level 8:
-- System components must be broken down into modular, mathematically verifiable abstractions.
-- All empirical claims must be ground in SA-SAMS statutory standards with strict ethics citations.
-
-Would you like to initiate a diagnostic quiz or review the SpeedGrader™ rubric?`;
-        sources = ['Triple 4C Academic Repository'];
+      if (reply.action === 'reset') {
+        memoryRef.current = { ...emptyMemory(), name: memory.name };
+        setMessages([{ ...greetingMessage(firstName), text: reply.text, suggestions: reply.suggestions }]);
+        return;
       }
 
-      const aiMsg: Message = {
-        id: `ai_${Date.now()}`,
-        sender: 'ai',
-        text: aiResponseText,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        sources,
-        quiz: quizData
-      };
-
-      setMessages(prev => [...prev, aiMsg]);
-    } catch (e) {
-      console.error(e);
+      setMessages(prev => [
+        ...prev,
+        {
+          id: nextId('ai'),
+          sender: 'ai',
+          text: reply.text,
+          timestamp: now(),
+          link: reply.link,
+          suggestions: reply.suggestions,
+        },
+      ]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [input, loading, messages, firstName]);
 
-  const handleQuizAnswer = (messageId: string, optionIdx: number, quiz: NonNullable<Message['quiz']>) => {
-    setSelectedQuizAnswers(prev => ({ ...prev, [messageId]: optionIdx }));
-
-    if (optionIdx === quiz.correctIndex) {
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: ['#006D44', '#C59B27', '#111315']
-      });
-
-      triggerToast({
-        id: `toast_quiz_${Date.now()}`,
-        title: 'Diagnostic Quiz Passed',
-        message: `+${quiz.xpReward} XP credited to Scholar Standing.`,
-        category: 'academic',
-        timestamp: 'Just now',
-        read: false,
-        priority: 'high'
-      });
-    }
+  const resetChat = () => {
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    memoryRef.current = { ...emptyMemory(), name: memoryRef.current.name };
+    setMessages([greetingMessage(firstName)]);
+    setIsExpanded(false);
   };
 
   const handleCopyText = (id: string, text: string) => {
@@ -180,22 +195,26 @@ Would you like to initiate a diagnostic quiz or review the SpeedGrader™ rubric
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const quickPills = [
-    'Explain Raft Consensus Algorithm',
-    'Generate Practice Quiz',
-    'SpeedGrader Rubric Tips',
-    'POPIA Student Privacy Rules',
-    'What is the 4-4-4 Matrix?'
-  ];
+  const quickPills = useMemo(() => [
+    'What are the fees?',
+    'How do I apply?',
+    'Do you follow Cambridge?',
+    'What is the 4-4-4 model?',
+    'I forgot my password',
+  ], []);
 
   return (
     <>
-      {/* Structural Floating Trigger Button */}
-      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+      {/* Floating trigger - animates in on scroll, tilts gently while scrolling */}
+      <div
+        className={`fixed bottom-6 right-6 z-40 flex items-center gap-3 transition-all duration-300 ease-out ${
+          revealed ? 'chat-launcher-enter opacity-100' : 'opacity-0 translate-y-6 pointer-events-none'
+        }`}
+      >
         {!isOpen && (
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[var(--color-t4c-black)] text-[var(--color-t4c-gold)] text-xs font-mono tracking-wider uppercase rounded-full">
-            <span className="w-1.5 h-1.5 bg-[var(--color-t4c-gold)] rounded-full" />
-            <span>444 AI COPILOT</span>
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[var(--color-t4c-black)] text-[var(--color-t4c-yellow)] text-xs font-mono tracking-wider uppercase rounded-full">
+            <span className="w-1.5 h-1.5 bg-[var(--color-t4c-yellow)] rounded-full animate-pulse" />
+            <span>Ask T4C</span>
             <span className="px-1 py-0.2 bg-white/20 text-[9px] text-white font-mono rounded">Alt + /</span>
           </div>
         )}
@@ -203,20 +222,19 @@ Would you like to initiate a diagnostic quiz or review the SpeedGrader™ rubric
         <button
           id="btn-floating-ai-tutor"
           onClick={() => setIsOpen(prev => !prev)}
-          className={`w-16 h-16 sm:w-20 sm:h-20 border-0 transition cursor-pointer flex items-center justify-center rounded-full shadow-lg overflow-hidden ${
-            isOpen 
-              ? 'bg-[var(--color-t4c-black)]' 
-              : 'bg-[var(--color-t4c-black)] hover:bg-[var(--color-t4c-green)]'
+          style={reducedMotionRef.current ? undefined : { transform: `rotate(${tilt}deg)` }}
+          className={`w-16 h-16 sm:w-20 sm:h-20 border-0 transition-[transform,background-color] duration-200 ease-out cursor-pointer flex items-center justify-center rounded-full shadow-lg overflow-hidden ${
+            isOpen ? 'bg-[var(--color-t4c-black)]' : 'bg-[var(--color-t4c-black)] hover:bg-[var(--color-t4c-green)]'
           }`}
-          title="Toggle 444 AI Copilot (Alt + /)"
-          aria-label="Toggle AI Study Copilot"
+          title="Toggle T4C Assistant (Alt + /)"
+          aria-label="Toggle T4C website assistant"
         >
           {isOpen ? (
-            <X className="w-7 h-7 text-[var(--color-t4c-gold)]" />
+            <X className="w-7 h-7 text-[var(--color-t4c-yellow)]" />
           ) : (
-            <img 
-              src="https://res.cloudinary.com/dkyg07qvv/image/upload/f_auto,q_auto,w_128/T4C_chatbot_icon_ub695z.png"
-              alt="444 AI Chatbot"
+            <img
+              src={CHATBOT_ICON}
+              alt="T4C Assistant"
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover"
@@ -226,197 +244,117 @@ Would you like to initiate a diagnostic quiz or review the SpeedGrader™ rubric
         </button>
       </div>
 
-      {/* Structural AI Chatbot Window */}
+      {/* Chat window */}
       {isOpen && (
-        <div 
+        <div
           id="ai-chatbot-window"
-          className={`fixed z-50 flex flex-col overflow-hidden bg-white border border-neutral-300 rounded-none shadow-none ${
+          role="dialog"
+          aria-label="T4C website assistant"
+          className={`fixed z-50 flex flex-col overflow-hidden bg-white border border-neutral-300 rounded-none shadow-2xl chat-window-in ${
             isExpanded
               ? 'inset-4 sm:inset-10'
               : 'bottom-20 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[460px] h-[560px] max-h-[calc(100vh-6rem)]'
           }`}
         >
-          {/* Header Bar */}
-          <div className="p-3.5 bg-[#FAF9F5] text-deep-onyx flex items-center justify-between border-b border-neutral-300 flex-shrink-0">
+          {/* Header */}
+          <div className="p-3.5 bg-[#FAF9F5] text-[var(--color-t4c-black)] flex items-center justify-between border-b border-neutral-300 flex-shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 bg-white border border-neutral-300 flex items-center justify-center flex-shrink-0 p-1">
-                <img 
-                  src="https://res.cloudinary.com/dkyg07qvv/image/upload/f_auto,q_auto,w_128/T4C_chatbot_icon_ub695z.png"
-                  alt="444 AI Copilot"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-contain"
-                  referrerPolicy="no-referrer"
-                />
+                <img src={CHATBOT_ICON} alt="T4C Assistant" loading="lazy" decoding="async" className="w-full h-full object-contain" referrerPolicy="no-referrer" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-deep-onyx">444 AI Academic Copilot</h3>
-                  <span className="px-1 py-0.2 text-[9px] font-mono bg-academic-green text-white">
-                    GEMINI
-                  </span>
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider">T4C Assistant</h3>
+                  <span className="px-1 py-0.2 text-[9px] font-mono bg-[var(--color-t4c-green)] text-white">ONLINE</span>
                 </div>
-                <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">
-                  Accredited Syllabus & Telemetry Engine
-                </p>
+                <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Fees · Admissions · Classes · Account</p>
               </div>
             </div>
 
             <div className="flex items-center gap-1">
-              <button
-                onClick={() => setIsExpanded(prev => !prev)}
-                className="p-1 text-neutral-600 hover:text-deep-onyx cursor-pointer"
-                title={isExpanded ? 'Minimize' : 'Maximize'}
-              >
+              <button onClick={resetChat} className="p-1 text-neutral-600 hover:text-[var(--color-t4c-black)] cursor-pointer" title="Start a new chat">
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={() => setIsExpanded(prev => !prev)} className="p-1 text-neutral-600 hover:text-[var(--color-t4c-black)] cursor-pointer" title={isExpanded ? 'Minimize' : 'Maximize'}>
                 {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
               </button>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1 text-neutral-600 hover:text-deep-onyx cursor-pointer"
-                title="Close"
-              >
+              <button onClick={() => setIsOpen(false)} className="p-1 text-neutral-600 hover:text-[var(--color-t4c-black)] cursor-pointer" title="Close">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Quick Suggestion Pills */}
+          {/* Quick suggestion pills */}
           <div className="px-3 py-1.5 bg-[#FAF9F5] border-b border-neutral-300 flex items-center gap-1.5 overflow-x-auto hide-scrollbar flex-shrink-0">
-            {quickPills.map((pill, idx) => (
+            {quickPills.map((pill) => (
               <button
-                key={idx}
+                key={pill}
                 onClick={() => handleSend(pill)}
-                className="px-2 py-0.5 bg-white border border-neutral-300 hover:border-deep-onyx text-[10px] font-mono text-deep-onyx whitespace-nowrap transition flex-shrink-0 cursor-pointer rounded-none"
+                disabled={loading}
+                className="px-2 py-0.5 bg-white border border-neutral-300 hover:border-[var(--color-t4c-black)] text-[10px] font-mono text-[var(--color-t4c-black)] whitespace-nowrap transition flex-shrink-0 cursor-pointer rounded-none disabled:opacity-50"
               >
                 {pill}
               </button>
             ))}
           </div>
 
-          {/* Chat Messages Container */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs bg-[#FAF9F5]">
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs bg-[#FAF9F5]" role="log" aria-live="polite">
             {messages.map(msg => (
-              <div 
-                key={msg.id}
-                className={`flex gap-2.5 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
+              <div key={msg.id} className={`flex gap-2.5 chat-bubble-in ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {msg.sender === 'ai' && (
                   <div className="w-7 h-7 bg-white border border-neutral-300 flex items-center justify-center flex-shrink-0 mt-0.5 overflow-hidden rounded-none shadow-2xs">
-                    <img 
-                      src="https://res.cloudinary.com/dkyg07qvv/image/upload/f_auto,q_auto,w_128/T4C_chatbot_icon_ub695z.png"
-                      alt="AI"
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
+                    <img src={CHATBOT_ICON} alt="AI" loading="lazy" decoding="async" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   </div>
                 )}
 
                 <div className={`max-w-[85%] p-3.5 space-y-2 leading-relaxed border rounded-none ${
                   msg.sender === 'user'
-                    ? 'bg-deep-onyx text-white border-deep-onyx'
-                    : 'bg-white text-deep-onyx border-neutral-300'
+                    ? 'bg-[var(--color-t4c-black)] text-white border-[var(--color-t4c-black)]'
+                    : 'bg-white text-[var(--color-t4c-black)] border-neutral-300'
                 }`}>
-                  <div className="whitespace-pre-line text-xs font-sans">
-                    {msg.text}
-                  </div>
+                  <div className="whitespace-pre-line text-xs font-sans">{msg.text}</div>
 
-                  {/* Interactive Practice Quiz Block */}
-                  {msg.quiz && (
-                    <div className="mt-3 p-3 bg-[#FAF9F5] border border-neutral-300 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[9px] font-mono uppercase tracking-widest text-academic-green font-bold flex items-center gap-1">
-                          <HelpCircle className="w-3 h-3" />
-                          Diagnostic Quiz
-                        </span>
-                        <span className="text-[9px] font-mono px-1.5 py-0.2 bg-deep-onyx text-achievement-gold">
-                          +{msg.quiz.xpReward} XP
-                        </span>
-                      </div>
-
-                      <p className="font-serif font-bold text-deep-onyx text-xs">
-                        {msg.quiz.question}
-                      </p>
-
-                      <div className="space-y-1 pt-1">
-                        {msg.quiz.options.map((opt, oIdx) => {
-                          const isSelected = selectedQuizAnswers[msg.id] === oIdx;
-                          const hasAnswered = selectedQuizAnswers[msg.id] !== undefined;
-                          const isCorrect = oIdx === msg.quiz!.correctIndex;
-
-                          let btnStyle = "border-neutral-300 bg-white text-deep-onyx hover:border-deep-onyx";
-                          
-                          if (hasAnswered) {
-                            if (isCorrect) {
-                              btnStyle = "border-academic-green bg-academic-green text-white font-bold";
-                            } else if (isSelected && !isCorrect) {
-                              btnStyle = "border-rose-600 bg-rose-50 text-rose-800 font-bold";
-                            } else {
-                              btnStyle = "border-neutral-200 opacity-50 bg-neutral-100 text-neutral-500";
-                            }
-                          }
-
-                          return (
-                            <button
-                              key={oIdx}
-                              disabled={hasAnswered}
-                              onClick={() => handleQuizAnswer(msg.id, oIdx, msg.quiz!)}
-                              className={`w-full text-left p-2 border text-xs font-mono transition flex items-center justify-between cursor-pointer rounded-none ${btnStyle}`}
-                            >
-                              <span>{String.fromCharCode(65 + oIdx)}. {opt}</span>
-                              {hasAnswered && isCorrect && <CheckCircle2 className="w-3 h-3 text-achievement-gold flex-shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {selectedQuizAnswers[msg.id] !== undefined && (
-                        <div className="pt-2 border-t border-neutral-200 text-[10px] font-mono text-neutral-700">
-                          <strong>EXPLANATION:</strong> {msg.quiz.explanation}
-                        </div>
-                      )}
-                    </div>
+                  {msg.link && (
+                    <Link
+                      to={msg.link.to}
+                      onClick={() => setIsOpen(false)}
+                      className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-t4c-green)] underline decoration-[var(--color-t4c-yellow)] decoration-2 underline-offset-4 hover:text-[var(--color-t4c-black)]"
+                    >
+                      {msg.link.label} <ArrowUpRight className="w-3 h-3" />
+                    </Link>
                   )}
 
-                  {/* Sources / References */}
-                  {msg.sources && msg.sources.length > 0 && (
-                    <div className="pt-2 border-t border-neutral-200 flex flex-wrap items-center gap-1 text-[9px] font-mono text-neutral-500">
-                      <BookOpen className="w-3 h-3 text-academic-green" />
-                      <span>CITED:</span>
-                      {msg.sources.map(s => (
-                        <span key={s} className="bg-neutral-100 px-1 py-0.2 border border-neutral-300 text-deep-onyx font-bold">
+                  {msg.suggestions && msg.suggestions.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {msg.suggestions.slice(0, 3).map(s => (
+                        <button
+                          key={s}
+                          onClick={() => handleSend(s)}
+                          disabled={loading}
+                          className="px-2 py-1 bg-[#FAF9F5] border border-neutral-300 hover:border-[var(--color-t4c-green)] text-[10px] font-mono text-neutral-700 transition cursor-pointer rounded-none disabled:opacity-50"
+                        >
                           {s}
-                        </span>
+                        </button>
                       ))}
                     </div>
                   )}
 
                   <div className="flex items-center justify-between pt-1 font-mono text-[9px] text-neutral-400">
-                    <button
-                      onClick={() => handleCopyText(msg.id, msg.text)}
-                      className="hover:text-deep-onyx flex items-center gap-1 cursor-pointer"
-                    >
+                    <button onClick={() => handleCopyText(msg.id, msg.text)} className="hover:text-[var(--color-t4c-black)] flex items-center gap-1 cursor-pointer">
                       {copiedId === msg.id ? (
-                        <>
-                          <Check className="w-2.5 h-2.5 text-academic-green" />
-                          <span className="text-academic-green">COPIED</span>
-                        </>
+                        <><Check className="w-2.5 h-2.5 text-[var(--color-t4c-green)]" /><span className="text-[var(--color-t4c-green)]">COPIED</span></>
                       ) : (
-                        <>
-                          <Copy className="w-2.5 h-2.5" />
-                          <span>COPY</span>
-                        </>
+                        <><Copy className="w-2.5 h-2.5" /><span>COPY</span></>
                       )}
                     </button>
-
                     <span>{msg.timestamp}</span>
                   </div>
                 </div>
 
                 {msg.sender === 'user' && (
-                  <div className="w-6 h-6 bg-academic-green text-white flex items-center justify-center flex-shrink-0 mt-0.5 font-mono text-[9px] font-bold rounded-none">
-                    {currentUser?.name.charAt(0) || 'S'}
+                  <div className="w-6 h-6 bg-[var(--color-t4c-green)] text-white flex items-center justify-center flex-shrink-0 mt-0.5 font-mono text-[9px] font-bold rounded-none">
+                    {currentUser?.name?.charAt(0) || 'V'}
                   </div>
                 )}
               </div>
@@ -424,21 +362,21 @@ Would you like to initiate a diagnostic quiz or review the SpeedGrader™ rubric
 
             {loading && (
               <div className="flex gap-2 items-center text-neutral-600 font-mono text-xs">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-academic-green" />
-                <span>Formulating academic guidance...</span>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--color-t4c-green)]" />
+                <span className="flex items-center gap-1">
+                  Typing
+                  <span className="chat-typing-dot" /><span className="chat-typing-dot" /><span className="chat-typing-dot" />
+                </span>
               </div>
             )}
 
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Bottom Input Form */}
+          {/* Input */}
           <div className="p-3 bg-white border-t border-neutral-300 flex-shrink-0">
-            <form 
-              onSubmit={e => {
-                e.preventDefault();
-                handleSend();
-              }}
+            <form
+              onSubmit={e => { e.preventDefault(); handleSend(); }}
               className="flex items-center gap-2"
             >
               <input
@@ -446,20 +384,20 @@ Would you like to initiate a diagnostic quiz or review the SpeedGrader™ rubric
                 type="text"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder="Query syllabus, rubrics, proofs, or examinations..."
-                className="flex-1 px-3 py-2 border border-neutral-300 bg-[#FAF9F5] focus:outline-none focus:border-deep-onyx font-sans text-xs text-deep-onyx rounded-none"
+                placeholder="Ask about fees, admissions, classes or your account..."
+                aria-label="Message the T4C assistant"
+                className="flex-1 px-3 py-2 border border-neutral-300 bg-[#FAF9F5] focus:outline-none focus:border-[var(--color-t4c-black)] font-sans text-xs text-[var(--color-t4c-black)] rounded-none"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
-                className="p-2 bg-academic-green hover:bg-academic-green/90 disabled:opacity-50 text-white transition cursor-pointer rounded-none border border-academic-green"
+                className="p-2 bg-[var(--color-t4c-green)] hover:bg-[var(--color-t4c-green)]/90 disabled:opacity-50 text-white transition cursor-pointer rounded-none border border-[var(--color-t4c-green)]"
                 title="Send"
               >
                 <Send className="w-3.5 h-3.5" />
               </button>
             </form>
           </div>
-
         </div>
       )}
     </>
