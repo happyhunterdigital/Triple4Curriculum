@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import * as admin from "firebase-admin";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { deleteUserStorage } from "./storageSecurity";
 
 if (!admin.apps.length) admin.initializeApp();
 const db = admin.firestore();
@@ -21,6 +22,7 @@ const auth = admin.auth();
 const CONTACT_MONTHS = 12;
 const AUDIT_ANON_YEARS = 2;
 const UNVERIFIED_GRACE_DAYS = 30;
+const REJECTED_APPLICATION_DOCUMENT_DAYS = 90;
 const BATCH_LIMIT = 400;
 
 function sha256(input: string): string {
@@ -119,8 +121,7 @@ export const purgeExpired = onSchedule({ schedule: "every 24 hours" }, async () 
     if (snap.size < BATCH_LIMIT) break;
   }
 
-  // Unverified-account sweep: STUB (safe) — count only, never auto-delete.
-  // Promotion to deletion requires explicit approval + ALLOW_UNVERIFIED_DELETE=1.
+  // Unverified-account sweep: STUB (safe) — count only, never auto-delete.  // Promotion to deletion requires explicit approval + ALLOW_UNVERIFIED_DELETE=1.
   let unverifiedPastGrace = 0;
   try {
     let pageToken: string | undefined;
@@ -137,10 +138,42 @@ export const purgeExpired = onSchedule({ schedule: "every 24 hours" }, async () 
     unverifiedPastGrace = -1; // Auth unavailable in this environment.
   }
 
+  // Document retention: rejected applications keep their uploaded ID scans,
+  // certificates and CVs for 90 days after the decision, then the files are
+  // deleted and the URLs cleared from the record (the decision itself stays
+  // for audit). This runs even if nothing else needs sweeping.
+  const cutoffRejected = Date.now() - REJECTED_APPLICATION_DOCUMENT_DAYS * 24 * 3600 * 1000;
+  let rejectedAppsPurged = 0;
+  let rejectedFilesDeleted = 0;
+  try {
+    const snap = await db.collection("teacher_applications").where("status", "==", "rejected").limit(500).get();
+    for (const d of snap.docs) {
+      const data = d.data() as Record<string, unknown>;
+      const stamp = (data.reviewedAt ?? data.updatedAt ?? data.createdAt) as { toMillis?: () => number } | undefined;
+      const ms = typeof stamp?.toMillis === "function" ? stamp.toMillis() : Date.parse(String(stamp ?? ""));
+      if (!ms || Number.isNaN(ms) || ms > cutoffRejected) continue;
+      try {
+        rejectedFilesDeleted += await deleteUserStorage(d.id);
+        await d.ref.update({
+          "identity.idDocuments": [],
+          "identity.addressDocuments": [],
+          "qualifications.documents": [],
+          "professional.documents": [],
+          documentsPurgedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+        rejectedAppsPurged += 1;
+      } catch {
+        // Retried on the next sweep.
+      }
+    }
+  } catch {
+    // Missing index or empty collection - the sweep continues.
+  }
+
   await db.collection("audit_logs").add({
     action: "RETENTION_SWEEP",
     resource: "/system/retention",
-    details: `messagesDeleted=${messagesDeleted} auditAnonymised=${auditAnonymised} unverifiedPastGrace=${unverifiedPastGrace}`.slice(0, 1500),
+    details: `messagesDeleted=${messagesDeleted} auditAnonymised=${auditAnonymised} unverifiedPastGrace=${unverifiedPastGrace} rejectedAppsPurged=${rejectedAppsPurged} rejectedFilesDeleted=${rejectedFilesDeleted}`.slice(0, 1500),
     status: "SUCCESS",
     timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -149,7 +182,7 @@ export const purgeExpired = onSchedule({ schedule: "every 24 hours" }, async () 
   // Scheduled handlers must resolve to void; the audit_logs entry above is the
   // durable record of the sweep. Log a summary for Cloud Logging as well.
   console.log(
-    `[retention] messagesDeleted=${messagesDeleted} auditAnonymised=${auditAnonymised} unverifiedPastGrace=${unverifiedPastGrace}`,
+    `[retention] messagesDeleted=${messagesDeleted} auditAnonymised=${auditAnonymised} unverifiedPastGrace=${unverifiedPastGrace} rejectedAppsPurged=${rejectedAppsPurged} rejectedFilesDeleted=${rejectedFilesDeleted}`,
   );
 });
 
@@ -281,11 +314,21 @@ export const eraseMyData = onCall(async (request) => {
     }
   }
 
+  // Delete the actual uploaded documents (ID scans, certificates, CVs) from
+  // Storage. The anonymised Firestore records above remain for statutory holds,
+  // but personal documents do not.
+  let documentsDeleted = 0;
+  try {
+    documentsDeleted = await deleteUserStorage(target);
+  } catch {
+    // Best effort; the scheduled retention purge retries rejected apps.
+  }
+
   await db.collection("audit_logs").add({
     userId: caller,
     action: "DSR_ERASURE",
     resource: `/users/${target}`,
-    details: `DSR erasure for ${target} executed by ${caller}. Statutory archives anonymised per DBE hold.`.slice(0, 1500),
+    details: `DSR erasure for ${target} executed by ${caller}. Statutory archives anonymised per DBE hold. Uploaded documents deleted: ${documentsDeleted}.`.slice(0, 1500),
     status: "SUCCESS",
     timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),

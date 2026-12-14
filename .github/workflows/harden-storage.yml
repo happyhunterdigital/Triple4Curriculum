@@ -1,0 +1,62 @@
+name: Harden storage bucket
+
+# Inspects (and optionally applies) the Google Cloud Storage hardening for
+# uploaded documents. Inspect-only by default; run with apply=true to enforce:
+#   - Uniform bucket-level access
+#   - Public access prevention
+#   - Removal of any allUsers / allAuthenticatedUsers IAM bindings
+#   - Lifecycle: delete quarantine/ objects after 90 days
+# Object versioning is deliberately NOT enabled (it multiplies storage cost);
+# soft delete (7 days) is a bucket default and is reported by the inspect step.
+#
+# Use this when "DOCUMENT SECURITY" checklist item 4 is due.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply hardening (false = inspect only)
+        required: false
+        default: "false"
+
+jobs:
+  harden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Authenticate
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-key.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/gcp-key.json"
+          gcloud config set project triple4curriculum
+          BUCKET=$(gcloud storage buckets list --format='value(name)' | grep -E '^triple4curriculum' | head -n1)
+          if [ -z "$BUCKET" ]; then echo "::error::No triple4curriculum bucket found"; exit 1; fi
+          echo "BUCKET=$BUCKET" >> "$GITHUB_ENV"
+
+      - name: Inspect current settings
+        run: |
+          echo "Bucket: $BUCKET"
+          gcloud storage buckets describe "gs://$BUCKET" --format='yaml(name,iamConfiguration,versioning,softDeletePolicy,lifecycle)'
+          echo '--- IAM bindings ---'
+          gcloud storage buckets get-iam-policy "gs://$BUCKET" || true
+
+      - name: Apply hardening
+        if: ${{ inputs.apply == 'true' }}
+        run: |
+          set -euo pipefail
+          gcloud storage buckets update "gs://$BUCKET" --uniform-bucket-level-access --public-access-prevention
+          # Drop any public bindings (no-op when none exist).
+          for member in allUsers allAuthenticatedUsers; do
+            for role in $(gcloud storage buckets get-iam-policy "gs://$BUCKET" --format=json \
+              | jq -r --arg m "$member" '.bindings[]? | select(any(.members[]?; . == $m)) | .role' | sort -u); do
+              gcloud storage buckets remove-iam-policy-binding "gs://$BUCKET" --member="$member" --role="$role" || true
+            done
+          done
+          gcloud storage buckets update "gs://$BUCKET" --lifecycle-file=storage-lifecycle.json
+          echo '--- After ---'
+          gcloud storage buckets describe "gs://$BUCKET" --format='yaml(iamConfiguration,lifecycle)'

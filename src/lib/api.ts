@@ -233,6 +233,7 @@ function mapDocs(value: unknown): RegistrationDocument[] {
       size: Number(o.size ?? 0),
       type: String(o.type ?? ''),
       downloadURL: String(o.downloadURL ?? o.url ?? ''),
+      path: String(o.path ?? ''),
     };
   });
 }

@@ -75,6 +75,7 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
       <ul className="list-disc pl-5 space-y-1">
         <li><strong>Enrolment & assessment records:</strong> retained for the archive period required by applicable education law (assessment scripts, attendance registers, promotion schedules).</li>
         <li><strong>Active accounts:</strong> kept for the duration of enrolment plus 5 years for audit/reference, then minimised or deleted.</li>
+        <li><strong>Registration documents</strong> (ID copies, certificates, CVs): kept while the account is active, deleted when the account is removed or you request erasure. Documents of rejected applications are deleted 90 days after the decision.</li>
         <li><strong>Marketing/contact messages:</strong> 12 months after last contact unless consent is renewed.</li>
         <li><strong>Audit logs:</strong> retained in admin-only collections with hashed identifiers.</li>
       </ul>
@@ -86,7 +87,7 @@ const SECTIONS: Array<{ id: string; h: string; body: React.ReactNode }> = [
     body: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Firebase-native enforcement: owner-scoped writes, staff-gated management, admin-only audit reads; <span className="font-mono text-xs">role</span> is never client-writable (see <span className="font-mono text-xs">firestore.rules</span>).</li>
-        <li>Sensitive numbers (ID, tax, bank) stored masked; documents in private Firebase Storage (≤10 MB, image/PDF only).</li>
+        <li>Sensitive numbers (ID, tax, bank) stored masked; documents in private Firebase Storage (≤10 MB, image/PDF only), opened only through short-lived signed links with a recorded access trail.</li>
         <li>HTTPS everywhere with HSTS preload; security headers via <span className="font-mono text-xs">firebase.json</span> (nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy).</li>
         <li>AI quiz generation runs server-side via the <span className="font-mono text-xs">generateQuiz</span> Cloud Function — no AI secret ships in the browser bundle. See SECURITY.md.</li>
       </ul>

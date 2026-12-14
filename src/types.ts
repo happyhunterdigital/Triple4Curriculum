@@ -390,6 +390,8 @@ export interface RegistrationDocument {
   size: number;
   type: string;
   downloadURL: string;
+  /** Storage path - preferred over the permanent download URL. */
+  path?: string;
 }
 
 /** Flattened view of a teacher_applications/{uid} record for the staff review queue. */

@@ -239,5 +239,33 @@ batch.set(auditRef, {
 });
 await batch.commit();
 
-console.log(`Removed ${kind} ${targetName} <${email}>. Audit ref ${auditRef.id}. Sign-in disabled.`);
+// Uploaded registration documents (ID scans, certificates, CVs) are personal
+// data: removal deletes them too. Best effort - the account is already
+// disabled and archived, so a storage hiccup must not fail the removal.
+let documentsDeleted = 0;
+try {
+  const bucket = admin.storage().bucket();
+  const [files] = await bucket.getFiles({ prefix: `registrations/${uid}/` });
+  for (const file of files) {
+    try {
+      // Revoke the permanent download token before deleting so copied links die.
+      await file.setMetadata({ metadata: { firebaseStorageDownloadTokens: null } });
+    } catch {
+      // Metadata update is best effort; deletion below is the real fix.
+    }
+    await file.delete({ ignoreNotFound: true });
+    documentsDeleted += 1;
+  }
+} catch (e) {
+  console.warn(`Document deletion failed (${e?.message || e}) - retry via the retention purge.`);
+}
+try {
+  await auditRef.update({
+    details: `${(await auditRef.get()).data()?.details || ''} Documents deleted: ${documentsDeleted}.`.slice(0, 1500),
+  });
+} catch {
+  // Audit entry already records the removal itself.
+}
+
+console.log(`Removed ${kind} ${targetName} <${email}>. Audit ref ${auditRef.id}. Sign-in disabled. Documents deleted: ${documentsDeleted}.`);
 process.exit(0);

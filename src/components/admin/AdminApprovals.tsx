@@ -8,6 +8,7 @@ import { useAuth } from '../../lib/authContext';
 import { api } from '../../lib/api';
 import { sendNudge, verifyEftPayment } from '../../lib/functions';
 import { LearnerRegistration, TeacherApplication, RegistrationDocument } from '../../types';
+import { SecureDocumentModal, type ViewableDocument } from './SecureDocumentModal';
 
 type Tab = 'learners' | 'teachers';
 type LearnerFilter = 'all' | 'invoice_pending' | 'paid' | 'scholarship_pending_verification' | 'eft';
@@ -51,6 +52,7 @@ export const AdminApprovals: React.FC = () => {
   const [verifying, setVerifying] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [docModal, setDocModal] = useState<{ title: string; sections: DocSection[] } | null>(null);
+  const [viewDoc, setViewDoc] = useState<ViewableDocument | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -591,7 +593,7 @@ export const AdminApprovals: React.FC = () => {
               </button>
             </div>
             <p className="text-[10px] text-neutral-500 mt-2 flex items-center gap-1">
-              <Shield className="w-3 h-3" /> Staff only. Documents open via the applicant-provided link; Storage rules additionally allow admin read.
+              <Shield className="w-3 h-3" /> Staff only. Documents open in a watermarked viewer via a short-lived signed link; every access is logged.
             </p>
             <div className="mt-3 space-y-4">
               {docModal.sections.map((section) => (
@@ -612,15 +614,13 @@ export const AdminApprovals: React.FC = () => {
                             <p className="text-xs font-semibold text-neutral-800 truncate" title={doc.name}>{doc.name}</p>
                             <p className="text-[9px] font-mono text-neutral-500">{fmtSize(doc.size)}{doc.type ? ` · ${doc.type.split('/').pop()}` : ''}</p>
                           </div>
-                          {doc.downloadURL ? (
-                            <a
-                              href={doc.downloadURL}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                          {doc.downloadURL || doc.path ? (
+                            <button
+                              onClick={() => setViewDoc(doc)}
                               className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[10px] font-bold transition"
                             >
                               <ExternalLink className="w-3 h-3" /> Open
-                            </a>
+                            </button>
                           ) : (
                             <span className="shrink-0 text-[9px] text-rose-700 font-bold">No link</span>
                           )}
@@ -642,6 +642,8 @@ export const AdminApprovals: React.FC = () => {
           </div>
         </div>
       )}
+
+      <SecureDocumentModal document={viewDoc} onClose={() => setViewDoc(null)} />
     </div>
   );
 };

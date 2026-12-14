@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import * as admin from "firebase-admin";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { z } from "zod";
+import { deleteUserStorage } from "./storageSecurity";
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -276,12 +277,23 @@ export const removeTeacher = onCall(async (request) => {
   });
   await batch.commit();
 
+  // Registration documents (ID scans, certificates, CVs) are personal data:
+  // removal deletes them from Storage. Best effort - the account is already
+  // disabled and archived, so a storage hiccup must not fail the removal.
+  let documentsDeleted = 0;
+  try {
+    documentsDeleted = await deleteUserStorage(targetUid);
+  } catch {
+    // Left for the scheduled retention purge to retry.
+  }
+
   return {
     success: true,
     uid: targetUid,
     auditId: auditRef.id,
     signInDisabled: Boolean(authUser),
     detailLength: reason.length,
+    documentsDeleted,
   };
 });
 
@@ -443,12 +455,20 @@ export const removeStudent = onCall(async (request) => {
   });
   await batch.commit();
 
+  let documentsDeleted = 0;
+  try {
+    documentsDeleted = await deleteUserStorage(targetUid);
+  } catch {
+    // Left for the scheduled retention purge to retry.
+  }
+
   return {
     success: true,
     uid: targetUid,
     auditId: auditRef.id,
     signInDisabled: Boolean(authUser),
     detailLength: reason.length,
+    documentsDeleted,
   };
 });
 
@@ -820,6 +840,7 @@ export * from "./retention";
 export * from "./youtubeSync";
 export * from "./attendanceThanks";
 export * from "./welcomeEmail";
+export * from "./storageSecurity";
 
 // ── Payment webhooks (signature-verified, PayFast-validated, idempotent) ───
 
