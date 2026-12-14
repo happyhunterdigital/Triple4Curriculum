@@ -3,12 +3,12 @@
  *
  * Tiers (Firebase custom claims — the only authority firestore.rules,
  * Storage rules and Cloud Functions trust):
- *   FULL admin   { role: 'admin', admin: true }                  admissions@, info@,
+ *   FULL admin   { role: 'admin', admin: true }                  circlebackk22@gmail.com,
+ *                                                              happyhunterdigital@gmail.com
+ *   VIEW admin   { role: 'admin', admin: true, viewOnly: true }  admissions@, info@,
  *                                                              support@triple4c.com,
  *                                                              beauck26@gmail.com,
- *                                                              triple4curriculum@gmail.com,
- *                                                              happyhunterdigital@gmail.com
- *   VIEW admin   { role: 'admin', admin: true, viewOnly: true }  circlebackk22@gmail.com
+ *                                                              triple4curriculum@gmail.com
  *
  * Running this also:
  *   - demotes every OTHER account holding an admin claim to view-only, and
@@ -27,14 +27,16 @@
 import admin from 'firebase-admin';
 
 const FULL_ADMIN_EMAILS = [
+  'circlebackk22@gmail.com',
+  'happyhunterdigital@gmail.com',
+];
+const VIEW_ONLY_ADMIN_EMAILS = [
   'admissions@triple4c.com',
   'info@triple4c.com',
   'support@triple4c.com',
   'beauck26@gmail.com',
   'triple4curriculum@gmail.com',
-  'happyhunterdigital@gmail.com',
 ];
-const VIEW_ONLY_ADMIN_EMAILS = ['circlebackk22@gmail.com'];
 const DEMO_EMAILS = [
   'student@triple4c.demo',
   'lecturer@triple4c.demo',
