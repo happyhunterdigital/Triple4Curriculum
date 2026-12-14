@@ -1,4 +1,4 @@
-import { getDownloadURL, ref, uploadBytes, uploadBytesResumable } from 'firebase/storage';
+import { getDownloadURL, ref, updateMetadata, uploadBytes, uploadBytesResumable, type StorageReference } from 'firebase/storage';
 import { getFunctionsClient, getStorageClient } from './firebase';
 
 export interface UploadedSubmissionMeta {
@@ -94,8 +94,28 @@ export async function uploadRegistrationDoc(
   } else {
     await uploadBytes(storageRef, file, documentUploadMetadata(file));
   }
-  const downloadURL = await getDownloadURL(storageRef);
-  return { path, name: file.name, size: file.size, type: file.type, downloadURL };
+  // Deliberately NO permanent download URL: the ledger stores the path and
+  // viewers resolve it through rules-checked SDK access or a 10-minute
+  // signed link. Firebase may still mint a token on the object; the
+  // revocation script clears those server-side.
+  await clearDownloadToken(storageRef);
+  return { path, name: file.name, size: file.size, type: file.type, downloadURL: '' };
+}
+
+/**
+ * Best effort: drop the object's permanent download token right after upload.
+ * The client may not be allowed to touch the special metadata key, in which
+ * case the server-side revocation script handles it - either way the token is
+ * never written to the ledger.
+ */
+export async function clearDownloadToken(storageRef: StorageReference): Promise<void> {
+  try {
+    // Overwrite the bearer token with an empty value; the old URL no longer
+    // matches. The Admin SDK script removes the key entirely.
+    await updateMetadata(storageRef, { customMetadata: { firebaseStorageDownloadTokens: '' } });
+  } catch {
+    // Not fatal: no URL referencing the token is stored anywhere.
+  }
 }
 
 /** Resolve a download URL for a known Storage path. */
@@ -105,19 +125,33 @@ export async function getDownloadUrl(path: string): Promise<string> {
 }
 
 export interface ResolvedDocumentUrl {
+  /** 'signed' = short-lived server link, 'sdk' = rules-checked bytes, 'legacy' = permanent token. */
+  source: 'signed' | 'sdk' | 'legacy';
   url: string;
-  /** 'signed' = short-lived server link, 'legacy' = permanent Firebase token. */
-  source: 'signed' | 'legacy';
   expiresAt?: string;
+}
+
+/** Fetch the file through the Storage SDK (rules decide who may). Returns a blob URL. */
+async function resolveViaSdk(path: string): Promise<string | null> {
+  try {
+    const { getBlob, ref } = await import('firebase/storage');
+    const storage = await getStorageClient();
+    const blob = await getBlob(ref(storage, path));
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Resolve a document for viewing.
  *
- * Prefers the `getDocumentUrl` callable, which issues a 10-minute signed URL
- * and audits admin access. Falls back to the stored legacy download URL only
- * while Cloud Functions are unavailable (billing), so admissions is not
- * blocked - the fallback is logged by the viewer.
+ * 1. `getDocumentUrl` callable - 10-minute signed URL, audits admin access and
+ *    enforces the view-only grant.
+ * 2. Storage SDK - the bytes are fetched directly under Storage rules (owner
+ *    or full admin only) and wrapped in a local blob URL. No bearer token.
+ * 3. Legacy stored URL - only while functions are unavailable, and never for
+ *    view-only admins.
  */
 export async function resolveDocumentUrl(
   path: string,
@@ -132,8 +166,10 @@ export async function resolveDocumentUrl(
       const data = res.data as { url?: string; expiresAt?: string };
       if (data?.url) return { url: data.url, source: 'signed', expiresAt: data.expiresAt };
     } catch {
-      // Functions down or no access - try the legacy URL below when allowed.
+      // Functions down or no access - try rules-checked SDK access below.
     }
+    const blobUrl = await resolveViaSdk(path);
+    if (blobUrl) return { url: blobUrl, source: 'sdk' };
   }
   // View-only admins must never fall back to a permanent token: their access
   // is only legitimate through the authorisation-checked signed-link callable.

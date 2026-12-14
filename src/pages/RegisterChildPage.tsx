@@ -10,7 +10,8 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { ref, uploadBytes } from 'firebase/storage';
+import { clearDownloadToken, documentUploadMetadata } from '../lib/storage';
 import { CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -162,9 +163,10 @@ export const RegisterChildPage: React.FC = () => {
           const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
           const path = `registrations/${guardianUid}/${Date.now()}_${safeName}`;
           const storageRef = ref(storage, path);
-          await uploadBytes(storageRef, file, { contentType: file.type });
-          const downloadURL = await getDownloadURL(storageRef);
-          transcriptDocs.push({ path, name: file.name, size: file.size, type: file.type, downloadURL });
+          await uploadBytes(storageRef, file, documentUploadMetadata(file));
+          // Path only: no permanent download URL goes into the ledger.
+          await clearDownloadToken(storageRef);
+          transcriptDocs.push({ path, name: file.name, size: file.size, type: file.type, downloadURL: '' });
         } catch { /* deferred: flagged in missingItems instead of blocking */ }
       }
 

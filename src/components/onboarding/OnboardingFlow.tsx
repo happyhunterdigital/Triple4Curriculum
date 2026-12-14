@@ -18,6 +18,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { clearDownloadToken, documentUploadMetadata } from '../../lib/storage';
 import { createPayfastCheckout, payfastErrorMessage, submitPayfastCheckout } from '../../lib/payfast';
 import { eftReference } from '../../lib/eft';
 import { EftDetails } from '../EftDetails';
@@ -180,9 +181,10 @@ export const OnboardingFlow: React.FC = () => {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const path = `registrations/${uid}/${Date.now()}_${safeName}`;
         const storageRef = ref(storage, path);
-        await uploadBytes(storageRef, file, { contentType: file.type });
-        const downloadURL = await getDownloadURL(storageRef);
-        out.push({ path, name: file.name, size: file.size, type: file.type, downloadURL });
+        await uploadBytes(storageRef, file, documentUploadMetadata(file));
+        // Path only: no permanent download URL goes into the ledger.
+        await clearDownloadToken(storageRef);
+        out.push({ path, name: file.name, size: file.size, type: file.type, downloadURL: '' });
       } catch {
         // Deferred, not fatal: admissions can request the document later.
       }

@@ -89,6 +89,13 @@ export const SecureDocumentModal: React.FC<SecureDocumentModalProps> = ({ docume
     void load();
   }, [load, attempt]);
 
+  // Blob URLs created by the SDK path hold file bytes in memory: release them.
+  useEffect(() => () => {
+    if (resolved?.source === 'sdk' && resolved.url.startsWith('blob:')) {
+      URL.revokeObjectURL(resolved.url);
+    }
+  }, [resolved]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -118,6 +125,11 @@ export const SecureDocumentModal: React.FC<SecureDocumentModalProps> = ({ docume
             {resolved?.source === 'signed' && (
               <span className="hidden sm:inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1">
                 <ShieldCheck className="w-3 h-3" /> Signed · 10 min
+              </span>
+            )}
+            {resolved?.source === 'sdk' && (
+              <span className="hidden sm:inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1">
+                <ShieldCheck className="w-3 h-3" /> Rules-checked
               </span>
             )}
             {resolved?.source === 'legacy' && (

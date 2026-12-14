@@ -1,0 +1,36 @@
+name: Revoke document download tokens
+
+# Clears the permanent Firebase download tokens that make uploaded documents
+# readable by anyone holding the URL. Path-only storage and signed links are
+# already in place for new documents; this cleans up existing objects.
+# Dry-run is the default. Needs GCP billing settled for metadata writes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview without changing tokens
+        required: false
+        default: "true"
+
+jobs:
+  revoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install firebase-admin
+        run: npm install --no-save firebase-admin
+
+      - name: Revoke tokens
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
+        run: |
+          printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/gcp-key.json"
+          node scripts/revoke-document-tokens.mjs

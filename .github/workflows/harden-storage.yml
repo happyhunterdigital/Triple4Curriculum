@@ -45,6 +45,17 @@ jobs:
           echo '--- IAM bindings ---'
           gcloud storage buckets get-iam-policy "gs://$BUCKET" || true
 
+      - name: Audit project IAM and service-account keys (read-only)
+        run: |
+          echo '--- Project IAM policy ---'
+          gcloud projects get-iam-policy triple4curriculum || echo "::warning::cannot read project IAM policy"
+          echo '--- Service accounts ---'
+          gcloud iam service-accounts list --project triple4curriculum || true
+          echo '--- User-managed keys (deploy account) ---'
+          gcloud iam service-accounts keys list \
+            --iam-account=firebase-adminsdk-fbsvc@triple4curriculum.iam.gserviceaccount.com \
+            --managed-by=user || echo "::warning::cannot list service-account keys"
+
       - name: Apply hardening
         if: ${{ inputs.apply == 'true' }}
         run: |

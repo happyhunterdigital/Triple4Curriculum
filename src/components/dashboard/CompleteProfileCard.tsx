@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ClipboardList, Loader2, ShieldCheck } from 'lucide-react';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes } from 'firebase/storage';
+import { clearDownloadToken, documentUploadMetadata } from '../../lib/storage';
 import { BentoCard } from '../ui/Bento';
 import { Input } from '../ui/input';
 import { FileUpload, type UploadedFileMeta } from '../ui/FileUpload';
@@ -75,9 +76,10 @@ export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentI
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const path = `registrations/${uid}/${Date.now()}_${safeName}`;
     const storageRef = ref(storage, path);
-    await uploadBytes(storageRef, file, { contentType: file.type });
-    const downloadURL = await getDownloadURL(storageRef);
-    return { path, name: file.name, size: file.size, type: file.type, downloadURL };
+    await uploadBytes(storageRef, file, documentUploadMetadata(file));
+    // Path only: no permanent download URL goes into the ledger.
+    await clearDownloadToken(storageRef);
+    return { path, name: file.name, size: file.size, type: file.type, downloadURL: '' };
   };
 
   if (!loaded || !record || dismissed) return null;
