@@ -122,6 +122,7 @@ export interface ResolvedDocumentUrl {
 export async function resolveDocumentUrl(
   path: string,
   legacyUrl?: string,
+  options: { allowLegacyFallback?: boolean } = {},
 ): Promise<ResolvedDocumentUrl | null> {
   if (path) {
     try {
@@ -131,9 +132,13 @@ export async function resolveDocumentUrl(
       const data = res.data as { url?: string; expiresAt?: string };
       if (data?.url) return { url: data.url, source: 'signed', expiresAt: data.expiresAt };
     } catch {
-      // Functions down or no access - try the legacy URL below.
+      // Functions down or no access - try the legacy URL below when allowed.
     }
   }
-  if (legacyUrl) return { url: legacyUrl, source: 'legacy' };
+  // View-only admins must never fall back to a permanent token: their access
+  // is only legitimate through the authorisation-checked signed-link callable.
+  if (legacyUrl && options.allowLegacyFallback !== false) {
+    return { url: legacyUrl, source: 'legacy' };
+  }
   return null;
 }

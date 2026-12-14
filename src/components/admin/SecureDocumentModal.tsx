@@ -35,7 +35,9 @@ const fmtSize = (bytes: number) => {
  * - Offers no download control; PDFs render with the toolbar suppressed.
  */
 export const SecureDocumentModal: React.FC<SecureDocumentModalProps> = ({ document, onClose, subject }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, isFullAdmin } = useAuth();
+  // View-only admins only see documents through an authorised signed link.
+  const isViewOnlyAdmin = currentUser?.role === 'admin' && !isFullAdmin;
   const [resolved, setResolved] = useState<ResolvedDocumentUrl | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -46,7 +48,9 @@ export const SecureDocumentModal: React.FC<SecureDocumentModalProps> = ({ docume
     setStatus('loading');
     setResolved(null);
     try {
-      const result = await resolveDocumentUrl(document.path || '', document.downloadURL);
+      const result = await resolveDocumentUrl(document.path || '', document.downloadURL, {
+        allowLegacyFallback: !isViewOnlyAdmin,
+      });
       if (!result) {
         setStatus('error');
         return;
@@ -79,7 +83,7 @@ export const SecureDocumentModal: React.FC<SecureDocumentModalProps> = ({ docume
     } catch {
       setStatus('error');
     }
-  }, [document, currentUser?.id, currentUser?.name, currentUser?.email]);
+  }, [document, currentUser?.id, currentUser?.name, currentUser?.email, isViewOnlyAdmin]);
 
   useEffect(() => {
     void load();
@@ -141,7 +145,11 @@ export const SecureDocumentModal: React.FC<SecureDocumentModalProps> = ({ docume
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
               <AlertTriangle className="w-6 h-6 text-amber-600" />
               <p className="text-sm font-semibold text-neutral-800">Could not open this document.</p>
-              <p className="text-xs text-neutral-600 max-w-[46ch]">The secure link service may be unavailable, or the file was removed. Ask the applicant to re-upload, or check the Firebase console. You can retry with the reload button.</p>
+              <p className="text-xs text-neutral-600 max-w-[46ch]">
+                {isViewOnlyAdmin
+                  ? 'Document access requires authorisation from a main admin. Ask a full admin to grant access, then retry. If access was granted, the secure link service may be temporarily unavailable.'
+                  : 'The secure link service may be unavailable, or the file was removed. Ask the applicant to re-upload, or check the Firebase console. You can retry with the reload button.'}
+              </p>
             </div>
           )}
           {status === 'ready' && resolved && isImage && (

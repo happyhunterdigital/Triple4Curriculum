@@ -83,6 +83,20 @@ export const getDocumentUrl = onCall(async (request) => {
     }
   }
 
+  // View-only admins need an explicit, time-boxed authorisation from a full
+  // admin. Storage rules already deny them direct reads; this closes the
+  // signed-link path too.
+  if (callerIsAdmin && token?.viewOnly === true && ownerUid !== uid) {
+    const grant = (await db.doc("document_access_grants/window").get()).data();
+    const expiresMs = typeof grant?.expiresAt?.toMillis === "function" ? grant.expiresAt.toMillis() : Infinity;
+    if (grant?.active !== true || expiresMs <= Date.now()) {
+      throw new HttpsError(
+        "permission-denied",
+        "Document access requires authorisation from a full admin.",
+      );
+    }
+  }
+
   const file = bucket.file(path);
   const [exists] = await file.exists();
   if (!exists) throw new HttpsError("not-found", "Document not found.");

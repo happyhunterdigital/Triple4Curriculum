@@ -23,7 +23,7 @@ live bucket inspection of 14 December 2026.
 | **Learner / applicant (owner)** | Own files | Own files | Own files (≤10 MB, JPEG/PNG/WebP/PDF) | Own files (`write` includes delete) | Cannot read anyone else's |
 | **Guardian** (`parentUid`) | Child's ledger | Child's ledger metadata + stored URL; signed link via `getDocumentUrl` | Child's profile updates only | No | Storage rules do **not** grant the guardian direct file read - their access is via the stored URL or the signed-link callable |
 | **Full admin** (role `admin`, `admin:true`, not `viewOnly`) | All documents | All documents | Certificates only | Through Admin SDK flows (removal script/functions), not the client SDK | Can approve/reject, remove accounts |
-| **View-only admin** (`viewOnly:true`) | All documents | All documents | No | No | Read-only by design; can open any family's documents |
+| **View-only admin** (`viewOnly:true`) | Ledger metadata | Documents only through a signed link while a full admin's grant is active | No | No | Read-only by design; direct Storage reads denied by rules |
 | **Teacher / lecturer (staff)** | No file listing | **All learner ledgers, including document URLs** (see finding F1) | No | No | Cannot read registration files directly, but can read the URLs stored in learner records |
 | **Other signed-in user** | No | No | No | No | |
 | **Anonymous visitor** | No | No | No | No | Only the avatar path is public |
@@ -59,10 +59,11 @@ Storage rules don't grant guardians direct read; when functions are unavailable 
 link cannot be issued. Once F1/F2 are fixed, the guardian path must be explicitly preserved
 (through `getDocumentUrl` or a guardian rule).
 
-**F4 - View-only admins can read every document.**
-This is intentional (review access), but it means five people can read all families'
-documents. Each read is now audited when made through the viewer or signed link; direct SDK
-reads are not individually logged unless Cloud Storage data-access logging is enabled.
+**F4 - View-only admins are now gated, but the ledger still holds URLs.**
+View-only admins no longer have direct Storage read and only get signed links while
+a full-admin grant is active. However, they can still read `students/{uid}` (as staff)
+which stores the legacy permanent URL - that URL bypasses Storage rules. The remaining
+fix is F1: move document metadata somewhere view-only admins cannot read.
 
 **F5 - Server-side protections are not live while billing is delinquent.**
 The signed-link function, upload scanner, storage erasure and retention purge are committed
@@ -82,6 +83,8 @@ from code. See `docs/DOCUMENT-SECURITY.md` item 6.
 - Private bucket paths; every other Storage path denies all access.
 - Upload limits: 10 MB and only JPEG/PNG/WebP/PDF.
 - Owner-scoped writes; admin-gated reads; role never client-writable.
+- View-only admins are denied direct document reads and only get signed links with a
+  time-boxed full-admin grant.
 - Documents are never public; avatars (non-sensitive) are the only public path.
 - Storage is encrypted at rest (Google-managed) and TLS in transit.
 - Admin document views are audited (signed-link callable and the watermarked viewer).

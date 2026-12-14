@@ -6,14 +6,9 @@ service firebase.storage {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    function isAdmin() {
-      return request.auth != null && (
-        request.auth.token.role == 'admin' ||
-        request.auth.token.admin == true
-      );
-    }
-
-    // Full admin tier only (view-only admins may read documents, never write).
+    // Full admin tier only. View-only admins may never read uploaded
+    // documents directly: they need an explicit, time-boxed grant from a full
+    // admin, checked by the getDocumentUrl callable (Firestore grant doc).
     function isFullAdmin() {
       return request.auth != null && (
         request.auth.token.role == 'admin' ||
@@ -40,21 +35,22 @@ service firebase.storage {
       allow write: if isOwner(uid) && validAvatar();
     }
 
-    // Registration documents: owner-only write, owner or admin read
+    // Registration documents: owner-only write, owner or FULL admin read.
+    // View-only admins are deliberately excluded - access requires a grant.
     match /registrations/{uid}/{file} {
-      allow read: if isOwner(uid) || isAdmin();
+      allow read: if isOwner(uid) || isFullAdmin();
       allow write: if isOwner(uid) && validMeta();
     }
 
-    // Assignment submissions: owner write with valid metadata, owner or admin read
+    // Assignment submissions: owner write with valid metadata, owner or full admin read
     match /submissions/{uid}/{file} {
-      allow read: if isOwner(uid) || isAdmin();
+      allow read: if isOwner(uid) || isFullAdmin();
       allow write: if isOwner(uid) && validMeta();
     }
 
-    // Certificates: admin-issued, owner or admin read
+    // Certificates: admin-issued, owner or full admin read
     match /certificates/{uid}/{file} {
-      allow read: if isOwner(uid) || isAdmin();
+      allow read: if isOwner(uid) || isFullAdmin();
       allow write: if isFullAdmin();
     }
 

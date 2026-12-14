@@ -9,6 +9,7 @@ import { api } from '../../lib/api';
 import { sendNudge, verifyEftPayment } from '../../lib/functions';
 import { LearnerRegistration, TeacherApplication, RegistrationDocument } from '../../types';
 import { SecureDocumentModal, type ViewableDocument } from './SecureDocumentModal';
+import { DocumentAccessGrant } from './DocumentAccessGrant';
 
 type Tab = 'learners' | 'teachers';
 type LearnerFilter = 'all' | 'invoice_pending' | 'paid' | 'scholarship_pending_verification' | 'eft';
@@ -305,9 +306,11 @@ export const AdminApprovals: React.FC = () => {
 
       {!isFullAdmin && (
         <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
-          View-only admin access: you can review registrations and documents, but approvals, EFT verification, reminders and exports are reserved for the full admin.
+          View-only admin access: you can review registration details, but documents only open while a main admin has granted access, and approvals, EFT verification, reminders and exports are reserved for the full admin.
         </p>
       )}
+
+      <DocumentAccessGrant />
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2">

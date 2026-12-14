@@ -271,6 +271,17 @@ service cloud.firestore {
     }
 
     // Audit trail: admins read; signed-in clients may append small entries.
+    // Document-access grants: a full admin authorises view-only admins to open
+    // uploaded documents for a limited time. View-only admins can read the
+    // grant (to see whether they are authorised) but can never write it.
+    match /document_access_grants/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isFullAdmin()
+                            && request.resource.data.grantedBy == request.auth.uid
+                            && request.resource.data.active is bool;
+      allow delete: if isFullAdmin();
+    }
+
     // NOTE (Phase 1): move audit writes to Cloud Functions (server timestamps,
     // IP hashing, per-IP quotas) and tighten this to functions-only.
     // NOTE (spam/rate-limit): Firestore rules cannot do time-based throttling
