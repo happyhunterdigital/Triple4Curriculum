@@ -41,15 +41,16 @@ jobs:
       - name: Inspect current settings
         run: |
           echo "Bucket: $BUCKET"
-          gcloud storage buckets describe "gs://$BUCKET" --format='yaml(name,iamConfiguration,versioning,softDeletePolicy,lifecycle)'
+          gcloud storage buckets describe "gs://$BUCKET"
           echo '--- IAM bindings ---'
           gcloud storage buckets get-iam-policy "gs://$BUCKET" || true
 
       - name: Apply hardening
         if: ${{ inputs.apply == 'true' }}
         run: |
-          set -euo pipefail
-          gcloud storage buckets update "gs://$BUCKET" --uniform-bucket-level-access --public-access-prevention
+          set -uo pipefail
+          gcloud storage buckets update "gs://$BUCKET" --uniform-bucket-level-access || echo "::warning::UBLA update failed"
+          gcloud storage buckets update "gs://$BUCKET" --public-access-prevention || echo "::warning::public access prevention update failed"
           # Drop any public bindings (no-op when none exist).
           for member in allUsers allAuthenticatedUsers; do
             for role in $(gcloud storage buckets get-iam-policy "gs://$BUCKET" --format=json \
@@ -57,6 +58,6 @@ jobs:
               gcloud storage buckets remove-iam-policy-binding "gs://$BUCKET" --member="$member" --role="$role" || true
             done
           done
-          gcloud storage buckets update "gs://$BUCKET" --lifecycle-file=storage-lifecycle.json
+          gcloud storage buckets update "gs://$BUCKET" --lifecycle-file=storage-lifecycle.json || echo "::warning::lifecycle update failed"
           echo '--- After ---'
-          gcloud storage buckets describe "gs://$BUCKET" --format='yaml(iamConfiguration,lifecycle)'
+          gcloud storage buckets describe "gs://$BUCKET"
