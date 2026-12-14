@@ -28,7 +28,13 @@ rules and code in this repository plus the live bucket and IAM inspection of 14 
 | **Guardian** (`parentUid`) | Child's ledger | Child's ledger metadata + stored URL; signed link via `getDocumentUrl` | Child's profile updates only | No | Storage rules do **not** grant guardians direct file read - access is via the stored URL or the signed-link callable |
 | **Full admin** (2 people) | All documents | All documents | Certificates only | Through Admin SDK flows (removal script/functions), not the client SDK | Can approve/reject, remove accounts, grant/revoke document access |
 | **View-only admin** (5 people) | Ledger metadata | **Only signed links while a full admin's grant is active** | No | No | Direct Storage reads are denied by the rules; the viewer refuses legacy URLs |
-| **Teacher / lecturer (staff)** | No file listing | **All learner ledgers, including document URLs** (finding F1) | No | No | Cannot read registration files directly, but can read the URLs stored in learner records |
+| **Teacher / lecturer (staff)** | No file listing | Learner records only - **not** document metadata (counts only) | No | No | Document metadata moved to `students/{uid}/private_documents`, which staff cannot read |
+
+**Resolved 14 December 2026 (F1):** learner document metadata (paths and legacy URLs) was
+moved from the staff-readable learner record into `students/{uid}/private_documents`,
+readable only by the learner, their guardian and admins. The learner record keeps only
+numeric `documentCounts`. Existing records were migrated (24 learners scanned, 2 documents
+moved, re-run confirms 0 remaining) and the Firestore rules are deployed.
 | **Other signed-in user** | No | No | No | No | |
 | **Anonymous visitor** | No | No | No | No | Only the avatar path is public |
 
@@ -62,12 +68,11 @@ account), mitigated by 2FA and key rotation rather than by application rules.
 
 ## 3. Findings
 
-**F1 - Teachers can reach every learner's document URLs (highest risk, open).**
-Any staff member (`isStaff()` = admin, or role `teacher`/`lecturer`) can read `students/{uid}`,
-which stores document metadata including the legacy permanent `downloadURL`. That URL bypasses
-Storage rules, so a teacher could open any learner's ID, birth certificate or proof of
-residence. Fix: move document metadata to an owner/guardian/admin-only location (for example
-`students/{uid}/documents`), and stop writing permanent URLs.
+**F1 - Teachers could reach every learner's document URLs (RESOLVED 14 Dec 2026).**
+Staff can read `students/{uid}` for teaching, and that record used to store document paths
+and legacy permanent URLs. Document metadata now lives in `students/{uid}/private_documents`,
+readable only by the learner, guardian and admins; the learner record keeps numeric counts.
+Rules deployed, existing data migrated.
 
 **F2 - Permanent download tokens on existing documents (partly resolved).**
 New uploads no longer write a permanent URL to the ledger, and the viewer prefers signed links or
@@ -105,6 +110,8 @@ Admin logins are the keys to all documents. See `docs/DOCUMENT-SECURITY.md` item
 - Documents are never public; avatars (non-sensitive) are the only public path.
 - Storage is encrypted at rest (Google-managed) and TLS in transit.
 - New documents are stored **path-only** - no permanent download URL exists in the ledger.
+- Learner document metadata lives in a restricted subcollection, never on the staff-readable
+  learner record.
 - The only human principal on the Google Cloud project is the owner account; the deploy
   service account has one user-managed key.
 - View-only admin document reads are denied by rules and gated by a time-boxed,
