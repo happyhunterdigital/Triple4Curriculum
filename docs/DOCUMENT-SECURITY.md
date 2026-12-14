@@ -26,12 +26,17 @@ This is the complete protection plan and its current status.
 - Deploy note: functions apply once Cloud Functions are deployable (billing).
 
 ### 2. Short-lived links instead of permanent download URLs - enforced in code
-- New viewer flow: `getDocumentUrl` callable issues a **10-minute signed URL**
-  (`getSignedUrl` v4) after checking the caller is the owner, guardian or admin.
-- Legacy Firebase download URLs are still accepted as a fallback while
-  functions are unavailable - the viewer marks that and writes an audit entry.
-- On removal/erasure, `firebaseStorageDownloadTokens` is cleared before the file
-  is deleted, so a copied link dies with it.
+- New uploads store the **storage path only**: no permanent Firebase download URL is
+  written to Firestore, and the object's bearer token is cleared best-effort right after
+  upload (`clearDownloadToken`).
+- The viewer resolves documents in order: `getDocumentUrl` callable (10-minute signed URL,
+  audited, grant-checked for view-only admins) → rules-checked Storage SDK byte fetch
+  (owner/full admin, local blob URL) → legacy stored URL only while functions are down and
+  never for view-only admins.
+- Existing objects: the **Revoke document download tokens** workflow
+  (`scripts/revoke-document-tokens.mjs`) clears leftover tokens. Dry-run is the default; it
+  is currently blocked by the delinquent billing account.
+- Removal/erasure deletes the files themselves, which kills any URL pointing at them.
 - New uploads set `Cache-Control: private, max-age=0, no-store` so documents
   never sit in a browser or proxy cache.
 
@@ -97,12 +102,16 @@ Admin logins are the keys to every family's documents.
 Privacy Policy updated to state document retention.
 
 ### 10. Least privilege and operations
-- The GitHub Actions service account is used only by workflows; rotate its key
-  periodically (Settings → Secrets → `FIREBASE_SERVICE_ACCOUNT`).
-- Admin accounts: full admins only for people who must approve/remove; view-only
-  for everyone else. Re-run **Bootstrap admins** after any change.
-- Do not download documents locally; if one is needed for a legal process, record
-  why in `audit_logs`.
+- Audited 14 Dec 2026: the **only human principal** on the Google Cloud project is
+  `happyhunterdigital@gmail.com` (`roles/owner`); no other users, groups or domains.
+- The deploy service account `firebase-adminsdk-fbsvc@…` has **one user-managed key**
+  (`3eadedb…a04d`, created 21 Aug 2026), stored only in the GitHub secret
+  `FIREBASE_SERVICE_ACCOUNT`. Rotation: create a key → update the secret → verify a deploy →
+  delete the old key.
+- Admin accounts: full admins only for people who must approve/remove; view-only for
+  everyone else. Re-run **Bootstrap admins** after any change.
+- Do not download documents locally; if one is needed for a legal process, record why in
+  `audit_logs`.
 
 ## Retention schedule
 

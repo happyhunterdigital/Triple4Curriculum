@@ -4,9 +4,10 @@
 proof of residence, school reports, transcripts, qualifications, CVs, EFT proofs, assignment
 submissions) stored in Firebase Storage and referenced from Firestore.
 
-**Revision 2 · 14 December 2026.** Updated after view-only admin document access was placed
-behind a time-boxed main-admin authorisation. Source of truth: the rules and code in this
-repository plus the live bucket inspection of 14 December 2026.
+**Revision 3 · 14 December 2026.** Updated after the outside-the-app access paths were
+audited and hardened: path-only storage for new documents, SDK-based document access, a
+token-revocation workflow, and a project IAM/service-account audit. Source of truth: the
+rules and code in this repository plus the live bucket and IAM inspection of 14 December 2026.
 
 ## 1. Where the data sits
 
@@ -42,16 +43,22 @@ repository plus the live bucket inspection of 14 December 2026.
    grant/revocation is audited with the granting admin's name.
 4. The viewer never falls back to a permanent legacy URL for view-only admins.
 
-### 2.2 Outside the app (this is where access is effectively unlimited)
+### 2.2 Outside the app (audited 14 December 2026)
 
-| Holder | Reach |
-|---|---|
-| **Anyone with a permanent download URL** | Full read of that document, forever, with no sign-in - the token in the URL bypasses all rules. Includes any URL copied from the ledger or seen in a screenshot/email. Tokens are revoked when a file is deleted. |
-| **Anyone with a signed URL** | Read for 10 minutes, no sign-in required. |
-| **Firebase project owners/editors** (Google Cloud IAM) | Full bucket access, regardless of app rules. Whoever controls the Firebase project controls every document. |
-| **Service account `firebase-adminsdk-fbsvc@…`** (GitHub Actions, Cloud Functions) | Full Admin SDK access. Its key lives in the GitHub secret `FIREBASE_SERVICE_ACCOUNT`. |
-| **Firebase console users** | Read/download through the console, subject to their IAM role. |
-| **Soft-delete window** | Deleted objects stay recoverable for 7 days by project admins. |
+| Holder | Reach today | Hardening |
+|---|---|---|
+| **Permanent download URL holder** | A URL copied from an old ledger record still reads that file forever, with no sign-in - the token bypasses all rules. | New uploads store the **path only** (no permanent URL is written anywhere), and the viewer resolves documents through rules-checked SDK access or 10-minute signed links. The **Revoke document download tokens** workflow clears the tokens left on existing objects; it is ready but blocked by the delinquent billing account (Cloud Storage refuses even listing until billing is settled). |
+| **Signed URL holder** | Reads one file for **10 minutes**, no sign-in required. | Deliberate: links are short-lived, per-file and issued only after an owner/guardian/grant-authorized admin check. |
+| **Firebase project owners/editors** | Full bucket control regardless of app rules. | Audited: the **only human principal on the project is `happyhunterdigital@gmail.com` (roles/owner)**. No other users, groups or domains have project IAM. 2FA on that Google account is the remaining control (account action). |
+| **Service account `firebase-adminsdk-fbsvc@…`** | Full Admin SDK access; its key powers GitHub Actions and deploys. | Audited: **exactly one user-managed key exists** (`3eadedb30dafc029d5a65b9750a03b474c02a04d`, created 21 Aug 2026). The key lives only in the GitHub secret `FIREBASE_SERVICE_ACCOUNT`. Rotation procedure: create a new key, update the secret, verify a deploy, delete the old key. It also holds broad project roles (`editor` plus service-specific admin roles) required for deploys - review roles if the workflow is ever split. |
+| **Firebase console users** | Read/download through the console, subject to IAM role. | Same single owner principal as above. |
+| **Soft-delete window** | Deleted objects stay recoverable for **7 days** by project admins. | Intentional recovery window; documented, not disabled. |
+| **Data-access logging** | No per-object read log by default. | Enable Data Access audit logs for Cloud Storage in the console (per-log cost); the application already audits admin views, grants and removals. |
+
+**Bottom line:** the only permanent, unauthenticated path (token URLs) is closed for new
+documents and has a revocation workflow for old ones; the remaining out-of-app access is
+inherent to Google Cloud project ownership (one named human owner plus the deploy service
+account), mitigated by 2FA and key rotation rather than by application rules.
 
 ## 3. Findings
 
@@ -62,9 +69,11 @@ Storage rules, so a teacher could open any learner's ID, birth certificate or pr
 residence. Fix: move document metadata to an owner/guardian/admin-only location (for example
 `students/{uid}/documents`), and stop writing permanent URLs.
 
-**F2 - Permanent download tokens still exist for existing documents (open).**
-New flows prefer signed links, but old URLs stay valid until files are deleted or tokens are
-rotated. Fix: a one-off token-revocation pass over `registrations/` once billing is restored.
+**F2 - Permanent download tokens on existing documents (partly resolved).**
+New uploads no longer write a permanent URL to the ledger, and the viewer prefers signed links or
+rules-checked SDK access. Old URLs stay valid until their tokens are revoked: the
+**Revoke document download tokens** workflow does exactly that, but Cloud Storage refuses
+operations while billing is delinquent. Run it once billing is restored.
 
 **F3 - Guardian access depends on the stored URL (open).**
 Storage rules don't grant guardians direct read, and when functions are unavailable the signed
@@ -95,6 +104,9 @@ Admin logins are the keys to all documents. See `docs/DOCUMENT-SECURITY.md` item
 - Owner-scoped writes; admin-gated reads; role is never client-writable.
 - Documents are never public; avatars (non-sensitive) are the only public path.
 - Storage is encrypted at rest (Google-managed) and TLS in transit.
+- New documents are stored **path-only** - no permanent download URL exists in the ledger.
+- The only human principal on the Google Cloud project is the owner account; the deploy
+  service account has one user-managed key.
 - View-only admin document reads are denied by rules and gated by a time-boxed,
   revocable, audited full-admin grant.
 - Admin document views are audited (signed-link callable and the watermarked viewer).
