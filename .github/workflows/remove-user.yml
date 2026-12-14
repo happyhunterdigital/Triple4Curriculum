@@ -64,6 +64,7 @@ jobs:
           CONFIRM_REMOVE: ${{ inputs.confirmation }}
           DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
           KIND_OVERRIDE: ${{ inputs.kind }}
+          STORAGE_BUCKET: triple4curriculum.firebasestorage.app
         run: |
           printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-key.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/gcp-key.json"

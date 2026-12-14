@@ -29,7 +29,8 @@ if (svcJson) {
 }
 
 const db = admin.firestore();
-const bucket = admin.storage().bucket();
+const bucketName = process.env.STORAGE_BUCKET;
+const bucket = bucketName ? admin.storage().bucket(bucketName) : admin.storage().bucket();
 const dryRun = process.env.DRY_RUN === '1';
 const PREFIXES = ['registrations/'];
 

@@ -68,6 +68,8 @@ if (svcJson) {
 }
 const auth = admin.auth();
 const db = admin.firestore();
+const bucketName = process.env.STORAGE_BUCKET;
+const bucket = bucketName ? admin.storage().bucket(bucketName) : admin.storage().bucket();
 const ts = admin.firestore.FieldValue.serverTimestamp;
 
 // The Auth account may not exist (provisioned directory profile that never
@@ -244,7 +246,6 @@ await batch.commit();
 // disabled and archived, so a storage hiccup must not fail the removal.
 let documentsDeleted = 0;
 try {
-  const bucket = admin.storage().bucket();
   const [files] = await bucket.getFiles({ prefix: `registrations/${uid}/` });
   for (const file of files) {
     try {
