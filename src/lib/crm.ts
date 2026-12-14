@@ -51,10 +51,15 @@ function learnerStage(r: LearnerRegistration): { stage: string; tone: CrmTone } 
 
 function learnerFlags(r: LearnerRegistration): string[] {
   const flags: string[] = [];
-  if (r.academicDocuments.length === 0) flags.push('Missing transcripts');
+  const counts = r.documentCounts ?? {
+    academic: r.academicDocuments.length,
+    scholarship: r.paymentDocuments.length,
+    eft: r.eftProofDocuments.length,
+  };
+  if (counts.academic === 0) flags.push('Missing transcripts');
   const method = (r.paymentMethod || '').toLowerCase();
-  if (method === 'eft' && r.eftProofDocuments.length === 0) flags.push('Missing EFT proof');
-  if (method === 'scholarship' && r.paymentDocuments.length === 0) flags.push('Missing scholarship documents');
+  if (method === 'eft' && counts.eft === 0) flags.push('Missing EFT proof');
+  if (method === 'scholarship' && counts.scholarship === 0) flags.push('Missing scholarship documents');
   return flags;
 }
 

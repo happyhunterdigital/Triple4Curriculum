@@ -19,6 +19,7 @@ import {
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { clearDownloadToken, documentUploadMetadata } from '../../lib/storage';
+import { replaceStudentDocuments } from '../../lib/studentDocuments';
 import { createPayfastCheckout, payfastErrorMessage, submitPayfastCheckout } from '../../lib/payfast';
 import { eftReference } from '../../lib/eft';
 import { EftDetails } from '../EftDetails';
@@ -505,7 +506,7 @@ export const OnboardingFlow: React.FC = () => {
           academic: {
             previousSchool: data.previousSchool || '', lastGrade: data.lastGrade || '',
             transcriptsProvided: uploadCounts.learnerTranscripts > 0,
-            documents: fileMetas('learnerTranscripts'),
+            documents: [],
           },
           legal: {
             codeOfConductAccepted: !!data.agreeConduct,
@@ -522,12 +523,12 @@ export const OnboardingFlow: React.FC = () => {
             // Collected for invoicing/PayFast reconciliation; PayFast also stores
             // it on payments/{id}, but the registration should not lose it.
             plan: data.paymentPlan || 'monthly',
-            documents: fileMetas('scholarshipDoc'),
+            documents: [],
             // EFT stays invoice_pending until staff verify the uploaded proof.
             ...(data.paymentMethod === 'eft' ? {
               eft: {
                 reference: eftReference(fbUser.uid),
-                documents: fileMetas('eftProof'),
+                documents: [],
                 submittedAt: serverTimestamp(),
               },
             } : {}),
@@ -538,6 +539,14 @@ export const OnboardingFlow: React.FC = () => {
           missingItems: learnerMissing,
           profileComplete: learnerMissing.length === 0,
         });
+
+        // Document metadata lives in a restricted subcollection, never on the
+        // staff-readable learner record (teachers must not reach document URLs).
+        await replaceStudentDocuments(fbUser.uid, 'academic', fileMetas('learnerTranscripts'));
+        await replaceStudentDocuments(fbUser.uid, 'scholarship', fileMetas('scholarshipDoc'));
+        if (data.paymentMethod === 'eft') {
+          await replaceStudentDocuments(fbUser.uid, 'eft', fileMetas('eftProof'));
+        }
       } else {
         // Educator sign-up is an APPLICATION, not immediate provisioning.
         // Staff claims/profiles are created by an admin after verification.

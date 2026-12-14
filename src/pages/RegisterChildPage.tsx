@@ -12,6 +12,7 @@ import {
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { ref, uploadBytes } from 'firebase/storage';
 import { clearDownloadToken, documentUploadMetadata } from '../lib/storage';
+import { replaceStudentDocuments } from '../lib/studentDocuments';
 import { CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -205,7 +206,7 @@ export const RegisterChildPage: React.FC = () => {
           previousSchool: previousSchool.trim(),
           lastGrade: phase,
           transcriptsProvided: transcriptDocs.length > 0,
-          documents: transcriptDocs,
+          documents: [],
         },
         legal: {
           codeOfConductAccepted: true,
@@ -242,6 +243,12 @@ export const RegisterChildPage: React.FC = () => {
         updatedAt: serverTimestamp(),
       });
       await batch.commit();
+
+      // Document metadata goes to the restricted subcollection, not the
+      // staff-readable learner record.
+      if (transcriptDocs.length > 0) {
+        await replaceStudentDocuments(childUid, 'academic', transcriptDocs, { parentUid: guardianUid });
+      }
 
       setDone({ name: childName.trim(), email });
     } catch {

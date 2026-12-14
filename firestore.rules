@@ -64,6 +64,27 @@ service cloud.firestore {
                     && (!('removalCategory' in request.resource.data)
                         || request.resource.data.removalCategory == resource.data.removalCategory);
       allow delete: if isFullAdmin();
+
+      // Sensitive document metadata (storage paths, legacy URLs). Readable by
+      // the learner, their guardian and admins - NEVER by teachers, even
+      // though staff may read the learner record itself.
+      match /private_documents/{docId} {
+        allow read: if signedIn()
+                      && (request.auth.uid == studentId
+                          || ('parentUid' in resource.data
+                              && resource.data.parentUid == request.auth.uid)
+                          || isAdmin());
+        allow create: if signedIn()
+                      && (request.auth.uid == studentId
+                          || ('parentUid' in request.resource.data
+                              && request.resource.data.parentUid == request.auth.uid)
+                          || isFullAdmin());
+        allow update, delete: if signedIn()
+                      && (request.auth.uid == studentId
+                          || ('parentUid' in resource.data
+                              && resource.data.parentUid == request.auth.uid)
+                          || isFullAdmin());
+      }
     }
 
     // Registration profiles written by onboarding flows. A signed-in

@@ -1,0 +1,36 @@
+name: Migrate student documents
+
+# Moves embedded learner document metadata from the staff-readable learner
+# record into students/{uid}/private_documents (readable only by the learner,
+# guardian and admins). Dry-run is the default. Firestore-only: works even
+# while Cloud Functions are down.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview without writing
+        required: false
+        default: "true"
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install firebase-admin
+        run: npm install --no-save firebase-admin
+
+      - name: Migrate
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
+        run: |
+          printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/gcp-key.json"
+          node scripts/migrate-student-documents.mjs

@@ -376,6 +376,8 @@ export interface LearnerRegistration {
   /** EFT reference quoted on the bank deposit, generated from the uid. */
   eftReference?: string;
   documentsCount: number;
+  /** Counts of documents in the restricted subcollection (staff-safe). */
+  documentCounts?: { academic: number; scholarship: number; eft: number };
   academicDocuments: RegistrationDocument[];
   paymentDocuments: RegistrationDocument[];
   /** Proof-of-payment slips attached by EFT payers. */

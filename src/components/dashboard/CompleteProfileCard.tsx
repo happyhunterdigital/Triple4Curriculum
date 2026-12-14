@@ -3,6 +3,7 @@ import { ClipboardList, Loader2, ShieldCheck } from 'lucide-react';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes } from 'firebase/storage';
 import { clearDownloadToken, documentUploadMetadata } from '../../lib/storage';
+import { listStudentDocuments, replaceStudentDocuments, type StudentDocumentKind, type StudentDocumentMeta } from '../../lib/studentDocuments';
 import { BentoCard } from '../ui/Bento';
 import { Input } from '../ui/input';
 import { FileUpload, type UploadedFileMeta } from '../ui/FileUpload';
@@ -39,6 +40,9 @@ export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentI
   const [previousSchool, setPreviousSchool] = useState('');
   const [transcriptFiles, setTranscriptFiles] = useState<UploadedFileMeta[]>([]);
   const [proofFiles, setProofFiles] = useState<UploadedFileMeta[]>([]);
+  const [existingDocs, setExistingDocs] = useState<Record<StudentDocumentKind, StudentDocumentMeta[]>>({
+    academic: [], scholarship: [], eft: [],
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -61,6 +65,9 @@ export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentI
           setHomeAddress(data.personal?.homeAddress || '');
           setPreviousSchool(data.academic?.previousSchool || '');
         }
+        // Document metadata lives in the restricted subcollection.
+        const docs = await listStudentDocuments(targetId);
+        if (!cancelled) setExistingDocs(docs);
       } catch {
         // A failed read simply hides the prompt — never block the dashboard.
       } finally {
@@ -87,10 +94,10 @@ export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentI
   const needsDob = !String(record.personal?.dob || '').trim();
   const needsAddress = !String(record.personal?.homeAddress || '').trim();
   const needsSchool = !String(record.academic?.previousSchool || '').trim();
-  const needsTranscripts = !(record.academic?.documents?.length);
+  const needsTranscripts = existingDocs.academic.length === 0;
   const method = String(record.payment?.method || '').toLowerCase();
-  const needsEftProof = method === 'eft' && !(record.payment?.eft?.documents?.length);
-  const needsScholarshipDocs = method === 'scholarship' && !(record.payment?.documents?.length);
+  const needsEftProof = method === 'eft' && existingDocs.eft.length === 0;
+  const needsScholarshipDocs = method === 'scholarship' && existingDocs.scholarship.length === 0;
 
   const missingCount = [needsDob, needsAddress, needsSchool, needsTranscripts, needsEftProof, needsScholarshipDocs]
     .filter(Boolean).length;
@@ -107,18 +114,10 @@ export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentI
       if (needsDob && dob.trim()) updates['personal.dob'] = dob.trim();
       if (needsAddress && homeAddress.trim()) updates['personal.homeAddress'] = homeAddress.trim();
       if (needsSchool && previousSchool.trim()) updates['academic.previousSchool'] = previousSchool.trim();
-      if (transcriptFiles.length > 0) {
-        updates['academic.documents'] = [...(record.academic?.documents || []), ...transcriptFiles];
-        updates['academic.transcriptsProvided'] = true;
-      }
-      if (proofFiles.length > 0) {
-        if (method === 'eft') {
-          updates['payment.eft.documents'] = [...(record.payment?.eft?.documents || []), ...proofFiles];
-        } else {
-          updates['payment.documents'] = [...(record.payment?.documents || []), ...proofFiles];
-        }
-      }
-      if (Object.keys(updates).length === 0) {
+      if (transcriptFiles.length > 0) updates['academic.transcriptsProvided'] = true;
+      const proofKind: StudentDocumentKind = method === 'eft' ? 'eft' : 'scholarship';
+      const hasDocuments = transcriptFiles.length > 0 || proofFiles.length > 0;
+      if (Object.keys(updates).length === 0 && !hasDocuments) {
         setError('Add at least one detail or document, then save — or remind yourself later.');
         setSaving(false);
         return;
@@ -135,7 +134,19 @@ export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentI
       updates.missingItems = stillMissing;
       updates.profileComplete = stillMissing.length === 0;
 
-      await updateDoc(doc(db, 'students', targetId), updates);
+      if (Object.keys(updates).length > 0) await updateDoc(doc(db, 'students', targetId), updates);
+
+      // Sensitive document metadata goes to the restricted subcollection.
+      const academicNext = [...existingDocs.academic, ...transcriptFiles];
+      const proofNext = [...existingDocs[proofKind], ...proofFiles];
+      if (transcriptFiles.length > 0) await replaceStudentDocuments(targetId, 'academic', academicNext);
+      if (proofFiles.length > 0) await replaceStudentDocuments(targetId, proofKind, proofNext);
+      setExistingDocs(prev => ({
+        ...prev,
+        academic: transcriptFiles.length > 0 ? academicNext : prev.academic,
+        [proofKind]: proofFiles.length > 0 ? proofNext : prev[proofKind],
+      }));
+
       setDone(true);
       setRecord({
         ...record,
@@ -146,7 +157,6 @@ export const CompleteProfileCard: React.FC<{ studentId?: string }> = ({ studentI
         academic: {
           ...record.academic,
           previousSchool: needsSchool ? previousSchool.trim() : record.academic?.previousSchool,
-          documents: transcriptFiles.length ? [...(record.academic?.documents || []), ...transcriptFiles] : record.academic?.documents,
         },
       });
     } catch {

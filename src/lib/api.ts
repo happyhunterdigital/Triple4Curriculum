@@ -9,6 +9,7 @@ import { auth as fbAuth } from './firebase';
 import { firestore } from './firestore';
 import { resolveAdminViewOnly, resolveClaimRole } from './claims';
 import { buildRegistrationRows, type RegistrationRow } from './registrations';
+import { documentCountsOf } from './studentDocuments';
 import {
   removeTeacher as removeTeacherCallable,
   removeStudent as removeStudentCallable,
@@ -255,6 +256,14 @@ export async function getLearnerRegistrations(limitN = 500): Promise<LearnerRegi
       const academicDocuments = mapDocs(academic.documents);
       const paymentDocuments = mapDocs(payment.documents);
       const eftProofDocuments = mapDocs(eft.documents);
+      // Counts are stored on the record; legacy arrays are folded in while old
+      // data migrates to the restricted subcollection.
+      const storedCounts = documentCountsOf(data);
+      const documentCounts = {
+        academic: Math.max(storedCounts.academic, academicDocuments.length),
+        scholarship: Math.max(storedCounts.scholarship, paymentDocuments.length),
+        eft: Math.max(storedCounts.eft, eftProofDocuments.length),
+      };
       return withId<LearnerRegistration>(d.id, {
         parentUid: typeof data.parentUid === 'string' && data.parentUid ? data.parentUid : undefined,
         name: String(data.name ?? ''),
@@ -276,7 +285,8 @@ export async function getLearnerRegistrations(limitN = 500): Promise<LearnerRegi
         payerName: String(payment.payerName ?? ''),
         eftReference: String(eft.reference ?? ''),
         provider: String(data.provider ?? ''),
-        documentsCount: academicDocuments.length + paymentDocuments.length + eftProofDocuments.length,
+        documentsCount: documentCounts.academic + documentCounts.scholarship + documentCounts.eft,
+        documentCounts,
         academicDocuments,
         paymentDocuments,
         eftProofDocuments,

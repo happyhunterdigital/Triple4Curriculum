@@ -10,6 +10,7 @@ import { sendNudge, verifyEftPayment } from '../../lib/functions';
 import { LearnerRegistration, TeacherApplication, RegistrationDocument } from '../../types';
 import { SecureDocumentModal, type ViewableDocument } from './SecureDocumentModal';
 import { DocumentAccessGrant } from './DocumentAccessGrant';
+import { listStudentDocuments } from '../../lib/studentDocuments';
 
 type Tab = 'learners' | 'teachers';
 type LearnerFilter = 'all' | 'invoice_pending' | 'paid' | 'scholarship_pending_verification' | 'eft';
@@ -112,24 +113,49 @@ export const AdminApprovals: React.FC = () => {
   const learnersPending = learners.filter((r) => r.paymentStatus === 'invoice_pending').length;
   const teachersPending = teachers.filter((t) => (t.status || 'pending') === 'pending').length;
 
-  const learnerDocSections = (r: LearnerRegistration): DocSection[] => [
-    { title: 'Academic / transcripts', docs: r.academicDocuments },
-    { title: 'Scholarship documents', docs: r.paymentDocuments },
+  const learnerDocSections = (
+    r: LearnerRegistration,
+    docs: Record<'academic' | 'scholarship' | 'eft', RegistrationDocument[]>,
+  ): DocSection[] => [
+    { title: 'Academic / transcripts', docs: docs.academic },
+    { title: 'Scholarship documents', docs: docs.scholarship },
     ...((r.paymentMethod || '').toLowerCase() === 'eft'
-      ? [{ title: 'EFT proof of payment', docs: r.eftProofDocuments }]
+      ? [{ title: 'EFT proof of payment', docs: docs.eft }]
       : []),
   ];
+  const learnerCounts = (r: LearnerRegistration) => r.documentCounts ?? {
+    academic: r.academicDocuments.length,
+    scholarship: r.paymentDocuments.length,
+    eft: r.eftProofDocuments.length,
+  };
   const learnerMissing = (r: LearnerRegistration): string[] => {
     const missing: string[] = [];
-    if (r.academicDocuments.length === 0) missing.push('Academic transcripts');
+    const counts = learnerCounts(r);
+    if (counts.academic === 0) missing.push('Academic transcripts');
     const wantsScholarship =
       (r.paymentMethod || '').toLowerCase() === 'scholarship' ||
       r.paymentStatus === 'scholarship_pending_verification';
-    if (wantsScholarship && r.paymentDocuments.length === 0) missing.push('Scholarship documents');
-    if ((r.paymentMethod || '').toLowerCase() === 'eft' && r.eftProofDocuments.length === 0) {
+    if (wantsScholarship && counts.scholarship === 0) missing.push('Scholarship documents');
+    if ((r.paymentMethod || '').toLowerCase() === 'eft' && counts.eft === 0) {
       missing.push('EFT proof of payment');
     }
     return missing;
+  };
+
+  const [docsLoadingId, setDocsLoadingId] = useState<string | null>(null);
+  const openLearnerDocs = async (r: LearnerRegistration) => {
+    setDocsLoadingId(r.id);
+    try {
+      const docs = await listStudentDocuments(r.id);
+      setDocModal({ title: `Documents - ${r.name}`, sections: learnerDocSections(r, docs) });
+    } catch {
+      setDocModal({
+        title: `Documents - ${r.name}`,
+        sections: learnerDocSections(r, { academic: [], scholarship: [], eft: [] }),
+      });
+    } finally {
+      setDocsLoadingId(null);
+    }
   };
 
   const teacherDocSections = (t: TeacherApplication): DocSection[] => [
@@ -244,7 +270,7 @@ export const AdminApprovals: React.FC = () => {
           r.name, r.email, r.dob, r.isMinor ? 'yes' : 'no', r.guardianName, r.guardianContact,
           r.previousSchool, r.department, r.enrollmentStatus,
           PAYMENT_LABEL[r.paymentStatus] || r.paymentStatus,
-          String(r.academicDocuments.length + r.paymentDocuments.length),
+          String(learnerCounts(r).academic + learnerCounts(r).scholarship),
           learnerMissing(r).join('; ') || 'none',
           fmtDate(r.createdAt),
         ])
@@ -406,7 +432,7 @@ export const AdminApprovals: React.FC = () => {
             <tbody className="divide-y divide-neutral-100">
               {filteredLearners.map((r) => {
                 const missing = learnerMissing(r);
-                const docCount = r.academicDocuments.length + r.paymentDocuments.length;
+                const docCount = learnerCounts(r).academic + learnerCounts(r).scholarship;
                 return (
                   <tr key={r.id} className="hover:bg-neutral-50/80 transition align-top">
                     <td className="py-3 pr-4">
@@ -426,11 +452,12 @@ export const AdminApprovals: React.FC = () => {
                     </td>
                     <td className="py-3 pr-4">
                       <button
-                        onClick={() => setDocModal({ title: `Documents - ${r.name}`, sections: learnerDocSections(r) })}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-neutral-200 hover:border-emerald-700 hover:text-emerald-800 transition text-neutral-700"
+                        onClick={() => void openLearnerDocs(r)}
+                        disabled={docsLoadingId === r.id}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-neutral-200 hover:border-emerald-700 hover:text-emerald-800 transition text-neutral-700 disabled:opacity-50"
                         title="View documents"
                       >
-                        <FileText className="w-3 h-3" /> {docCount}
+                        <FileText className="w-3 h-3" /> {docsLoadingId === r.id ? '…' : docCount}
                         {missing.length === 0
                           ? <CheckCircle2 className="w-3 h-3 text-emerald-700" />
                           : <AlertTriangle className="w-3 h-3 text-amber-600" />}
