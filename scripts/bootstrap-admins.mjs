@@ -28,15 +28,14 @@ import admin from 'firebase-admin';
 
 const ADMIN_TITLES = {
   // Owner: all document tiers (1-7), the only tier that may download originals.
-  'happyhunterdigital@gmail.com': 'owner',
-  // Principal: tiers 4-7.
-  'circlebackk22@gmail.com': 'principal',
+  'circlebackk22@gmail.com': 'owner',
+  'happyhunterdigital@gmail.com': 'owner', // unchanged unless instructed
   // Head of admin: tiers 3-7.
   'admissions@triple4c.com': 'head',
+  'beauck26@gmail.com': 'head',
   // Admin: no document tier; view-only after the owner approves a request.
   'info@triple4c.com': 'admin',
   'support@triple4c.com': 'admin',
-  'beauck26@gmail.com': 'admin',
   'triple4curriculum@gmail.com': 'admin',
 };
 const DEMO_EMAILS = [
