@@ -26,17 +26,19 @@
  */
 import admin from 'firebase-admin';
 
-const FULL_ADMIN_EMAILS = [
-  'circlebackk22@gmail.com',
-  'happyhunterdigital@gmail.com',
-];
-const VIEW_ONLY_ADMIN_EMAILS = [
-  'admissions@triple4c.com',
-  'info@triple4c.com',
-  'support@triple4c.com',
-  'beauck26@gmail.com',
-  'triple4curriculum@gmail.com',
-];
+const ADMIN_TITLES = {
+  // Owner: all document tiers (1-7), the only tier that may download originals.
+  'happyhunterdigital@gmail.com': 'owner',
+  // Principal: tiers 4-7.
+  'circlebackk22@gmail.com': 'principal',
+  // Head of admin: tiers 3-7.
+  'admissions@triple4c.com': 'head',
+  // Admin: no document tier; view-only after the owner approves a request.
+  'info@triple4c.com': 'admin',
+  'support@triple4c.com': 'admin',
+  'beauck26@gmail.com': 'admin',
+  'triple4curriculum@gmail.com': 'admin',
+};
 const DEMO_EMAILS = [
   'student@triple4c.demo',
   'lecturer@triple4c.demo',
@@ -63,9 +65,10 @@ function claimsForTier(tier, existing = {}) {
   delete next.role;
   delete next.admin;
   delete next.viewOnly;
-  return tier === 'full'
-    ? { ...next, role: 'admin', admin: true }
-    : { ...next, role: 'admin', admin: true, viewOnly: true };
+  delete next.adminTier;
+  return tier === 'admin'
+    ? { ...next, role: 'admin', admin: true, adminTier: 'admin', viewOnly: true }
+    : { ...next, role: 'admin', admin: true, adminTier: tier };
 }
 
 async function grantTier(email, tier) {
@@ -94,7 +97,7 @@ async function grantTier(email, tier) {
 }
 
 async function demoteOtherAdmins() {
-  const keep = new Set([...FULL_ADMIN_EMAILS, ...VIEW_ONLY_ADMIN_EMAILS, ...DEMO_EMAILS]);
+  const keep = new Set([...Object.keys(ADMIN_TITLES), ...DEMO_EMAILS]);
   let pageToken;
   do {
     const page = await auth.listUsers(1000, pageToken);
@@ -106,15 +109,15 @@ async function demoteOtherAdmins() {
       const email = (user.email || '').toLowerCase();
       if (keep.has(email)) continue;
       if (dryRun) {
-        console.log(`- ${email || user.uid}: would demote admin -> view-only`);
+        console.log(`- ${email || user.uid}: would demote admin -> request-only`);
         continue;
       }
-      await auth.setCustomUserClaims(user.uid, { ...claims, role: 'admin', admin: true, viewOnly: true });
+      await auth.setCustomUserClaims(user.uid, { ...claims, role: 'admin', admin: true, adminTier: 'admin', viewOnly: true });
       await db.collection('users').doc(user.uid).set(
-        { role: 'admin', adminTier: 'view', updatedAt: ts() },
+        { role: 'admin', adminTier: 'admin', updatedAt: ts() },
         { merge: true },
       );
-      console.log(`- ${email || user.uid}: demoted admin -> view-only`);
+      console.log(`- ${email || user.uid}: demoted admin -> request-only`);
     }
   } while (pageToken);
 }
@@ -140,8 +143,7 @@ async function stripDemoAccounts() {
 
 try {
   console.log(`Bootstrap admins (${dryRun ? 'DRY RUN' : 'APPLY'})`);
-  for (const email of FULL_ADMIN_EMAILS) await grantTier(email, 'full');
-  for (const email of VIEW_ONLY_ADMIN_EMAILS) await grantTier(email, 'view');
+  for (const [email, tier] of Object.entries(ADMIN_TITLES)) await grantTier(email, tier);
   await demoteOtherAdmins();
   await stripDemoAccounts();
 } catch (e) {

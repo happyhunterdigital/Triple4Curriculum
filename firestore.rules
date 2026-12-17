@@ -35,6 +35,24 @@ service cloud.firestore {
       );
     }
 
+    // Document authority titles (see src/lib/adminTiers.ts). Missing claim
+    // falls back to the pre-tier behaviour: full admin -> owner, view -> admin.
+    function adminTier() {
+      return request.auth.token.adminTier != null
+        ? request.auth.token.adminTier
+        : (request.auth.token.viewOnly == true ? 'admin' : 'owner');
+    }
+    function isOwnerAdmin() { return isAdmin() && adminTier() == 'owner'; }
+
+    // An admin may read a document tier if their title's floor allows it.
+    function canReadDocTier(tier) {
+      return isAdmin() && (
+        adminTier() == 'owner'
+        || (adminTier() == 'head' && tier >= 3)
+        || (adminTier() == 'principal' && tier >= 4)
+      );
+    }
+
     // Role is NEVER client-writable. Clients create their own user doc with
     // role fixed to 'learner'; upgrades happen via custom claims / console.
     match /users/{userId} {
@@ -73,7 +91,7 @@ service cloud.firestore {
                       && (request.auth.uid == studentId
                           || ('parentUid' in resource.data
                               && resource.data.parentUid == request.auth.uid)
-                          || isAdmin());
+                          || canReadDocTier(resource.data.tier));
         allow create: if signedIn()
                       && (request.auth.uid == studentId
                           || ('parentUid' in request.resource.data
@@ -301,6 +319,19 @@ service cloud.firestore {
                             && request.resource.data.grantedBy == request.auth.uid
                             && request.resource.data.active is bool;
       allow delete: if isFullAdmin();
+    }
+
+    // Access requests: an admin asks the owner for document-view access.
+    // The owner alone decides; approved access is view-only and audited.
+    match /access_requests/{id} {
+      allow read: if isAdmin()
+                    && (request.auth.uid == resource.data.requestedBy
+                        || isOwnerAdmin()
+                        || adminTier() == 'head');
+      allow create: if isAdmin()
+                    && request.resource.data.requestedBy == request.auth.uid
+                    && request.resource.data.status == 'pending';
+      allow update, delete: if isOwnerAdmin();
     }
 
     // NOTE (Phase 1): move audit writes to Cloud Functions (server timestamps,

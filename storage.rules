@@ -6,14 +6,15 @@ service firebase.storage {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Full admin tier only. View-only admins may never read uploaded
-    // documents directly: they need an explicit, time-boxed grant from a full
-    // admin, checked by the getDocumentUrl callable (Firestore grant doc).
+    // Owner tier only for direct document reads: principal/head/admin get
+    // documents through the tier-checked signed-link callable, never a raw
+    // Storage read. Old full-admin claims (no adminTier) stay owner-equivalent.
     function isFullAdmin() {
       return request.auth != null && (
         request.auth.token.role == 'admin' ||
         request.auth.token.admin == true
-      ) && request.auth.token.viewOnly != true;
+      ) && request.auth.token.viewOnly != true
+        && (request.auth.token.adminTier == null || request.auth.token.adminTier == 'owner');
     }
 
     function validMeta() {

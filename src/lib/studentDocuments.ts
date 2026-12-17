@@ -14,6 +14,7 @@ import {
   addDoc, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch,
 } from 'firebase/firestore';
 import { getDb } from './firebase';
+import { learnerDocumentTier } from './adminTiers';
 
 export type StudentDocumentKind = 'academic' | 'scholarship' | 'eft';
 
@@ -99,6 +100,7 @@ export async function replaceStudentDocuments(
   for (const m of docs) {
     await addDoc(col, {
       kind,
+      tier: learnerDocumentTier(kind),
       name: m.name,
       size: m.size,
       type: m.type,

@@ -1,5 +1,6 @@
 import { getIdTokenResult, type User } from 'firebase/auth';
 import type { UserRole } from '../types';
+import { adminTierFromClaims, type AdminTier } from './adminTiers';
 
 /**
  * Role resolution from Firebase Auth custom claims.
@@ -43,6 +44,17 @@ export async function resolveAdminViewOnly(user: User, forceRefresh = false): Pr
     return adminViewOnlyFromClaims(token.claims as Record<string, unknown>);
   } catch {
     return true;
+  }
+}
+
+/** Read the admin title (owner/principal/head/admin) from the caller's ID token.
+ *  Fails closed to the request-only 'admin' tier. */
+export async function resolveAdminTier(user: User, forceRefresh = false): Promise<AdminTier> {
+  try {
+    const token = await getIdTokenResult(user, forceRefresh);
+    return adminTierFromClaims(token.claims as Record<string, unknown>);
+  } catch {
+    return 'admin';
   }
 }
 
