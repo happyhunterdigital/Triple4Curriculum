@@ -19,6 +19,9 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onObjectFinalized } from "firebase-functions/v2/storage";
 import { inspectDocument } from "./documentInspection";
 
+// Imported modules evaluate before index.ts calls initializeApp(), so this
+// module must not assume the default app exists.
+if (!admin.apps.length) admin.initializeApp();
 const db = admin.firestore();
 const bucket = admin.storage().bucket();
 
