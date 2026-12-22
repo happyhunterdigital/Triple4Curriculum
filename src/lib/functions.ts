@@ -1,4 +1,5 @@
 import { getFunctionsClient } from "./firebase";
+import { localTutorAnswer } from "./tutorFallback";
 
 /**
  * Lazy callable factory. `firebase/functions` is code-split, so a visitor who
@@ -63,6 +64,33 @@ export async function generateQuiz(topic: string, difficulty = "Undergraduate Le
   } catch {
     return fallback;
   }
+}
+
+export interface TutorTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface TutorReply {
+  text: string;
+  source: "gemini" | "fallback";
+}
+
+/**
+ * Ask the AI tutor. Falls back to the bundled study guide when the callable is
+ * unavailable, so the chat always answers something useful - and tells the UI
+ * which source it got via `source` instead of pretending they are the same.
+ */
+export async function askTutor(message: string, history: TutorTurn[] = []): Promise<TutorReply> {
+  try {
+    const fn = await callable<{ message: string; history: TutorTurn[] }, { text: string }>("aiTutor");
+    const res = await fn({ message, history: history.slice(-10) });
+    const text = res.data?.text?.trim();
+    if (text) return { text, source: "gemini" };
+  } catch {
+    // Fall through to the offline guide.
+  }
+  return { text: localTutorAnswer(message), source: "fallback" };
 }
 
 export interface CompleteLectureResult {

@@ -586,6 +586,92 @@ export const generateQuiz = onCall(
   },
 );
 
+// ── aiTutor (auth, quota 40/day) ────────────────────────────────────────────
+
+const TutorSchema = z.object({
+  message: z.string().min(1).max(2000),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().max(4000),
+      }),
+    )
+    .max(12)
+    .optional(),
+});
+
+async function geminiTutor(
+  message: string,
+  history: Array<{ role: "user" | "assistant"; content: string }>,
+): Promise<string | null> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  try {
+    const system =
+      "You are the 444 Academic Copilot for Triple 4 Curriculum Online School " +
+      "(South Africa, NQF-aligned). Help learners understand their syllabus, " +
+      "assignments and rubric criteria. Be concise, use Markdown, show reasoning " +
+      "steps, and never invent citations, grades or policies. For high-stakes " +
+      "grading or safeguarding questions, tell them to contact faculty. Keep " +
+      "answers under 400 words.";
+    const contents = [
+      ...history.slice(-10).map(h => ({
+        role: h.role === "assistant" ? "model" : "user",
+        parts: [{ text: h.content }],
+      })),
+      { role: "user", parts: [{ text: message }] },
+    ];
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents,
+          generationConfig: { temperature: 0.4, maxOutputTokens: 700 },
+        }),
+      },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text =
+      data.candidates?.[0]?.content?.parts?.map(p => p.text ?? "").join("") ?? "";
+    return text.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+export const aiTutor = onCall({ secrets: ["GEMINI_API_KEY"] }, async request => {
+  const uid = requireAuthUid(request);
+  const parsed = TutorSchema.safeParse(request.data);
+  if (!parsed.success) throw new HttpsError("invalid-argument", "A message is required.");
+  const message = parsed.data.message.trim();
+  const history = parsed.data.history ?? [];
+
+  // Per-uid daily quota: 40.
+  const quotaId = `${uid}_${yyyymmdd()}`;
+  const quotaRef = db.doc(`tutor_quotas/${quotaId}`);
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(quotaRef);
+    const count = Number((snap.data()?.count ?? 0) as number);
+    if (count >= 40) throw new HttpsError("resource-exhausted", "Daily AI tutor quota reached (40).");
+    tx.set(
+      quotaRef,
+      { uid, count: count + 1, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
+      { merge: true },
+    );
+  });
+
+  const text = await geminiTutor(message, history);
+  if (!text) throw new HttpsError("unavailable", "The AI tutor is unavailable right now.");
+  return { text };
+});
+
 // ── completeLectureAndAwardXP (auth, server-side XP) ─────────────────────────
 
 const CompleteLectureSchema = z.object({

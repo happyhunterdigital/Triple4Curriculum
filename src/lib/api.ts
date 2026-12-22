@@ -1,12 +1,13 @@
 import {
   User, UserRole, Department, Course, Lecture, TimetableSlot,
   Assignment, AssignmentSubmission, AttendanceRecord,
-  Badge, AuditLog, PushNotification, ChatMessage, SystemAnnouncement,
+  Badge, AuditLog, PushNotification, ChatMessage, ChatChannel, DirectoryMember, SystemAnnouncement,
   LearnerCourseProgress, TeacherSummary, GeneratedQuiz, Enrollment,
   LearnerRegistration, RegistrationDocument, TeacherApplication, EnquiryRecord
 } from '../types';
 import { auth as fbAuth } from './firebase';
 import { firestore } from './firestore';
+import { conversationIdFor } from './chat';
 import { resolveAdminViewOnly, resolveClaimRole } from './claims';
 import { buildRegistrationRows, type RegistrationRow } from './registrations';
 import { documentCountsOf } from './studentDocuments';
@@ -28,11 +29,14 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
+  orderBy,
   query,
   QueryConstraint,
   serverTimestamp,
   setDoc,
   startAfter,
+  Unsubscribe,
   updateDoc,
   where,
   writeBatch,
@@ -57,6 +61,9 @@ const C = {
   notifications: 'notifications',
   announcements: 'announcements',
   messages: 'messages',
+  channels: 'channels',
+  chatReads: 'chat_reads',
+  directory: 'directory',
   learnerProgress: 'learner_progress',
   badges: 'badges',
   enrollments: 'enrollments',
@@ -222,6 +229,33 @@ export async function pagedQuery<T>(
   } catch (e) {
     return friendly(e);
   }
+}
+
+// ── Chat helpers ────────────────────────────────────────────────────────────
+
+/** Messages loaded per subscription page. */
+const CHAT_PAGE = 60;
+
+function validateChatBody(text: string): string {
+  const body = text.trim();
+  if (!body) throw new Error('Message cannot be empty.');
+  if (body.length > 4000) throw new Error('Message is too long (4000 characters max).');
+  return body;
+}
+
+/** Firestore doc -> ChatMessage, with createdAt normalised to an ISO string. */
+function messageFrom(id: string, data: Record<string, unknown>): ChatMessage {
+  const message = withId<ChatMessage>(id, data);
+  message.createdAt =
+    isoFrom(data.createdAt) || isoFrom(data.timestamp) || new Date().toISOString();
+  return message;
+}
+
+function snapError(label: string) {
+  return (e: unknown) => {
+    const err = e instanceof Error ? e : new Error(String(e));
+    console.error(`[chat] ${label} subscription failed:`, err.message);
+  };
 }
 
 /** Normalise the registration-document array stored on onboarding records. */
@@ -1095,25 +1129,215 @@ export const api = {
     }
   },
 
-  // ── Messages ──
-  getMessages: () => readAll<ChatMessage>(C.messages),
-  sendMessage: async (payload: Partial<ChatMessage>) => {
+  // ── Chat: channels, direct messages, live subscriptions ──
+  /**
+   * Firestore realtime listeners. Each returns its unsubscribe function, so a
+   * React effect can tear the listener down on unmount / StrictMode re-run.
+   */
+  subscribeChannels: (cb: (channels: ChatChannel[]) => void): Unsubscribe =>
+    onSnapshot(
+      collection(db, C.channels),
+      snap => cb(snap.docs.map(d => withId<ChatChannel>(d.id, d.data() as Record<string, unknown>))),
+      snapError('channels'),
+    ),
+
+  /** Latest messages of one channel, oldest first (bounded to `pageSize`). */
+  subscribeChannelMessages: (
+    channelId: string,
+    cb: (messages: ChatMessage[]) => void,
+    pageSize = CHAT_PAGE,
+  ): Unsubscribe =>
+    onSnapshot(
+      query(
+        collection(db, C.messages),
+        where('channelId', '==', channelId),
+        orderBy('createdAt', 'desc'),
+        limit(pageSize),
+      ),
+      snap => cb(snap.docs.map(d => messageFrom(d.id, d.data())).reverse()),
+      snapError('channel messages'),
+    ),
+
+  /** One 1:1 thread, oldest first. */
+  subscribeConversation: (
+    me: string,
+    peerId: string,
+    cb: (messages: ChatMessage[]) => void,
+    pageSize = CHAT_PAGE * 2,
+  ): Unsubscribe => {
+    const conversationId = conversationIdFor(me, peerId);
+    return onSnapshot(
+      query(
+        collection(db, C.messages),
+        where('participants', 'array-contains', me),
+        where('conversationId', '==', conversationId),
+        orderBy('createdAt', 'desc'),
+        limit(pageSize),
+      ),
+      snap => cb(snap.docs.map(d => messageFrom(d.id, d.data())).reverse()),
+      snapError('conversation'),
+    );
+  },
+
+  /**
+   * Every direct message the user sent or received (bounded), newest first.
+   * Feeds both the DM inbox list and the unread dots.
+   */
+  subscribeDirectInbox: (me: string, cb: (messages: ChatMessage[]) => void): Unsubscribe =>
+    onSnapshot(
+      query(
+        collection(db, C.messages),
+        where('participants', 'array-contains', me),
+        orderBy('createdAt', 'desc'),
+        limit(120),
+      ),
+      snap => cb(snap.docs.map(d => messageFrom(d.id, d.data()))),
+      snapError('direct inbox'),
+    ),
+
+  sendChannelMessage: async (channelId: string, text: string) => {
     try {
       const me = await myProfile();
-      if (!payload.message?.trim()) throw new Error('Message cannot be empty');
+      const body = validateChatBody(text);
       const ref = await addDoc(collection(db, C.messages), {
         senderId: me.uid,
         senderName: me.name,
         senderRole: me.role,
-        channelId: payload.channelId || 'cs201-cohort',
-        message: payload.message.trim(),
+        channelId,
+        message: body,
         timestamp: stamp(),
         createdAt: serverTimestamp(),
       });
-      const snap = await getDoc(ref);
-      return withId<ChatMessage>(ref.id, (snap.data() || {}) as Record<string, unknown>);
+      // Denormalised pointer for unread dots; rules allow exactly these keys.
+      await updateDoc(doc(db, C.channels, channelId), {
+        lastMessageAt: new Date().toISOString(),
+        lastMessageBy: me.name,
+      }).catch(() => undefined);
+      return ref.id;
     } catch (e) {
       return friendly(e);
+    }
+  },
+
+  sendDirectMessage: async (peer: { id: string; name: string }, text: string) => {
+    try {
+      const me = await myProfile();
+      if (!peer.id) throw new Error('Choose someone to message.');
+      if (peer.id === me.uid) throw new Error('You cannot message yourself.');
+      const body = validateChatBody(text);
+      const ref = await addDoc(collection(db, C.messages), {
+        senderId: me.uid,
+        senderName: me.name,
+        senderRole: me.role,
+        recipientId: peer.id,
+        recipientName: peer.name,
+        participants: [me.uid, peer.id],
+        conversationId: conversationIdFor(me.uid, peer.id),
+        message: body,
+        timestamp: stamp(),
+        createdAt: serverTimestamp(),
+      });
+      return ref.id;
+    } catch (e) {
+      return friendly(e);
+    }
+  },
+
+  createChannel: async (payload: { name: string; description?: string }) => {
+    try {
+      const me = await myProfile();
+      const name = payload.name.trim().slice(0, 80);
+      if (!name) throw new Error('Channel name is required.');
+      const ref = await addDoc(collection(db, C.channels), {
+        name,
+        description: (payload.description || '').trim().slice(0, 200),
+        createdBy: me.uid,
+        memberCount: 0,
+        archived: false,
+      });
+      return ref.id;
+    } catch (e) {
+      return friendly(e);
+    }
+  },
+
+  /** One empty campus lounge for a fresh deployment (idempotent, race-safe). */
+  ensureDefaultChannel: async () => {
+    try {
+      const ref = doc(db, C.channels, 'general');
+      if ((await getDoc(ref)).exists()) return;
+      const me = await myProfile();
+      await setDoc(ref, {
+        name: 'Campus Lounge',
+        description: 'Open floor for the whole Triple 4C campus.',
+        createdBy: me.uid,
+        memberCount: 0,
+        archived: false,
+      });
+    } catch {
+      // Another client won the race or the rules denied it; the lounge is optional.
+    }
+  },
+
+  /** Last-read ISO timestamp per channel/thread key, for unread dots. */
+  getChatReadMarks: async (): Promise<Record<string, string>> => {
+    try {
+      const me = uid();
+      const snap = await getDocs(query(collection(db, C.chatReads), where('uid', '==', me)));
+      const marks: Record<string, string> = {};
+      snap.docs.forEach(d => {
+        const data = d.data();
+        if (typeof data.key === 'string' && typeof data.lastReadAt === 'string') {
+          marks[data.key] = data.lastReadAt;
+        }
+      });
+      return marks;
+    } catch {
+      return {};
+    }
+  },
+
+  markChatRead: async (key: string, at?: string) => {
+    try {
+      const me = uid();
+      await setDoc(doc(db, C.chatReads, `${me}_${key}`), {
+        uid: me,
+        key,
+        lastReadAt: at || new Date().toISOString(),
+      });
+    } catch {
+      // Read marks are best-effort; never break the chat over them.
+    }
+  },
+
+  /** Public member directory: only safe fields, readable by every member. */
+  subscribeDirectory: (cb: (members: DirectoryMember[]) => void): Unsubscribe =>
+    onSnapshot(
+      collection(db, C.directory),
+      snap =>
+        cb(
+          snap.docs
+            .map(d => withId<DirectoryMember>(d.id, d.data() as Record<string, unknown>))
+            .sort((a, b) => (a.name || '').localeCompare(b.name || '')),
+        ),
+      snapError('directory'),
+    ),
+
+  /**
+   * Upsert the caller's own directory entry (name/role only). Called when a
+   * member opens chat, so the DM picker stays fresh after role changes without
+   * exposing emails or the rest of the profile doc.
+   */
+  ensureDirectoryEntry: async () => {
+    try {
+      const me = await myProfile();
+      await setDoc(
+        doc(db, C.directory, me.uid),
+        { uid: me.uid, name: me.name, role: me.role, updatedAt: new Date().toISOString() },
+        { merge: true },
+      );
+    } catch {
+      // Best effort: chat still works from existing threads without it.
     }
   },
 
@@ -1381,12 +1605,15 @@ export const api = {
         actionUrl: `/lectures`,
         createdAt: serverTimestamp(),
       });
+      // A nudge is private: it goes to the learner's DM inbox, never a channel.
       await addDoc(collection(db, C.messages), {
-        senderId: record.teacherId,
-        senderName: payload.teacherName || record.teacherName,
-        senderRole: 'lecturer',
+        senderId: me.uid,
+        senderName: me.name,
+        senderRole: me.role,
         recipientId: record.studentId,
-        channelId: `${record.courseCode.toLowerCase()}-cohort`,
+        recipientName: record.studentName,
+        participants: [me.uid, record.studentId],
+        conversationId: conversationIdFor(me.uid, record.studentId),
         message: `[DIRECT FACULTY NUDGE] ${message}`,
         timestamp: stamp(),
         createdAt: serverTimestamp(),

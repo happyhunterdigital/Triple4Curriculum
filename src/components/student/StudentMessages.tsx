@@ -1,173 +1,254 @@
-import React, { useState, useEffect } from 'react';
-import { MessageSquare, Send, Users, Shield, Hash, Paperclip, Award } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Hash, MessageSquare, Radio, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
 import { api } from '../../lib/api';
-import { ChatMessage } from '../../types';
+import { ChatChannel, ChatMessage, DirectoryMember } from '../../types';
+import { ChatSidebar, DmThread } from '../chat/ChatSidebar';
+import { MessageList } from '../chat/MessageList';
+import { Composer } from '../chat/Composer';
+import { ChatTarget, initials, roleLabel, targetKey, unreadCount } from '../chat/chatUtils';
 
+/**
+ * Live chat page: Firestore-backed channels and direct messages for every
+ * signed-in role. Subscriptions come from api.ts, so nothing is read once and
+ * left stale; read marks keep the unread badges honest across reloads.
+ */
 export const StudentMessages: React.FC = () => {
   const { currentUser } = useAuth();
+  const me = currentUser?.id || '';
+  const isStaff = currentUser?.role === 'lecturer' || currentUser?.role === 'admin';
+
+  const [channels, setChannels] = useState<ChatChannel[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [inputText, setInputText] = useState('');
-  const [activeChannel, setActiveChannel] = useState<string>('cs201-cohort');
+  const [inbox, setInbox] = useState<ChatMessage[]>([]);
+  const [readMarks, setReadMarks] = useState<Record<string, string>>({});
+  const [target, setTarget] = useState<ChatTarget | null>(null);
+  const [directory, setDirectory] = useState<DirectoryMember[]>([]);
+  const [feedError, setFeedError] = useState('');
 
-  const channels = [
-    { id: 'cs201-cohort', name: 'CSC-441: Distributed Systems Cohort', members: 42 },
-    { id: 'ai302-cohort', name: 'CSC-442: Neural Networks & LLMs', members: 38 },
-    { id: 'core441-cohort', name: 'COR-441: 444 Data Ethics & POPIA', members: 89 },
-    { id: 'general-chat', name: 'Triple 4C Campus Student Lounge', members: 310 },
-  ];
+  const activeKey = target ? targetKey(target) : undefined;
+  const activeKind = target?.kind;
+  const activeId = target ? (target.kind === 'channel' ? target.id : target.peerId) : '';
 
+  // Channel directory, plus one lounge for a fresh deployment.
   useEffect(() => {
-    async function load() {
-      try {
-        const list = await api.getMessages();
-        setMessages(list);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    load();
+    return api.subscribeChannels(list => {
+      setChannels([...list].sort((a, b) => a.name.localeCompare(b.name)));
+      if (list.length === 0) void api.ensureDefaultChannel();
+    });
   }, []);
 
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputText.trim()) return;
+  // Direct-message inbox (also feeds unread counts).
+  useEffect(() => {
+    if (!me) return;
+    return api.subscribeDirectInbox(me, setInbox);
+  }, [me]);
 
-    try {
-      const newMsg = await api.sendMessage({
-        senderId: currentUser?.id || 'stu_01',
-        senderName: currentUser?.name || 'Sarah Khumalo',
-        senderRole: currentUser?.role || 'student',
-        channelId: activeChannel,
-        message: inputText.trim()
+  // Read marks and the member directory (any signed-in member can start a DM).
+  useEffect(() => {
+    if (!me) return;
+    void api.getChatReadMarks().then(setReadMarks);
+    void api.ensureDirectoryEntry();
+    return api.subscribeDirectory(list => setDirectory(list.filter(u => u.id !== me)));
+  }, [me]);
+
+  // Live feed for the open channel or conversation.
+  useEffect(() => {
+    if (!me || !activeKind || !activeId) {
+      setMessages([]);
+      return;
+    }
+    setFeedError('');
+    const onData = (list: ChatMessage[]) => setMessages(list);
+    return activeKind === 'channel'
+      ? api.subscribeChannelMessages(activeId, onData)
+      : api.subscribeConversation(me, activeId, onData);
+  }, [me, activeKind, activeId]);
+
+  // Mark the open thread read up to its newest message.
+  useEffect(() => {
+    if (!target || messages.length === 0) return;
+    const key = targetKey(target);
+    const latest = messages[messages.length - 1]?.createdAt;
+    if (!latest) return;
+    if (readMarks[key] && latest <= readMarks[key]) return;
+    setReadMarks(marks => ({ ...marks, [key]: latest }));
+    void api.markChatRead(key, latest);
+  }, [target, messages, readMarks]);
+
+  const channelUnread = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const ch of channels) {
+      const mark = readMarks[`channel_${ch.id}`];
+      if (ch.lastMessageAt && (!mark || ch.lastMessageAt > mark)) out[ch.id] = 1;
+    }
+    return out;
+  }, [channels, readMarks]);
+
+  const dmThreads = useMemo<DmThread[]>(() => {
+    const byPeer = new Map<string, ChatMessage[]>();
+    for (const msg of inbox) {
+      const peerId = msg.senderId === me ? msg.recipientId : msg.senderId;
+      if (!peerId || peerId === me) continue;
+      const list = byPeer.get(peerId) || [];
+      list.push(msg);
+      byPeer.set(peerId, list);
+    }
+    const threads: DmThread[] = [];
+    for (const [peerId, list] of byPeer) {
+      const latest = list[0]; // inbox arrives newest-first
+      const fromPeer = list.find(m => m.senderId === peerId);
+      const peerName =
+        (latest.senderId === peerId ? latest.senderName : latest.recipientName) ||
+        fromPeer?.senderName ||
+        'Member';
+      threads.push({
+        peerId,
+        peerName,
+        peerRole: fromPeer?.senderRole,
+        lastMessage: latest.message,
+        lastAt: latest.createdAt,
+        unread: unreadCount(list.filter(m => m.senderId === peerId), readMarks[`dm_${peerId}`]),
       });
+    }
+    return threads.sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || ''));
+  }, [inbox, me, readMarks]);
 
-      setMessages(prev => [...prev, newMsg]);
-      setInputText('');
-    } catch (e) {
-      console.error('Error sending message:', e);
+  const send = async (text: string) => {
+    if (!target) return;
+    if (target.kind === 'channel') {
+      await api.sendChannelMessage(target.id, text);
+    } else {
+      await api.sendDirectMessage({ id: target.peerId, name: target.peerName }, text);
     }
   };
 
-  const currentChannelMessages = messages.filter(
-    m => m.channelId === activeChannel || (!m.channelId && activeChannel === 'cs201-cohort')
-  );
+  const createChannel = async (name: string, description: string) => {
+    const id = await api.createChannel({ name, description });
+    if (typeof id !== 'string') throw new Error('Channel could not be created.');
+    setTarget({ kind: 'channel', id, name: name.trim(), description: description.trim() });
+  };
 
   return (
-    <div className="space-y-6 pb-12">
-      
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-emerald-950/10 shadow-xs">
+    <div className="space-y-5 pb-12">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold px-2 py-0.5 rounded bg-yellow-100 text-yellow-900 border border-yellow-300">
-              Encrypted Academic Messaging
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-200">
+              Live messaging
             </span>
-            <span className="text-xs font-semibold text-neutral-500">
-              POPIA-Compliant Direct & Cohort Communications
+            <span className="text-[11px] font-semibold text-neutral-500">
+              POPIA-aware direct & cohort communications
             </span>
           </div>
-          <h1 className="text-2xl font-black text-neutral-900 mt-1">
-            Messages & Academic Cohort Channels
-          </h1>
+          <h1 className="text-2xl font-black text-neutral-900 mt-1">Messages &amp; Discussions</h1>
           <p className="text-xs text-neutral-500">
-            Collaborate with peers, ask lecturers clarifying questions, and participate in discussion threads
+            Collaborate with peers, ask faculty questions, and keep 1:1 threads private.
           </p>
         </div>
-      </div>
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+          <Radio className="w-3.5 h-3.5" />
+          Realtime updates on
+        </div>
+      </header>
 
-      {/* Main Messaging Arena */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 bg-white rounded-3xl border border-emerald-950/10 shadow-xs overflow-hidden min-h-[560px]">
-        
-        {/* Left Col: Channel List */}
-        <div className="border-r border-neutral-100 p-4 space-y-3 bg-[#fbfcf8]">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 px-2">
-            Academic Discussion Channels
-          </h3>
-
-          <div className="space-y-1.5">
-            {channels.map(ch => (
-              <button
-                key={ch.id}
-                onClick={() => setActiveChannel(ch.id)}
-                className={`w-full text-left p-3 rounded-xl text-xs transition flex items-center justify-between ${
-                  activeChannel === ch.id 
-                    ? 'bg-emerald-800 text-yellow-300 font-bold shadow-xs' 
-                    : 'text-neutral-700 hover:bg-emerald-50'
-                }`}
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <Hash className="w-4 h-4 flex-shrink-0" />
-                  <span className="truncate">{ch.name}</span>
-                </div>
-                <span className="text-[10px] opacity-80 flex items-center gap-1">
-                  <Users className="w-3 h-3" />
-                  {ch.members}
-                </span>
-              </button>
-            ))}
-          </div>
+      <div className="bg-white rounded-3xl border border-emerald-950/10 shadow-xs overflow-hidden flex h-[70vh] min-h-[540px]">
+        <div className={`${target ? 'hidden lg:flex' : 'flex'} min-h-0 flex-1 lg:flex-none`}>
+          <ChatSidebar
+            channels={channels}
+            channelUnread={channelUnread}
+            dmThreads={dmThreads}
+            activeKey={activeKey}
+            onSelect={t => setTarget(t)}
+            canCreateChannel={isStaff}
+            onCreateChannel={createChannel}
+            canStartDm={!!me}
+            directory={directory}
+            onStartDm={u =>
+              setTarget({ kind: 'dm', peerId: u.id, peerName: u.name, peerRole: u.role })
+            }
+          />
         </div>
 
-        {/* Right 2 Cols: Message Feed and Input */}
-        <div className="lg:col-span-2 flex flex-col justify-between p-5 space-y-4">
-          
-          {/* Feed */}
-          <div className="space-y-4 overflow-y-auto max-h-[420px] pr-2">
-            {currentChannelMessages.map(msg => {
-              const isMe = msg.senderId === currentUser?.id;
-              const isLecturer = msg.senderRole === 'lecturer';
-              return (
-                <div 
-                  key={msg.id}
-                  className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
+        <main className={`${target ? 'flex' : 'hidden lg:flex'} flex-1 min-w-0 flex-col min-h-0`}>
+          {target ? (
+            <>
+              <div className="px-4 sm:px-5 py-3 border-b border-neutral-100 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setTarget(null)}
+                  className="lg:hidden p-1.5 -ml-1 rounded-lg hover:bg-neutral-100 text-neutral-600"
+                  aria-label="Back to conversations"
                 >
-                  <div className="flex items-center gap-2 mb-1 text-[11px] text-neutral-500">
-                    <span className={`font-bold ${isLecturer ? 'text-emerald-800' : 'text-neutral-800'}`}>
-                      {msg.senderName}
-                    </span>
-                    {isLecturer && (
-                      <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 font-bold text-[9px]">
-                        FACULTY
-                      </span>
-                    )}
-                    <span>• {msg.timestamp}</span>
-                  </div>
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
 
-                  <div className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed ${
-                    isMe 
-                      ? 'bg-emerald-800 text-white rounded-br-none shadow-xs' 
-                      : 'bg-neutral-100 text-neutral-900 rounded-bl-none'
-                  }`}>
-                    {msg.message}
-                  </div>
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[11px] font-black ${
+                    target.kind === 'channel'
+                      ? 'bg-emerald-800 text-yellow-300'
+                      : 'bg-neutral-200 text-neutral-700'
+                  }`}
+                >
+                  {target.kind === 'channel' ? (
+                    <Hash className="w-4 h-4" />
+                  ) : (
+                    initials(target.peerName)
+                  )}
                 </div>
-              );
-            })}
-          </div>
 
-          {/* Input Box */}
-          <form onSubmit={handleSendMessage} className="pt-3 border-t border-neutral-100 flex items-center gap-2">
-            <input
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder={`Post to #${channels.find(c => c.id === activeChannel)?.name.split(':')[0]}...`}
-              className="flex-1 px-4 py-2.5 text-xs rounded-xl border border-neutral-300 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden bg-[#fbfcf8]"
-            />
-            <button
-              type="submit"
-              disabled={!inputText.trim()}
-              className="p-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-yellow-300 transition shadow-sm"
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-sm font-black text-neutral-900 truncate">
+                    {target.kind === 'channel' ? target.name : target.peerName}
+                  </h2>
+                  <p className="text-[10px] text-neutral-500 truncate">
+                    {target.kind === 'channel'
+                      ? target.description || 'Cohort channel'
+                      : `${roleLabel(target.peerRole)} · private thread`}
+                  </p>
+                </div>
 
-        </div>
+                <ShieldCheck className="w-4 h-4 text-emerald-700 flex-shrink-0" aria-hidden />
+              </div>
 
+              {feedError && (
+                <p className="px-5 py-2 text-[11px] font-semibold text-rose-700 bg-rose-50">{feedError}</p>
+              )}
+
+              <MessageList
+                key={activeKey}
+                messages={messages}
+                meId={me}
+                emptyTitle={
+                  target.kind === 'channel' ? `Welcome to ${target.name}` : `Start a thread with ${target.peerName}`
+                }
+                emptyHint={
+                  target.kind === 'channel'
+                    ? 'Be the first to post in this channel.'
+                    : 'Messages here are only visible to the two of you (and moderating staff).'
+                }
+              />
+
+              <Composer
+                onSend={send}
+                placeholder={
+                  target.kind === 'channel' ? `Message #${target.name}` : `Message ${target.peerName}`
+                }
+              />
+            </>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center text-center px-6 gap-2">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center">
+                <MessageSquare className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-bold text-neutral-800">Pick a conversation</p>
+              <p className="text-xs text-neutral-500 max-w-64">
+                Choose a channel or a direct message on the left to start chatting.
+              </p>
+            </div>
+          )}
+        </main>
       </div>
-
     </div>
   );
 };

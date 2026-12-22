@@ -270,14 +270,71 @@ service cloud.firestore {
       allow delete: if isFullAdmin();
     }
 
-    // Messages: participants (sender/recipient) or staff read; sender creates.
+    // Chat channels: every signed-in member can read the directory; anyone can
+    // open a channel (a staff-managed one is the norm), staff or the creator
+    // can rename it, admins delete.
+    match /channels/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.createdBy == request.auth.uid
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 80;
+      // Senders bump lastMessageAt/lastMessageBy so unread dots need no extra
+      // query; nothing else about the channel is client-editable that way.
+      allow update: if signedIn()
+                    && (isStaff()
+                        || request.auth.uid == resource.data.createdBy
+                        || request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['lastMessageAt', 'lastMessageBy']));
+      allow delete: if isAdmin();
+    }
+
+    // Messages: channel posts are readable by every signed-in member; direct
+    // messages only by their participants (or staff). Sender creates.
     match /messages/{id} {
       allow read: if signedIn()
-                    && (request.auth.uid == resource.data.senderId
+                    && (('channelId' in resource.data)
+                        || (request.auth.uid in resource.data.participants)
+                        || request.auth.uid == resource.data.senderId
                         || request.auth.uid == resource.data.recipientId
                         || isStaff());
-      allow create: if signedIn() && request.auth.uid == request.resource.data.senderId;
+      allow create: if signedIn()
+                    && request.auth.uid == request.resource.data.senderId
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() > 0
+                    && request.resource.data.message.size() <= 4000;
       allow update, delete: if isWriteStaff();
+    }
+
+    // Per-user read marks (one doc per user + channel/thread) for unread dots.
+    match /chat_reads/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && id == request.auth.uid + '_' + request.resource.data.key;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Public member directory: safe display fields only (no email/PII), so any
+    // signed-in member can find somebody to message. Members write their own
+    // entry; admins can remove entries.
+    match /directory/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.auth.uid == uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys()
+                         .hasOnly(['uid', 'name', 'role', 'avatarUrl', 'updatedAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 120;
+      allow update: if signedIn()
+                    && request.auth.uid == uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['uid', 'name', 'role', 'avatarUrl', 'updatedAt']);
+      allow delete: if isAdmin();
     }
 
     match /badges/{id} {

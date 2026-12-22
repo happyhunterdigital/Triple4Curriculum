@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from
 import { AuthProvider, useAuth } from './lib/authContext';
 import { Navbar } from './components/Navbar';
 import { AppSidebar } from './components/AppSidebar';
-import { AIFloatingChatbot } from './components/ai/AIFloatingChatbot';
 import { RequireAuth } from './components/RequireAuth';
 import { NotFound } from './pages/NotFound';
 import { HomePage } from './pages/HomePage';
@@ -59,6 +58,9 @@ const AdminCrm = lazy(() => import('./components/admin/AdminCrm').then(m => ({ d
 const CertificatesRoute = lazy(() => import('./components/student/CertificatesView').then(m => ({ default: m.CertificatesView })));
 const ClassroomRoute = lazy(() => import('./components/learning/ClassroomWorkspace').then(m => ({ default: m.ClassroomWorkspace })));
 const LiveRoute = lazy(() => import('./components/learning/LiveClassroom').then(m => ({ default: m.LiveClassroom })));
+const AIFloatingChatbot = lazy(() =>
+  import('./components/ai/AIFloatingChatbot').then(m => ({ default: m.AIFloatingChatbot })),
+);
 
 /** Lecturer dashboard adapter: bridges AppSidebar string-nav to the dashboard's onNavigate prop. */
 function TeachDashboardRoute() {
@@ -90,6 +92,7 @@ function DashboardRouter() {
 
 function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { currentUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const currentRoute = location.pathname.replace(/^\//, '') || 'dashboard';
@@ -105,7 +108,10 @@ function Shell() {
     <div className="w-full app-min-viewport bg-[var(--color-canvas-soft)] flex flex-col antialiased overflow-x-hidden">
       <Navbar onToggleMenu={() => setMenuOpen((o) => !o)} menuOpen={menuOpen} />
       <div className="w-full flex flex-1 items-stretch overflow-hidden">
-        <AppSidebar onNavigate={handleNavigate} currentRoute={currentRoute} open={menuOpen} onClose={() => setMenuOpen(false)} />
+        {/* Signed-in only: the sidebar is an app shell, not a public nav. */}
+        {currentUser && (
+          <AppSidebar onNavigate={handleNavigate} currentRoute={currentRoute} open={menuOpen} onClose={() => setMenuOpen(false)} />
+        )}
         <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden bg-[var(--color-canvas-soft)] p-3 xs:p-4 sm:p-5 md:p-6 lg:p-6 xl:p-8 gap-3 xs:gap-4 sm:gap-5 md:gap-6 min-w-0 max-w-full">
           <Suspense fallback={<DashboardSkeleton />}>
           <Routes>
@@ -165,7 +171,9 @@ function Shell() {
       <SiteFooter />
       <CookieConsent />
       <FirstTermPrompt />
-      <AIFloatingChatbot />
+      <Suspense fallback={null}>
+        <AIFloatingChatbot />
+      </Suspense>
     </div>
   );
 }

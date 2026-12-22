@@ -22,14 +22,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMenu, menuOpen }) => {
       
       {/* Brand Identity / Left Block */}
       <div className="flex items-center gap-2.5 sm:gap-3.5 md:gap-4 h-full border-r border-white/10 pr-3 sm:pr-5 md:pr-6 shrink-0">
-        {/* Mobile / Tablet Drawer Toggle (<= 1024px) */}
-        <button
-          onClick={onToggleMenu}
-          className="lg:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2.5 -ml-1 text-emerald-100 hover:text-[var(--color-t4c-yellow)] hover:bg-white/5 rounded transition-colors"
-          aria-label="Toggle navigation drawer"
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {/* Mobile / Tablet Drawer Toggle (<= 1024px) - only when signed in,
+            because the app sidebar itself is signed-in only. */}
+        {currentUser && (
+          <button
+            onClick={onToggleMenu}
+            className="lg:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2.5 -ml-1 text-emerald-100 hover:text-[var(--color-t4c-yellow)] hover:bg-white/5 rounded transition-colors"
+            aria-label="Toggle navigation drawer"
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        )}
 
         {/* Crest Logo - click returns home */}
         <button

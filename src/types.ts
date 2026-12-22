@@ -219,16 +219,60 @@ export interface PushNotification {
   priority: 'low' | 'normal' | 'high';
 }
 
+/** A named discussion channel (cohort, course room, campus lounge). */
+export interface ChatChannel {
+  id: string;
+  name: string;
+  description?: string;
+  courseCode?: string;
+  memberCount?: number;
+  createdBy?: string;
+  /** ISO string, bumped by every message so unread dots are one doc read. */
+  lastMessageAt?: string;
+  lastMessageBy?: string;
+  archived?: boolean;
+}
+
 export interface ChatMessage {
   id: string;
   senderId: string;
   senderName: string;
   senderRole: UserRole;
-  recipientId?: string; // or channel
-  channelId?: string;
+  recipientId?: string; // direct messages
+  recipientName?: string;
+  channelId?: string; // channel messages
+  /** Sorted uid pair for a 1:1 thread, e.g. "uidA_uidB". */
+  conversationId?: string;
+  /** Both uids on a direct message; rules gate reads on this array. */
+  participants?: string[];
   message: string;
   timestamp: string;
+  /** ISO timestamp of the Firestore server write, used for ordering. */
+  createdAt?: string;
   avatarUrl?: string;
+}
+
+/** A safe, public-facing entry in the member directory (no email or PII). */
+export interface DirectoryMember {
+  id: string;
+  name: string;
+  role: UserRole;
+  avatarUrl?: string;
+}
+
+/** One turn in the AI tutor conversation (shared by drawer + floating chat). */
+export interface TutorMessage {
+  id: string;
+  sender: 'ai' | 'user';
+  text: string;
+  timestamp: string;
+  quiz?: GeneratedQuiz;
+  /** Where an AI answer came from: live model or the bundled study guide. */
+  source?: 'gemini' | 'fallback';
+  /** A send is in flight and the reply is not here yet. */
+  pending?: boolean;
+  /** The last send failed; the bubble offers a retry. */
+  error?: boolean;
 }
 
 export interface SystemAnnouncement {
