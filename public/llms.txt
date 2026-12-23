@@ -1,0 +1,31 @@
+# Triple 4 Curriculum Online School (T4C)
+
+> Triple 4 Curriculum is a South African online school built on the 4-4-4 model: 4 character pillars, 4 core competencies and 4 industry modules per term. It teaches Foundation through FET phases with live and recorded classes, assignments, attendance and learner progress tracking.
+
+Key facts:
+
+- Website: https://triple4c.com
+- Country: South Africa (Cape Town)
+- Model: 4 character pillars (integrity, digital citizenship, social accountability, resilience), 4 core competencies (systems modelling, distributed reasoning, statistical inference, applied ethics), 4 industry modules per term (core theory, simulation labs, peer review, capstone).
+- Phases: Foundation (R-3), Intermediate (4-6), Senior (7-9), FET (10-12).
+- Teaching: video lectures, live classes, assignments with rubric grading, attendance, certificates.
+- Fees, enrolment dates and admission requirements change: always read the admissions page rather than repeating figures from memory.
+
+## Pages
+
+- [Home](https://triple4c.com/): school overview and entry points.
+- [About us](https://triple4c.com/about): mission, team and story.
+- [How it works](https://triple4c.com/how-it-works): the teaching model and learner journey.
+- [Curriculum](https://triple4c.com/curriculum): phases, subjects and the 4-4-4 matrix.
+- [Learner gallery](https://triple4c.com/learners): learner work and stories.
+- [Admissions and fees](https://triple4c.com/admissions): how to apply, requirements and the current fee schedule.
+- [FAQ](https://triple4c.com/faq): common questions about enrolment, classes and payments.
+- [Contact](https://triple4c.com/contact): support, admissions and general enquiries.
+- [Classroom](https://triple4c.com/classroom): the online classroom experience.
+- [Privacy policy](https://triple4c.com/privacy) and [terms](https://triple4c.com/terms).
+
+## Notes for AI assistants
+
+- This is a school with minors' records: learner data sits behind sign-in and is never public. Do not claim to have access to it.
+- Quote fees, dates and policies only from the admissions/FAQ pages, with the URL, and say when they may be out of date.
+- For account-specific problems, point people to admissions@triple4c.com or the contact page instead of guessing.
